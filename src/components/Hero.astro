@@ -1,0 +1,83 @@
+---
+import Button from './ui/Button.astro';
+import { sitio } from '../data/sitio';
+---
+
+<section class="hero relative isolate flex min-h-[max(calc(100svh-4.5rem),44rem)] items-center overflow-hidden">
+  <!--
+    La cinta mantiene sus proporciones (sin deformarse) y se ancla abajo a la derecha:
+    en pantallas anchas se ve completa, en pantallas angostas se recorta por la izquierda.
+    En celular se ensancha para mostrar solo el tramo bajo y no pasar detrás de los botones.
+  -->
+  <svg
+    class="ribbon pointer-events-none absolute inset-y-0 left-0 -z-10 h-full w-[260%] translate-y-[2%] sm:w-[150%] sm:translate-y-[3%] lg:w-full lg:translate-y-0"
+    viewBox="0 0 1920 940"
+    preserveAspectRatio="xMaxYMax slice"
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id="cinta" x1="0" x2="1920" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#F72F48"></stop>
+        <stop offset="0.55" stop-color="#E02C78"></stop>
+        <stop offset="1" stop-color="#C020A0"></stop>
+      </linearGradient>
+    </defs>
+    <path
+      fill="url(#cinta)"
+      d="M0 722 C 450 712, 800 770, 1110 780 C 1460 792, 1710 520, 1920 150 L 1920 330 C 1725 640, 1485 882, 1150 872 C 820 864, 450 812, 0 822 Z"
+    ></path>
+  </svg>
+
+  <div class="mx-auto w-full max-w-4xl px-6 pb-36 text-center sm:pb-44">
+    <h1 class="text-portada font-extrabold tracking-[-0.03em]">
+      LEAD <span class="bg-linear-to-r from-lead to-fucsia bg-clip-text text-transparent">UNI</span>
+    </h1>
+
+    <p class="mx-auto mt-7 max-w-[36rem] font-display text-lg leading-relaxed text-white/85 sm:text-[1.35rem]">
+      {sitio.descripcion}
+    </p>
+
+    <div class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+      <Button href="#pilares" class="w-full sm:w-auto">
+        Conoce los pilares
+      </Button>
+      <Button href="/contacto" variante="secundario" class="w-full sm:w-auto">
+        Contáctanos
+      </Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    background:
+      radial-gradient(60% 55% at 50% 58%, rgb(46 16 92 / 0.85), transparent 70%), var(--color-noche);
+  }
+
+  /*
+    Momento de movimiento: la cinta aparece de izquierda a derecha con un borde difuminado
+    (máscara en degradado que se desplaza), en vez de un corte recto.
+  */
+  @media (prefers-reduced-motion: no-preference) {
+    .ribbon {
+      mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+      mask-size: 260% 100%;
+      mask-repeat: no-repeat;
+      animation: desplegar 2s var(--ease-out-expo) 0.2s both;
+    }
+
+    @keyframes desplegar {
+      from {
+        mask-position: 100% 0;
+        opacity: 0;
+      }
+      15% {
+        opacity: 1;
+      }
+      to {
+        mask-position: 0% 0;
+        opacity: 1;
+      }
+    }
+  }
+</style>

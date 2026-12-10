@@ -1,0 +1,32 @@
+---
+import Compass from '@lucide/astro/icons/compass';
+import Laptop from '@lucide/astro/icons/laptop';
+import Briefcase from '@lucide/astro/icons/briefcase';
+import Handshake from '@lucide/astro/icons/handshake';
+import Star from '@lucide/astro/icons/star';
+import Rocket from '@lucide/astro/icons/rocket';
+import Puzzle from '@lucide/astro/icons/puzzle';
+import Megaphone from '@lucide/astro/icons/megaphone';
+import type { IconoPilar } from '../../data/pilares';
+
+interface Props {
+  icono: IconoPilar;
+  class?: string;
+}
+
+const iconos = {
+  compass: Compass,
+  laptop: Laptop,
+  briefcase: Briefcase,
+  handshake: Handshake,
+  star: Star,
+  rocket: Rocket,
+  puzzle: Puzzle,
+  megaphone: Megaphone,
+};
+
+const { icono, class: clase } = Astro.props;
+const Componente = iconos[icono];
+---
+
+<Componente class={clase} stroke-width={1.75} aria-hidden="true" />

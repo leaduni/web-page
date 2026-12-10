@@ -1,0 +1,174 @@
+---
+import { Image } from 'astro:assets';
+import Trophy from '@lucide/astro/icons/trophy';
+import Button from '../ui/Button.astro';
+import foto from '../../assets/fotos/equipo-microsoft-1.jpeg';
+---
+
+<!--
+  Quiénes somos: una foto grande del equipo que se abre al hacer scroll (recorte que crece
+  hasta el tamaño completo), con el título encima y el sello "Chapter of the Year 2025".
+  Sin soporte de animaciones por scroll, o con "reducir movimiento", la foto se ve completa.
+-->
+<section id="quienes-somos" aria-labelledby="quienes-somos-titulo" class="py-seccion">
+  <div class="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-10">
+    <div class="relative">
+      <figure class="ventana relative isolate overflow-clip rounded-[1.75rem]">
+        <Image
+          src={foto}
+          alt="Equipo de LEAD UNI con polos de la organización frente al letrero de Microsoft"
+          widths={[640, 1000, 1400, 1800]}
+          sizes="(min-width: 1408px) 1328px, 96vw"
+          class="foto-equipo aspect-[4/5] w-full object-cover sm:aspect-[16/10] lg:aspect-[21/10]"
+        />
+        <span
+          class="absolute inset-0 bg-[linear-gradient(to_top,var(--color-noche)_0%,rgb(10_9_43/0.55)_35%,transparent_65%),linear-gradient(to_right,rgb(10_9_43/0.7),transparent_55%)]"
+          aria-hidden="true"
+        ></span>
+        <figcaption class="sr-only">Equipo LEAD UNI en Microsoft.</figcaption>
+
+        <h2
+          id="quienes-somos-titulo"
+          class="titulo absolute bottom-6 left-6 text-[clamp(2.6rem,1rem+6.5vw,6rem)] leading-[0.92] font-semibold tracking-[-0.025em] uppercase sm:bottom-10 sm:left-10 lg:bottom-14 lg:left-14"
+        >
+          Quiénes
+          <br />
+          somos
+        </h2>
+      </figure>
+
+      <div class="sello absolute -top-8 right-4 size-28 sm:-top-10 sm:right-10 sm:size-36 lg:-top-14 lg:right-16 lg:size-44">
+        <svg
+          viewBox="0 0 200 200"
+          class="sello-anillo absolute inset-0 size-full drop-shadow-[0_18px_30px_rgb(0_0_0/0.45)]"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="sello-degradado" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0" stop-color="#F72F48"></stop>
+              <stop offset="1" stop-color="#C020A0"></stop>
+            </linearGradient>
+            <path
+              id="sello-circulo"
+              d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"
+            ></path>
+          </defs>
+          <circle cx="100" cy="100" r="98" fill="url(#sello-degradado)"></circle>
+          <text
+            fill="#fff"
+            font-family="Poppins, sans-serif"
+            font-size="15"
+            font-weight="600"
+            letter-spacing="3.2"
+          >
+            <textPath href="#sello-circulo">CHAPTER OF THE YEAR · LEAD GALA 2025 ·</textPath>
+          </text>
+        </svg>
+        <span class="absolute inset-0 grid place-items-center">
+          <Trophy class="size-9 text-white sm:size-11 lg:size-12" aria-hidden="true" />
+        </span>
+        <span class="sr-only">Chapter of the Year, LEAD Gala 2025</span>
+      </div>
+    </div>
+
+    <div class="mt-12 grid gap-8 px-6 sm:px-10 md:mt-16 lg:grid-cols-2 lg:items-start lg:gap-0 lg:px-14">
+      <p class="font-display text-[clamp(1.6rem,1.1rem+1.6vw,2.6rem)] leading-[1.2] font-normal text-white lg:pr-16">
+        Somos el capítulo de LEAD en la Universidad Nacional de Ingeniería.
+      </p>
+      <div class="border-t border-white/15 pt-8 lg:border-t-0 lg:border-l lg:py-2 lg:pl-16">
+        <p class="max-w-md text-destacado text-white/70">
+          Desde 2025 formamos líderes con eventos, proyectos y comunidad en 8 pilares.
+        </p>
+        <div class="mt-8">
+          <Button href="/nosotros" variante="secundario">
+            Conoce nuestra historia
+          </Button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .ventana,
+      .foto-equipo,
+      .titulo,
+      .sello,
+      .sello-anillo {
+        animation-timeline: view();
+        animation-fill-mode: both;
+        animation-timing-function: linear;
+      }
+
+      /* La ventana se abre desde un recorte centrado hasta el tamaño completo. */
+      .ventana {
+        animation-name: abrir;
+        animation-range: entry 0% entry 100%;
+      }
+      .foto-equipo {
+        animation-name: acercar;
+        animation-range: entry 0% entry 100%;
+      }
+      .titulo {
+        animation-name: subir;
+        /* Se vuelve sólido poco a poco mientras se baja, hasta la mitad de la pantalla. */
+        animation-range: entry 0% cover 50%;
+      }
+      .sello {
+        animation-name: aparecer-sello;
+        animation-range: entry 50% entry 100%;
+      }
+      .sello-anillo {
+        animation-name: girar;
+        animation-range: entry 0% exit 100%;
+      }
+
+      @keyframes abrir {
+        from {
+          clip-path: inset(10% 16% round 2.5rem);
+        }
+        to {
+          clip-path: inset(0 round 1.75rem);
+        }
+      }
+      @keyframes acercar {
+        from {
+          scale: 1.18;
+        }
+        to {
+          scale: 1;
+        }
+      }
+      @keyframes subir {
+        from {
+          opacity: 0.15;
+          translate: 0 2.5rem;
+        }
+        to {
+          opacity: 1;
+          translate: 0 0;
+        }
+      }
+      @keyframes aparecer-sello {
+        from {
+          opacity: 0;
+          scale: 0.6;
+        }
+        to {
+          opacity: 1;
+          scale: 1;
+        }
+      }
+      @keyframes girar {
+        from {
+          rotate: -90deg;
+        }
+        to {
+          rotate: 220deg;
+        }
+      }
+    }
+  }
+</style>

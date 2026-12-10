@@ -1,0 +1,32 @@
+---
+/**
+ * La cinta roja-fucsia de la portada, reutilizable como motivo entre secciones.
+ * Sube de abajo a la izquierda hacia arriba a la derecha. Se estira al tamaño del contenedor:
+ * colócala con posición absoluta y dale alto con clases.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: clase } = Astro.props;
+const id = `cinta-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<svg
+  class:list={['pointer-events-none', clase]}
+  viewBox="0 0 1920 940"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+>
+  <defs>
+    <linearGradient id={id} x1="0" x2="1920" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F72F48"></stop>
+      <stop offset="0.55" stop-color="#E02C78"></stop>
+      <stop offset="1" stop-color="#C020A0"></stop>
+    </linearGradient>
+  </defs>
+  <path
+    fill={`url(#${id})`}
+    d="M0 722 C 450 712, 800 770, 1110 780 C 1460 792, 1710 520, 1920 150 L 1920 330 C 1725 640, 1485 882, 1150 872 C 820 864, 450 812, 0 822 Z"
+  ></path>
+</svg>

@@ -1,0 +1,155 @@
+---
+/**
+ * Página interna para el equipo: muestra los tokens y componentes del sistema de diseño.
+ * No aparece en el menú.
+ */
+import Layout from '../../layouts/Layout.astro';
+import Button from '../../components/ui/Button.astro';
+import Card from '../../components/ui/Card.astro';
+import Section from '../../components/ui/Section.astro';
+import IconoPilar from '../../components/ui/IconoPilar.astro';
+import { pilares } from '../../data/pilares';
+import foto from '../../assets/fotos/equipo-microsoft-2.jpeg';
+
+const colores = [
+  { nombre: 'noche', valor: '#0A092B', uso: 'Fondo principal', clase: 'bg-noche' },
+  { nombre: 'morado', valor: '#1D0D47', uso: 'Fondo de secciones y tarjetas', clase: 'bg-morado' },
+  { nombre: 'lead', valor: '#F72F48', uso: 'Inicio del degradado, acentos', clase: 'bg-lead' },
+  { nombre: 'lead-boton', valor: '#F43F6B', uso: 'Botón principal', clase: 'bg-lead-boton' },
+  { nombre: 'fucsia', valor: '#C020A0', uso: 'Final del degradado', clase: 'bg-fucsia' },
+  { nombre: 'blanco', valor: '#FFFFFF', uso: 'Textos', clase: 'bg-white' },
+];
+
+const tipos = [
+  {
+    clase: 'text-portada font-display font-extrabold',
+    nombre: 'text-portada',
+    muestra: 'LEAD UNI',
+  },
+  {
+    clase: 'text-titulo font-display font-extrabold',
+    nombre: 'text-titulo',
+    muestra: 'Título de sección',
+  },
+  {
+    clase: 'text-subtitulo font-display font-semibold',
+    nombre: 'text-subtitulo',
+    muestra: 'Título de tarjeta',
+  },
+  {
+    clase: 'text-destacado',
+    nombre: 'text-destacado',
+    muestra: 'Texto destacado para introducciones.',
+  },
+  { clase: 'text-base', nombre: 'text-base', muestra: 'Texto normal de párrafo en Manrope.' },
+];
+---
+
+<Layout title="Estilos">
+  <meta name="robots" content="noindex" slot="head" />
+  <div class="mx-auto max-w-7xl px-6 py-16 lg:px-10">
+    <h1 class="text-titulo font-extrabold">Sistema de diseño</h1>
+    <p class="mt-4 max-w-2xl text-destacado text-white/75">
+      Tokens y componentes base de la web de LEAD UNI. Están definidos en
+      <code class="rounded bg-white/10 px-1.5">src/styles/global.css</code> y
+      <code class="rounded bg-white/10 px-1.5">src/components/ui/</code>.
+    </p>
+
+    <h2 class="mt-16 text-subtitulo font-semibold">Colores</h2>
+    <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {colores.map((c) => (
+        <li class="overflow-hidden rounded-2xl border border-white/10">
+          <div class:list={['h-24', c.clase]} />
+          <div class="p-4">
+            <p class="font-display font-semibold">{c.nombre}</p>
+            <p class="text-sm text-white/65">
+              <code>{c.valor}</code> · {c.uso}
+            </p>
+          </div>
+        </li>
+      ))}
+      <li class="overflow-hidden rounded-2xl border border-white/10">
+        <div class="h-24 bg-linear-to-r from-lead to-fucsia"></div>
+        <div class="p-4">
+          <p class="font-display font-semibold">Degradado de marca</p>
+          <p class="text-sm text-white/65">
+            <code>from-lead to-fucsia</code>
+          </p>
+        </div>
+      </li>
+    </ul>
+
+    <h2 class="mt-16 text-subtitulo font-semibold">Tipografía</h2>
+    <p class="mt-2 text-white/65">Poppins para títulos y botones; Manrope para textos.</p>
+    <ul class="mt-6 space-y-6">
+      {tipos.map((t) => (
+        <li class="border-b border-white/10 pb-6">
+          <p class="mb-2 text-sm text-white/50">
+            <code>{t.nombre}</code>
+          </p>
+          <p class={t.clase}>{t.muestra}</p>
+        </li>
+      ))}
+    </ul>
+
+    <h2 class="mt-16 text-subtitulo font-semibold">Botones</h2>
+    <div class="mt-6 flex flex-wrap items-center gap-4">
+      <Button href="#">Primario</Button>
+      <Button href="#" variante="secundario">
+        Secundario
+      </Button>
+      <Button href="#" variante="texto">
+        Texto
+      </Button>
+      <Button href="#" tamano="pequeno">
+        Pequeño
+      </Button>
+      <Button href="https://www.leadmindset.org/" variante="secundario" tamano="pequeno" externo>
+        Externo
+      </Button>
+      <Button deshabilitado>Deshabilitado</Button>
+    </div>
+
+    <h2 class="mt-16 text-subtitulo font-semibold">Tarjetas</h2>
+    <div class="mt-6 grid gap-6 md:grid-cols-3">
+      <Card titulo="Con imagen y enlace" href="#" imagen={foto} alt="Equipo LEAD UNI">
+        <span slot="meta">Meta: fecha o pilar</span>
+        Texto de la tarjeta.
+        <Button slot="pie" href="#" tamano="pequeno">
+          Acción
+        </Button>
+      </Card>
+      <Card titulo="Sin imagen">
+        <span slot="meta">Meta</span>
+        Una tarjeta solo con texto.
+      </Card>
+      <Card titulo="Con enlace" href="#">
+        Toda la tarjeta es clicable.
+      </Card>
+    </div>
+
+    <h2 class="mt-16 text-subtitulo font-semibold">Íconos de pilares</h2>
+    <ul class="mt-6 flex flex-wrap gap-4">
+      {pilares.map((p) => (
+        <li class="flex items-center gap-3 rounded-2xl border border-white/10 py-2 pr-4 pl-2">
+          <span class="grid size-10 place-items-center rounded-xl" style={`background:${p.color}`}>
+            <IconoPilar icono={p.icono} class="size-5" />
+          </span>
+          {p.nombre}
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <Section
+    id="ejemplo-seccion"
+    titulo="Componente Section"
+    subtitulo="Título, subtítulo y una acción opcional a la derecha."
+    fondo="morado"
+  >
+    <Button slot="accion" href="#" variante="texto">
+      Acción de sección
+    </Button>
+    <p class="text-white/75">Contenido de la sección.</p>
+  </Section>
+</Layout>

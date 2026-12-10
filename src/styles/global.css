@@ -1,0 +1,103 @@
+@import '@fontsource/poppins/400.css';
+@import '@fontsource/poppins/500.css';
+@import '@fontsource/poppins/600.css';
+@import '@fontsource/poppins/800.css';
+@import 'tailwindcss';
+
+/*
+  Sistema de diseño de LEAD UNI (ver docs/propuesta-landing-2027.md, sección Diseño).
+  Se ve completo en /dev/estilos.
+*/
+@theme {
+  /* Colores */
+  --color-noche: #0a092b;
+  --color-morado: #1d0d47;
+  --color-lead: #f72f48;
+  --color-fucsia: #c020a0;
+  /* Rosa-rojo del botón principal (elegido por diseño; contraste con texto blanco 3.64:1) */
+  --color-lead-boton: #f43f6b;
+
+  /* Tipografía: Poppins en todo el sitio (400 textos, 500-600 títulos, 800 solo la portada) */
+  --font-display: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+
+  /* Escala de tamaños (se adapta entre celular y escritorio) */
+  --text-portada: clamp(3.5rem, 13vw, 9.5rem);
+  --text-portada--line-height: 1;
+  --text-titulo: clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem);
+  --text-titulo--line-height: 1.05;
+  /* Títulos de sección: misma voz que la portada (mayúsculas, peso 800), un paso más abajo */
+  --text-seccion: clamp(2.2rem, 1.1rem + 5vw, 5.5rem);
+  --text-seccion--line-height: 0.95;
+  --text-subtitulo: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
+  --text-subtitulo--line-height: 1.2;
+  --text-destacado: clamp(1.125rem, 1.05rem + 0.35vw, 1.35rem);
+  --text-destacado--line-height: 1.6;
+
+  /* Espaciado vertical entre secciones */
+  --spacing-seccion: clamp(5rem, 3.5rem + 6vw, 9rem);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    @apply bg-noche font-sans text-white antialiased;
+    scrollbar-color: rgb(255 255 255 / 0.18) var(--color-noche);
+    scroll-behavior: smooth;
+    /* Los anclajes (#pilares, #eventos) no quedan tapados por el header fijo. */
+    scroll-padding-top: 5.5rem;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-lead);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-lead);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/*
+  Aparición suave al hacer scroll. Solo en navegadores que lo soportan de forma nativa;
+  en el resto el contenido simplemente se muestra.
+*/
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .aparecer {
+      animation: aparecer linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+
+    @keyframes aparecer {
+      from {
+        opacity: 0;
+        translate: 0 2rem;
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+  }
+}

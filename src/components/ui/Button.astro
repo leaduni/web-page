@@ -1,0 +1,70 @@
+---
+/**
+ * Botón de LEAD UNI. Siempre es un enlace (<a>) salvo que no tenga href.
+ * - primario: relleno rosa-rojo, la acción principal de la vista.
+ * - secundario: borde blanco, acción alternativa.
+ * - texto: enlace subrayado, acción terciaria.
+ */
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+
+interface Props {
+  href?: string;
+  variante?: 'primario' | 'secundario' | 'texto';
+  tamano?: 'normal' | 'pequeno';
+  externo?: boolean;
+  deshabilitado?: boolean;
+  class?: string;
+}
+
+const {
+  href,
+  variante = 'primario',
+  tamano = 'normal',
+  externo = false,
+  deshabilitado = false,
+  class: clase,
+} = Astro.props;
+
+const base =
+  'inline-flex items-center justify-center gap-2 rounded-full font-display font-semibold uppercase tracking-[0.1em] transition duration-300 ease-out-expo';
+
+const tamanos = {
+  normal: 'px-7 py-4 text-sm',
+  pequeno: 'px-5 py-2.5 text-xs',
+};
+
+const variantes = {
+  primario:
+    'bg-lead-boton text-white shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)] hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-10px_rgb(0_0_0/0.7)]',
+  secundario: 'border-2 border-white text-white hover:bg-white hover:text-noche',
+  texto:
+    'rounded-none px-0! py-1! normal-case tracking-normal text-white/85 underline decoration-white/40 underline-offset-6 hover:text-white hover:decoration-lead',
+};
+
+const clases = [
+  base,
+  tamanos[tamano],
+  variantes[variante],
+  variante === 'secundario' && tamano === 'normal' ? 'py-3.5' : '',
+  deshabilitado ? 'pointer-events-none opacity-50' : '',
+  clase,
+];
+
+const Tag = href && !deshabilitado ? 'a' : 'span';
+---
+
+<Tag
+  href={Tag === 'a' ? href : undefined}
+  target={externo ? '_blank' : undefined}
+  rel={externo ? 'noopener noreferrer' : undefined}
+  aria-disabled={deshabilitado ? 'true' : undefined}
+  class:list={clases}
+>
+  <slot />
+  {externo && (
+    <>
+      <ArrowUpRight class="size-3.5" aria-hidden="true" />
+      <span class="sr-only">(se abre en otra pestaña)</span>
+    </>
+  )}
+</Tag>

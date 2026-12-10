@@ -1,0 +1,125 @@
+---
+import { Image } from 'astro:assets';
+import MenuIcon from '@lucide/astro/icons/menu';
+import XIcon from '@lucide/astro/icons/x';
+import icono from '../assets/icono-lead.png';
+import Button from './ui/Button.astro';
+import { sitio } from '../data/sitio';
+
+const current = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<!--
+  Header fijo: acompaña el scroll. Arriba de todo es transparente; al bajar toma fondo
+  azul noche translúcido para que el contenido no se mezcle con el menú.
+-->
+<header class="cabecera sticky top-0 z-40 border-b border-white/8 font-display transition-[background-color,border-color,backdrop-filter] duration-300">
+  <div class="mx-auto flex h-18 max-w-7xl items-center justify-between px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-10">
+    <a href="/" class="flex items-center gap-3 justify-self-start" aria-label="LEAD UNI, inicio">
+      <Image src={icono} alt="" width={64} class="h-auto w-12" loading="eager" />
+      <span class="text-xl font-semibold tracking-[0.14em]">
+        LEAD <span class="mx-1 font-medium text-white/40">|</span> UNI
+      </span>
+    </a>
+
+    <nav class="hidden items-center gap-9 lg:flex" aria-label="Principal">
+      {sitio.menu.map(({ href, label }) => (
+        <a
+          href={href}
+          aria-current={current === href ? 'page' : undefined}
+          class="relative py-2 text-[0.95rem] font-medium text-white/70 transition-colors hover:text-white aria-[current=page]:text-white aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:-bottom-1 aria-[current=page]:after:h-0.5 aria-[current=page]:after:rounded-full aria-[current=page]:after:bg-lead"
+        >
+          {label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="hidden justify-self-end lg:block">
+      <Button href={sitio.leadPeru} variante="secundario" tamano="pequeno" externo>
+        LEAD Perú
+      </Button>
+    </div>
+
+    <button
+      type="button"
+      class="grid size-11 place-items-center rounded-full text-white lg:hidden"
+      aria-expanded="false"
+      aria-controls="menu-movil"
+      data-menu-toggle
+    >
+      <span class="sr-only" data-menu-label>
+        Abrir menú
+      </span>
+      <MenuIcon class="size-6" aria-hidden="true" data-icono-abrir />
+      <XIcon class="hidden size-6" aria-hidden="true" data-icono-cerrar />
+    </button>
+  </div>
+
+  <nav
+    id="menu-movil"
+    class="hidden border-t border-white/8 bg-noche px-6 pt-2 pb-6 lg:hidden"
+    aria-label="Principal"
+  >
+    {sitio.menu.map(({ href, label }) => (
+      <a
+        href={href}
+        aria-current={current === href ? 'page' : undefined}
+        class="block border-b border-white/8 py-4 text-lg font-medium text-white/80 aria-[current=page]:text-lead"
+      >
+        {label}
+      </a>
+    ))}
+    <Button href={sitio.leadPeru} variante="secundario" tamano="pequeno" externo class="mt-6">
+      LEAD Perú
+    </Button>
+  </nav>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.getElementById('menu-movil');
+  const label = toggle?.querySelector('[data-menu-label]');
+  const abrir = toggle?.querySelector('[data-icono-abrir]');
+  const cerrar = toggle?.querySelector('[data-icono-cerrar]');
+
+  function setAbierto(abierto: boolean) {
+    toggle?.setAttribute('aria-expanded', String(abierto));
+    menu?.classList.toggle('hidden', !abierto);
+    abrir?.classList.toggle('hidden', abierto);
+    cerrar?.classList.toggle('hidden', !abierto);
+    if (label) label.textContent = abierto ? 'Cerrar menú' : 'Abrir menú';
+  }
+
+  const cabecera = document.querySelector<HTMLElement>('.cabecera');
+  const marcarScroll = () => {
+    cabecera?.toggleAttribute('data-con-scroll', window.scrollY > 8);
+  };
+  window.addEventListener('scroll', marcarScroll, { passive: true });
+  marcarScroll();
+
+  toggle?.addEventListener('click', () => {
+    setAbierto(toggle.getAttribute('aria-expanded') !== 'true');
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') {
+      setAbierto(false);
+      toggle.focus();
+    }
+  });
+</script>
+
+<style>
+  .cabecera[data-con-scroll] {
+    background-color: rgb(10 9 43 / 0.82);
+    backdrop-filter: blur(14px) saturate(1.2);
+    border-color: rgb(255 255 255 / 0.1);
+  }
+
+  /* Sin soporte de desenfoque, fondo sólido para mantener la legibilidad. */
+  @supports not (backdrop-filter: blur(1px)) {
+    .cabecera[data-con-scroll] {
+      background-color: var(--color-noche);
+    }
+  }
+</style>

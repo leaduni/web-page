@@ -1,0 +1,432 @@
+---
+import { Image } from 'astro:assets';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import MapPin from '@lucide/astro/icons/map-pin';
+import Pause from '@lucide/astro/icons/pause';
+import Play from '@lucide/astro/icons/play';
+import IconoPilar from '../ui/IconoPilar.astro';
+import { eventosRealizados, formatearFecha } from '../../data/eventos';
+import { pilarPorSlug } from '../../data/pilares';
+
+/*
+  Carrusel de eventos ya realizados (no caduca: los próximos eventos viven en /eventos).
+  Cada evento es un afiche: con foto si la tiene; si no, tipográfico con el color de su pilar.
+  Se desliza solo hacia la derecha; al llegar al último evento espera un momento y vuelve
+  suavemente al inicio (cada evento aparece una sola vez). También se mueve con scroll
+  horizontal, arrastrando, con las flechas o con el teclado; el botón de pausa lo detiene.
+*/
+const lista = eventosRealizados(10);
+---
+
+<section id="eventos" aria-labelledby="eventos-titulo" class="eventos overflow-hidden py-seccion">
+  <div class="mx-auto max-w-7xl px-6 lg:px-10">
+    <div class="aparecer flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+      <h2 id="eventos-titulo" class="text-seccion font-semibold tracking-[-0.02em] uppercase">
+        Lo que hemos vivido
+      </h2>
+      <div class="flex items-center gap-6">
+        <a
+          href="/eventos"
+          class="font-display text-sm font-semibold tracking-[0.1em] whitespace-nowrap text-white uppercase underline decoration-white/40 underline-offset-6 transition hover:decoration-lead"
+        >
+          Ver todos los eventos
+        </a>
+        <div class="hidden gap-3 md:flex">
+          <button
+            type="button"
+            class="flecha-carrusel pausa-carrusel"
+            aria-pressed="false"
+            aria-label="Pausar el carrusel"
+          >
+            <Pause class="icono-pausa size-5" aria-hidden="true" />
+            <Play class="icono-play hidden size-5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            class="flecha-carrusel"
+            data-direccion="-1"
+            aria-label="Eventos anteriores"
+          >
+            <ArrowLeft class="size-5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            class="flecha-carrusel"
+            data-direccion="1"
+            aria-label="Eventos siguientes"
+          >
+            <ArrowRight class="size-5" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ul
+    class="pista mt-12 flex gap-4 overflow-x-auto pb-2 md:mt-16 md:gap-5"
+    tabindex="0"
+    aria-label="Eventos realizados"
+  >
+    {lista.map((evento, i) => {
+      const fecha = formatearFecha(evento.fecha);
+      const pilar = evento.pilar ? pilarPorSlug(evento.pilar) : undefined;
+      const foto = evento.fotos?.[0];
+      const claro = !foto && i % 3 === 1;
+      return (
+        <li class="afiche-item shrink-0">
+          <a
+            href={`/eventos/${evento.slug}`}
+            class:list={[
+              'afiche group relative isolate flex aspect-[3/4] flex-col overflow-hidden rounded-[1.75rem] p-7',
+              foto ? 'text-white' : claro ? 'bg-white text-noche' : 'afiche-color text-white',
+            ]}
+            style={`--pilar:${pilar?.color ?? '#D12A8C'}`}
+          >
+            {foto && (
+              <>
+                <Image
+                  src={foto.src}
+                  alt={foto.alt}
+                  widths={[400, 700]}
+                  sizes="(min-width: 768px) 360px, 80vw"
+                  class="absolute inset-0 -z-20 size-full object-cover transition duration-700 ease-out-expo group-hover:scale-105"
+                />
+                <span
+                  class="absolute inset-0 -z-10 bg-linear-to-b from-noche/70 via-noche/10 to-noche/90"
+                  aria-hidden="true"
+                />
+              </>
+            )}
+            {!foto && pilar && (
+              <IconoPilar
+                icono={pilar.icono}
+                class:list={[
+                  'absolute -right-10 -bottom-10 -z-10 size-56 stroke-[1.1]',
+                  claro ? 'text-[color:var(--pilar)] opacity-15' : 'text-white/12',
+                ]}
+              />
+            )}
+
+            <span class="contenido flex h-full flex-col">
+              <span class="flex items-start justify-between">
+                <span class="font-display leading-none">
+                  <span class="block text-[clamp(3.5rem,2.8rem+2.5vw,5rem)] font-semibold tracking-[-0.03em] tabular-nums uppercase">
+                    {evento.soloMes ? fecha.mes : fecha.dia}
+                  </span>
+                  <span
+                    class:list={[
+                      'mt-2 block text-sm font-semibold tracking-[0.12em] uppercase',
+                      claro ? 'text-[color:var(--pilar)]' : 'text-white/80',
+                    ]}
+                  >
+                    {evento.soloMes ? fecha.anio : `${fecha.mes} ${fecha.anio}`}
+                  </span>
+                </span>
+                <span
+                  class:list={[
+                    'grid size-11 place-items-center rounded-full border transition duration-500 ease-out-expo group-hover:rotate-45',
+                    claro ? 'border-noche/20' : 'border-white/40',
+                  ]}
+                >
+                  <ArrowUpRight class="size-5" aria-hidden="true" />
+                </span>
+              </span>
+
+              <span class="mt-auto block">
+                {pilar && (
+                  <span
+                    class:list={[
+                      'block text-sm font-semibold',
+                      claro ? 'text-noche/70' : 'text-white/85',
+                    ]}
+                  >
+                    {pilar.nombre}
+                  </span>
+                )}
+                <span class="mt-2 block font-display text-[clamp(1.4rem,1.15rem+0.8vw,1.9rem)] leading-[1.08] font-semibold tracking-[-0.01em] uppercase">
+                  {evento.titulo}
+                </span>
+                {evento.lugar && (
+                  <span
+                    class:list={[
+                      'mt-3 flex items-center gap-1.5 text-sm',
+                      claro ? 'text-noche/70' : 'text-white/80',
+                    ]}
+                  >
+                    <MapPin class="size-4 shrink-0" aria-hidden="true" />
+                    {evento.lugar}
+                  </span>
+                )}
+              </span>
+            </span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+
+  <div class="mx-auto mt-8 max-w-7xl px-6 lg:px-10" aria-hidden="true">
+    <div class="h-0.5 overflow-hidden rounded-full bg-white/12">
+      <div class="progreso h-full origin-left bg-linear-to-r from-lead to-fucsia"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.eventos').forEach((seccion) => {
+    const pista = seccion.querySelector<HTMLElement>('.pista')!;
+    const progreso = seccion.querySelector<HTMLElement>('.progreso')!;
+    const flechas = seccion.querySelectorAll<HTMLButtonElement>('[data-direccion]');
+    const botonPausa = seccion.querySelector<HTMLButtonElement>('.pausa-carrusel');
+    const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const maximo = () => pista.scrollWidth - pista.clientWidth;
+    const paso = () => (pista.querySelector('.afiche-item') as HTMLElement).offsetWidth + 20;
+
+    // Posición propia con decimales: scrollLeft redondea y perdería el avance lento.
+    let posicion = 0;
+    const fijar = (x: number) => {
+      posicion = Math.min(Math.max(x, 0), maximo());
+      pista.scrollLeft = posicion;
+    };
+    const actualizarProgreso = () => {
+      const m = maximo();
+      const avance = m > 0 ? pista.scrollLeft / m : 0;
+      progreso.style.transform = `scaleX(${Math.max(avance, 0.04)})`;
+    };
+    pista.addEventListener(
+      'scroll',
+      () => {
+        // Scroll del usuario (rueda, táctil, teclado): la animación sigue desde ahí.
+        if (Math.abs(pista.scrollLeft - posicion) > 2) posicion = pista.scrollLeft;
+        actualizarProgreso();
+      },
+      { passive: true },
+    );
+
+    // Pausa breve tras una acción del usuario, para no pelear con ella.
+    let esperarHasta = 0;
+    const esperar = (ms: number) => (esperarHasta = performance.now() + ms);
+
+    flechas.forEach((flecha) =>
+      flecha.addEventListener('click', () => {
+        const dir = Number(flecha.dataset.direccion);
+        const m = maximo();
+        esperar(2500);
+        // En los extremos, las flechas dan la vuelta al otro lado.
+        if (dir > 0 && pista.scrollLeft >= m - 2) pista.scrollTo({ left: 0, behavior: 'smooth' });
+        else if (dir < 0 && pista.scrollLeft <= 2) pista.scrollTo({ left: m, behavior: 'smooth' });
+        else pista.scrollBy({ left: dir * paso(), behavior: 'smooth' });
+      }),
+    );
+
+    // Arrastre con el mouse (en táctil el scroll nativo ya funciona).
+    let inicioX = 0;
+    let inicioScroll = 0;
+    let arrastrando = false;
+    let movido = false;
+    pista.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      arrastrando = true;
+      movido = false;
+      inicioX = e.clientX;
+      inicioScroll = pista.scrollLeft;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!arrastrando) return;
+      const dx = e.clientX - inicioX;
+      if (Math.abs(dx) > 5 && !movido) {
+        movido = true;
+        pista.classList.add('arrastrando');
+      }
+      if (movido) fijar(inicioScroll - dx);
+    });
+    window.addEventListener('pointerup', () => {
+      if (arrastrando && movido) esperar(1500);
+      arrastrando = false;
+      pista.classList.remove('arrastrando');
+    });
+    // Un arrastre no debe abrir el evento sobre el que se soltó.
+    pista.addEventListener(
+      'click',
+      (e) => {
+        if (movido) {
+          e.preventDefault();
+          movido = false;
+        }
+      },
+      true,
+    );
+    pista.addEventListener('dragstart', (e) => e.preventDefault());
+    pista.addEventListener('wheel', () => esperar(2000), { passive: true });
+    pista.addEventListener('touchstart', () => esperar(3000), { passive: true });
+
+    actualizarProgreso();
+    if (sinMovimiento) {
+      botonPausa?.classList.add('hidden');
+      return;
+    }
+
+    // Movimiento continuo hacia la derecha; al final, pausa y regreso suave al inicio. Se detiene con el botón de pausa, al recorrer
+    // los afiches con el teclado, fuera de pantalla o con la pestaña oculta.
+    const VELOCIDAD = 40; // píxeles por segundo
+    let pausado = false;
+    let enPantalla = false;
+    let anterior = performance.now();
+    let alFinal = false;
+    const conFoco = () => pista.querySelector(':focus-visible') !== null;
+
+    botonPausa?.addEventListener('click', () => {
+      pausado = !pausado;
+      botonPausa.setAttribute('aria-pressed', String(pausado));
+      botonPausa.setAttribute(
+        'aria-label',
+        pausado ? 'Reanudar el carrusel' : 'Pausar el carrusel',
+      );
+      botonPausa.querySelector('.icono-pausa')?.classList.toggle('hidden', pausado);
+      botonPausa.querySelector('.icono-play')?.classList.toggle('hidden', !pausado);
+    });
+    new IntersectionObserver(([entrada]) => (enPantalla = entrada.isIntersecting)).observe(pista);
+
+    const cuadro = (ahora: number) => {
+      const dt = Math.min((ahora - anterior) / 1000, 0.1);
+      anterior = ahora;
+      const quieto =
+        pausado ||
+        !enPantalla ||
+        arrastrando ||
+        conFoco() ||
+        document.hidden ||
+        ahora < esperarHasta;
+      if (!quieto) {
+        if (alFinal) {
+          alFinal = false;
+          pista.scrollTo({ left: 0, behavior: 'smooth' });
+          esperar(2200);
+        } else if (posicion >= maximo() - 1) {
+          alFinal = true;
+          esperar(1800);
+        } else {
+          fijar(posicion + VELOCIDAD * dt);
+        }
+      }
+      requestAnimationFrame(cuadro);
+    };
+    requestAnimationFrame(cuadro);
+  });
+</script>
+
+<style>
+  .pista {
+    /* Alinea el primer afiche con el contenido y deja que el carrusel sangre a la derecha. */
+    --borde: max(1.5rem, calc((100vw - 80rem) / 2 + 1.5rem));
+    padding-inline: var(--borde);
+    scroll-padding-inline: var(--borde);
+    scrollbar-width: none;
+    cursor: grab;
+    /* Desvanecido en los bordes: los afiches entran y salen suavemente. */
+    --desvanecido: clamp(1.25rem, 9vw, 11rem);
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 var(--desvanecido),
+      #000 calc(100% - var(--desvanecido)),
+      transparent
+    );
+  }
+  @media (min-width: 1024px) {
+    .pista {
+      --borde: max(2.5rem, calc((100vw - 80rem) / 2 + 2.5rem));
+    }
+  }
+  .pista::-webkit-scrollbar {
+    display: none;
+  }
+  .pista.arrastrando {
+    cursor: grabbing;
+  }
+  .pista.arrastrando .afiche {
+    pointer-events: none;
+  }
+  .pista:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .afiche-item {
+    width: clamp(16rem, 24vw, 21rem);
+  }
+
+  .afiche-color {
+    background:
+      radial-gradient(
+        120% 80% at 0% 0%,
+        color-mix(in oklab, var(--pilar) 80%, black),
+        transparent 65%
+      ),
+      linear-gradient(165deg, color-mix(in oklab, var(--pilar) 45%, #1d0d47), #12082f);
+  }
+
+  /* El contenido sube un poco al pasar el mouse; el afiche no se mueve. */
+  .contenido {
+    transition: translate 0.5s var(--ease-out-expo);
+  }
+  .afiche:hover .contenido {
+    translate: 0 -0.25rem;
+  }
+
+  .flecha-carrusel {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 9999px;
+    border: 1.5px solid rgb(255 255 255 / 0.35);
+    color: #fff;
+    transition:
+      background-color 0.3s,
+      color 0.3s,
+      opacity 0.3s;
+  }
+  .flecha-carrusel:hover:not(:disabled) {
+    background: #fff;
+    color: var(--color-noche);
+  }
+  .flecha-carrusel:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  .progreso {
+    transform: scaleX(0.04);
+  }
+
+  /* Los afiches entran al carrusel creciendo desde la derecha. */
+  @supports (animation-timeline: view(inline)) {
+    @media (prefers-reduced-motion: no-preference) {
+      .afiche-item {
+        animation: entrar linear both;
+        animation-timeline: view(inline);
+        animation-range: entry 0% entry 80%;
+      }
+      @keyframes entrar {
+        from {
+          opacity: 0.35;
+          scale: 0.9;
+        }
+        to {
+          opacity: 1;
+          scale: 1;
+        }
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .contenido,
+    .progreso {
+      transition: none;
+    }
+  }
+</style>

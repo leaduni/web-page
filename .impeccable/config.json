@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "src/components/Hero.astro"
+        ],
+        "createdAt": "2026-11-26T03:52:06.540Z",
+        "reason": "Compromiso de marca: UNI en degradado rojo-fucsia"
+      },
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "src/components/Hero.astro"
+        ],
+        "createdAt": "2026-11-26T03:52:06.556Z",
+        "reason": "Compromiso de marca: cinta y fondo de LEAD UNI"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "src/components/Hero.astro"
+        ],
+        "createdAt": "2026-11-26T03:52:06.575Z",
+        "reason": "Luz de fondo de la portada de referencia de LEAD UNI"
+      }
+    ]
+  }
+}

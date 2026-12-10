@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets';
+import Quote from '@lucide/astro/icons/quote';
+import Section from '../ui/Section.astro';
+import { testimonios } from '../../data/comunidad';
+import { pilarPorSlug } from '../../data/pilares';
+
+// Se oculta por completo si no hay testimonios aprobados.
+const lista = testimonios.slice(0, 3);
+---
+
+{lista.length > 0 && (
+  <Section id="testimonios" titulo="Lo que dicen de LEAD UNI" fondo="morado">
+    <ul class="grid gap-6 lg:grid-cols-3">
+      {lista.map((t) => {
+        const pilar = pilarPorSlug(t.pilar);
+        return (
+          <li class="aparecer">
+            <figure class="flex h-full flex-col rounded-3xl border border-white/10 bg-noche p-8">
+              <Quote class="size-8 text-lead" aria-hidden="true" />
+              <blockquote class="mt-5 text-destacado text-white/90">{t.cita}</blockquote>
+              <figcaption class="mt-auto flex items-center gap-4 pt-8">
+                {t.foto && (
+                  <Image src={t.foto} alt="" width={96} class="size-12 rounded-full object-cover" />
+                )}
+                <span>
+                  <span class="block font-display font-semibold">{t.nombre}</span>
+                  <span class="block text-sm text-white/65">
+                    {t.carrera}
+                    {pilar && ` · ${pilar.nombre}`}
+                  </span>
+                </span>
+              </figcaption>
+            </figure>
+          </li>
+        );
+      })}
+    </ul>
+  </Section>
+)}

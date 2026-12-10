@@ -1,0 +1,62 @@
+---
+/**
+ * Tarjeta con imagen opcional. Si recibe href, toda la tarjeta es un enlace.
+ * Slots: "meta" (arriba del título, p. ej. fecha o pilar), default (texto) y "pie" (acciones).
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  titulo: string;
+  href?: string;
+  imagen?: ImageMetadata;
+  alt?: string;
+  class?: string;
+}
+
+const { titulo, href, imagen, alt = '', class: clase } = Astro.props;
+---
+
+<article
+  class:list={[
+    'group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-morado transition duration-300 ease-out-expo',
+    href && 'hover:-translate-y-1 hover:border-white/25',
+    clase,
+  ]}
+>
+  {imagen && (
+    <div class="aspect-[16/10] overflow-hidden">
+      <Image
+        src={imagen}
+        alt={alt}
+        widths={[400, 800]}
+        sizes="(min-width: 1024px) 400px, 100vw"
+        class="size-full object-cover transition duration-500 ease-out-expo group-hover:scale-105"
+      />
+    </div>
+  )}
+  <div class="flex flex-1 flex-col p-7">
+    {Astro.slots.has('meta') && (
+      <div class="mb-3 text-sm text-white/70">
+        <slot name="meta" />
+      </div>
+    )}
+    <h3 class="text-subtitulo font-semibold">
+      {href ? (
+        <a href={href} class="after:absolute after:inset-0">
+          {titulo}
+        </a>
+      ) : (
+        titulo
+      )}
+    </h3>
+    <div class="mt-3 text-white/75">
+      <slot />
+    </div>
+    {Astro.slots.has('pie') && (
+      <div class="relative z-10 mt-auto pt-6">
+        <slot name="pie" />
+      </div>
+    )}
+  </div>
+</article>

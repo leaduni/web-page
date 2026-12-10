@@ -1,0 +1,57 @@
+---
+/**
+ * Sección estándar: título, subtítulo opcional y contenido.
+ * El slot "accion" se coloca junto al título (por ejemplo, "Ver todos").
+ */
+interface Props {
+  id?: string;
+  titulo: string;
+  subtitulo?: string;
+  alineacion?: 'izquierda' | 'centro';
+  fondo?: 'noche' | 'morado';
+  class?: string;
+}
+
+const {
+  id,
+  titulo,
+  subtitulo,
+  alineacion = 'izquierda',
+  fondo = 'noche',
+  class: clase,
+} = Astro.props;
+
+const centrado = alineacion === 'centro';
+const tieneAccion = Astro.slots.has('accion');
+---
+
+<section
+  id={id}
+  aria-labelledby={id ? `${id}-titulo` : undefined}
+  class:list={['py-seccion', fondo === 'morado' ? 'bg-morado' : 'bg-noche', clase]}
+>
+  <div class="mx-auto max-w-7xl px-6 lg:px-10">
+    <header
+      class:list={[
+        'aparecer mb-12 flex flex-col gap-6 md:mb-16',
+        centrado ? 'items-center text-center' : 'md:flex-row md:items-end md:justify-between',
+      ]}
+    >
+      <div class:list={[centrado ? 'max-w-3xl' : 'max-w-2xl']}>
+        <h2
+          id={id ? `${id}-titulo` : undefined}
+          class="text-seccion font-semibold tracking-[-0.02em] uppercase"
+        >
+          {titulo}
+        </h2>
+        {subtitulo && <p class="mt-4 text-destacado text-white/75">{subtitulo}</p>}
+      </div>
+      {tieneAccion && (
+        <div class="shrink-0">
+          <slot name="accion" />
+        </div>
+      )}
+    </header>
+    <slot />
+  </div>
+</section>

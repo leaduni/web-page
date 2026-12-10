@@ -1,0 +1,25 @@
+# CI (WEB-1): revisa cada pull request hacia main o dev.
+# Para que sea obligatorio antes de hacer merge, hay que activarlo en
+# GitHub > Settings > Branches > regla de protección > "Require status checks" > "ci".
+name: ci
+
+on:
+  pull_request:
+    branches: [main, dev]
+  push:
+    branches: [main, dev]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run check
+      - run: npm run build

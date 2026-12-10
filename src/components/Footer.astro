@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets';
+import Mail from '@lucide/astro/icons/mail';
+import icono from '../assets/icono-lead.png';
+import IconoRed from './ui/IconoRed.astro';
+import { sitio } from '../data/sitio';
+
+const anio = new Date().getFullYear();
+---
+
+<footer class="border-t border-white/10 bg-noche">
+  <div class="mx-auto grid max-w-7xl gap-12 px-6 py-16 md:grid-cols-[1.4fr_1fr_1fr] lg:px-10">
+    <div>
+      <a href="/" class="inline-flex items-center gap-3" aria-label="LEAD UNI, inicio">
+        <Image src={icono} alt="" width={64} class="h-auto w-12" />
+        <span class="font-display text-xl font-semibold tracking-[0.14em]">
+          LEAD <span class="mx-1 font-medium text-white/40">|</span> UNI
+        </span>
+      </a>
+      <p class="mt-5 max-w-sm text-white/65">{sitio.descripcion}</p>
+    </div>
+
+    <nav aria-label="Pie de página">
+      <h2 class="font-display text-sm font-semibold tracking-[0.14em] text-white/50 uppercase">
+        Navega
+      </h2>
+      <ul class="mt-5 grid grid-cols-2 gap-x-6 gap-y-3">
+        {sitio.menu.map(({ href, label }) => (
+          <li>
+            <a href={href} class="text-white/80 transition-colors hover:text-white">
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div>
+      <h2 class="font-display text-sm font-semibold tracking-[0.14em] text-white/50 uppercase">
+        Contacto
+      </h2>
+      <a
+        href={`mailto:${sitio.correo}`}
+        class="mt-5 inline-flex items-center gap-2 text-white/80 transition-colors hover:text-white"
+      >
+        <Mail class="size-4" aria-hidden="true" />
+        {sitio.correo}
+      </a>
+      <ul class="mt-6 flex gap-3">
+        {sitio.redes.map((red) => (
+          <li>
+            <a
+              href={red.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="grid size-11 place-items-center rounded-full border border-white/20 text-white/80 transition-colors hover:border-white hover:text-white"
+            >
+              <IconoRed red={red.icono} class="size-5" />
+              <span class="sr-only">{red.nombre} (se abre en otra pestaña)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-white/10">
+    <div class="mx-auto flex max-w-7xl flex-col gap-2 px-6 py-6 text-sm text-white/50 sm:flex-row sm:justify-between lg:px-10">
+      <p>© {anio} LEAD UNI. Universidad Nacional de Ingeniería, Lima, Perú.</p>
+      <p>
+        Parte de la red{' '}
+        <a
+          href={sitio.leadPeru}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="underline decoration-white/30 underline-offset-4 hover:text-white"
+        >
+          LEAD Perú
+        </a>
+      </p>
+    </div>
+  </div>
+</footer>

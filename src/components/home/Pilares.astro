@@ -1,0 +1,81 @@
+---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Button from '../ui/Button.astro';
+import IconoPilar from '../ui/IconoPilar.astro';
+import { pilares } from '../../data/pilares';
+---
+
+<!--
+  Índice tipográfico de los 8 pilares: cada fila lleva el nombre en la voz de la portada.
+  Al pasar el mouse (o con el foco del teclado) la fila se llena con el color del pilar.
+-->
+<section id="pilares" aria-labelledby="pilares-titulo" class="bg-morado py-seccion">
+  <div class="mx-auto max-w-7xl px-6 lg:px-10">
+    <header class="aparecer mb-12 grid gap-6 md:mb-16 md:grid-cols-2 md:items-end md:gap-12">
+      <h2 id="pilares-titulo" class="text-seccion font-semibold tracking-[-0.02em] uppercase">
+        Nuestros 8 pilares
+      </h2>
+      <div class="md:pb-2">
+        <p class="max-w-md text-destacado text-white/75">
+          Cada pilar es un camino para crecer en LEAD UNI. Elige el que más te mueve.
+        </p>
+        <div class="mt-6">
+          <Button href="/pilares" variante="texto">
+            Ver todos los pilares
+          </Button>
+        </div>
+      </div>
+    </header>
+
+    <ul class="border-t border-white/15">
+      {pilares.map((pilar) => (
+        <li class="aparecer" style={`--pilar:${pilar.color}`}>
+          <a
+            href={`/pilares/${pilar.slug}`}
+            class="pilar group relative isolate grid grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-x-5 gap-y-2 overflow-hidden border-b border-white/15 px-1 py-6 md:grid-cols-[3rem_minmax(0,1fr)_minmax(0,22rem)_2rem] md:gap-x-8 md:px-6 md:py-7"
+          >
+            <span class="relleno absolute inset-0 -z-10" aria-hidden="true" />
+            <IconoPilar
+              icono={pilar.icono}
+              class="size-7 text-[color:var(--pilar)] transition-colors duration-300 group-hover:text-white group-focus-visible:text-white md:size-9"
+            />
+            <h3 class="font-display text-[clamp(1.6rem,1.1rem+2.3vw,3.4rem)] leading-none font-semibold tracking-[-0.015em] uppercase">
+              {pilar.nombre}
+            </h3>
+            <p class="col-start-2 text-[0.95rem] text-white/70 transition-colors duration-300 group-hover:text-white group-focus-visible:text-white md:col-start-auto">
+              {pilar.descripcion}
+            </p>
+            <ArrowUpRight
+              class="hidden size-7 text-white/40 transition duration-300 ease-out-expo group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-white group-focus-visible:text-white md:block"
+              aria-hidden="true"
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* Color del pilar oscurecido para que el texto blanco pequeño mantenga contraste. */
+  .relleno {
+    background: color-mix(in oklab, var(--pilar) 78%, black);
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 0.5s var(--ease-out-expo);
+  }
+
+  .pilar:hover .relleno,
+  .pilar:focus-visible .relleno {
+    clip-path: inset(0 0 0 0);
+  }
+
+  .pilar:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .relleno {
+      transition: none;
+    }
+  }
+</style>

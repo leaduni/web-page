@@ -1,0 +1,90 @@
+---
+import Button from '../ui/Button.astro';
+---
+
+<!--
+  Gran final tipográfico: la frase en tres líneas gigantes que nacen en contorno y se
+  rellenan de izquierda a derecha al hacer scroll; "liderar" se llena en rosado LEAD.
+  Sin soporte de animaciones por scroll, o con "reducir movimiento", el texto se ve sólido.
+-->
+<section
+  id="elige-tu-camino"
+  aria-labelledby="cierre-titulo"
+  class="pt-[calc(var(--spacing-seccion)*0.2)] pb-[calc(var(--spacing-seccion)*0.7)]"
+>
+  <div class="mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-2 lg:items-center lg:gap-0 lg:px-10">
+    <h2
+      id="cierre-titulo"
+      class="text-[clamp(3.4rem,0.4rem+14.5vw,8rem)] leading-[0.86] font-semibold tracking-[-0.035em] uppercase lg:pr-16 lg:text-[clamp(5rem,2rem+5vw,7.5rem)]"
+    >
+      <span class="linea block w-fit" data-texto="¿Listo">
+        ¿Listo
+      </span>
+      <span class="linea block w-fit sm:ml-[0.6em]" data-texto="para">
+        para
+      </span>
+      <span class="linea linea-rosa block w-fit text-[#E0307A]" data-texto="liderar?">
+        liderar?
+      </span>
+    </h2>
+
+    <div class="border-t border-white/15 pt-8 lg:border-t-0 lg:border-l lg:py-4 lg:pl-16">
+      <p class="text-destacado text-white/75 lg:text-[clamp(1.35rem,0.9rem+0.75vw,1.75rem)] lg:leading-snug">
+        Súmate a la comunidad de LEAD UNI o trae a tu organización como aliada.
+      </p>
+      <div class="mt-8 flex flex-col gap-4 sm:flex-row lg:flex-col xl:flex-row">
+        <Button href="/unete" class="w-full sm:w-auto">
+          Únete
+        </Button>
+        <Button href="/contacto" variante="secundario" class="w-full sm:w-auto">
+          Sé aliado
+        </Button>
+      </div>
+      <p class="mt-6 text-sm text-white/60">
+        ¿Quieres organizar proyectos?{' '}
+        <a
+          href="/unete#equipo"
+          class="font-semibold whitespace-nowrap text-white underline decoration-white/40 underline-offset-4 transition hover:decoration-[#E0307A]"
+        >
+          Postula al equipo
+        </a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .linea {
+        position: relative;
+        color: transparent;
+        -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.28);
+      }
+      .linea-rosa {
+        -webkit-text-stroke-color: rgb(224 48 122 / 0.45);
+      }
+      /* Copia sólida encima que se descubre de izquierda a derecha. */
+      .linea::after {
+        content: attr(data-texto) / '';
+        position: absolute;
+        inset: 0;
+        color: #fff;
+        -webkit-text-stroke: 0;
+        clip-path: inset(-0.25em 100% -0.25em -0.1em);
+        animation: llenar linear both;
+        animation-timeline: view();
+        animation-range: entry 90% cover 50%;
+      }
+      .linea-rosa::after {
+        color: #e0307a;
+      }
+
+      @keyframes llenar {
+        to {
+          clip-path: inset(-0.25em -0.1em -0.25em -0.1em);
+        }
+      }
+    }
+  }
+</style>
