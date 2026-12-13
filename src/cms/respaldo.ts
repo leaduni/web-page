@@ -1,0 +1,103 @@
+/**
+ * Contenido para trabajar sin Supabase: los datos de src/data/ con la forma del CMS.
+ * Es el mismo contenido que carga supabase/seed.sql.
+ */
+import { eventos as eventosLocales } from '../data/eventos';
+import { pilares as pilaresLocales } from '../data/pilares';
+import { aliados as aliadosLocales, testimonios as testimoniosLocales } from '../data/comunidad';
+import { sitio } from '../data/sitio';
+import type { ClaveDocumento } from './esquemas';
+
+type Fila = Record<string, unknown> & { id: string };
+
+const urlDe = (src: string | { src: string }) => (typeof src === 'string' ? src : src.src);
+
+export const respaldo: Record<string, Fila[]> = {
+  pilares: pilaresLocales.map((p, i) => ({
+    id: p.slug,
+    estado: 'publicado',
+    orden: i + 1,
+    slug: p.slug,
+    nombre: p.nombre,
+    descripcion: p.descripcion,
+    icono: p.icono,
+    color: p.color,
+  })),
+
+  eventos: eventosLocales.map((e) => ({
+    id: e.slug,
+    estado: 'publicado',
+    slug: e.slug,
+    titulo: e.titulo,
+    fecha: e.fecha,
+    solo_mes: e.soloMes ?? false,
+    pilar: e.pilar ?? null,
+    lugar: e.lugar ?? null,
+    resumen: e.resumen,
+    luma_url: e.luma ?? null,
+    imagen: e.fotos?.[0] ? { url: urlDe(e.fotos[0].src), alt: e.fotos[0].alt } : null,
+    galeria: (e.fotos ?? []).map((f) => ({ url: urlDe(f.src), alt: f.alt })),
+  })),
+
+  aliados: aliadosLocales.map((a, i) => ({
+    id: a.nombre,
+    estado: 'publicado',
+    orden: i + 1,
+    nombre: a.nombre,
+    logo: { url: urlDe(a.logo), alt: a.nombre },
+    url: a.url ?? null,
+  })),
+
+  testimonios: testimoniosLocales.map((t, i) => ({
+    id: t.nombre,
+    estado: 'publicado',
+    orden: i + 1,
+    nombre: t.nombre,
+    carrera: t.carrera,
+    pilar: t.pilar,
+    foto: t.foto ? { url: urlDe(t.foto), alt: t.nombre } : null,
+    cita: t.cita,
+  })),
+};
+
+export const documentosRespaldo: Partial<Record<ClaveDocumento, Record<string, unknown>>> = {
+  configuracion: {
+    nombre: sitio.nombre,
+    descripcion: sitio.descripcion,
+    correo: sitio.correo,
+    lead_peru_url: sitio.leadPeru,
+    redes: sitio.redes.map((r) => ({ ...r })),
+    menu: sitio.menu.map((m) => ({ ...m })),
+  },
+  inicio: {
+    portada: {
+      frase: sitio.descripcion,
+      boton_principal: { texto: 'Conoce los pilares', url: '#pilares' },
+      boton_secundario: { texto: 'Contáctanos', url: '/contacto' },
+    },
+    quienes_somos: {
+      titulo: 'Quiénes somos',
+      texto:
+        'Somos el capítulo de LEAD en la Universidad Nacional de Ingeniería. Desde 2025 formamos líderes con eventos, proyectos y comunidad en 8 pilares.',
+      sello: 'Chapter of the Year · LEAD Gala 2025',
+      boton: { texto: 'Conoce nuestra historia', url: '/nosotros' },
+    },
+    pilares: {
+      titulo: 'Nuestros 8 pilares',
+      texto: 'Cada pilar es un camino para crecer en LEAD UNI. Elige el que más te mueve.',
+    },
+    eventos: { titulo: 'Lo que hemos vivido' },
+    aliados: { titulo: 'Nuestros aliados' },
+    testimonios: { titulo: 'Lo que dicen de LEAD UNI' },
+    cierre: {
+      titulo: '¿Listo para liderar?',
+      texto: 'Súmate a la comunidad de LEAD UNI o trae a tu organización como aliada.',
+      boton_principal: { texto: 'Únete', url: '/unete' },
+      boton_secundario: { texto: 'Sé aliado', url: '/aliados' },
+      nota: '¿Quieres organizar proyectos? Postula al equipo',
+    },
+  },
+  cifras: { items: [] },
+  convocatoria: { abierta: false, requisitos: [] },
+  seo: { paginas: {} },
+};
