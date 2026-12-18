@@ -1,0 +1,14 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "lead-uni-web",
+  "db": {
+    "major_version": 17,
+    "seed": { "enabled": true, "sql_paths": ["./seed.sql"] },
+  },
+  "auth": {
+    "site_url": "http://localhost:4321",
+    "additional_redirect_urls": ["http://localhost:4321/cms", "http://127.0.0.1:4321/cms"],
+    "enable_signup": false,
+    "minimum_password_length": 10,
+  },
+}

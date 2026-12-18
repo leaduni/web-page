@@ -13,7 +13,9 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "astro": "astro"
+    "astro": "astro",
+    "db:types": "supabase gen types typescript --linked --schema public > src/cms/database.types.ts && prettier --write src/cms/database.types.ts",
+    "db:push": "supabase db push"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",
@@ -37,6 +39,7 @@
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^1.1.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "supabase": "^3.6.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0"
   },

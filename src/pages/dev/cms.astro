@@ -1,0 +1,65 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { hayConexion } from '../../cms/cargador';
+import { obtenerDocumento, porFechaDesc } from '../../cms/contenido';
+
+const [pilares, eventos, aliados, logros, testimonios, preguntas] = await Promise.all([
+  getCollection('pilares'),
+  getCollection('eventos'),
+  getCollection('aliados'),
+  getCollection('logros'),
+  getCollection('testimonios'),
+  getCollection('preguntas'),
+]);
+const documentos = await getCollection('documentos');
+const configuracion = await obtenerDocumento('configuracion');
+const inicio = await obtenerDocumento('inicio');
+
+const conteos = [
+  { nombre: 'Pilares', total: pilares.length },
+  { nombre: 'Eventos', total: eventos.length },
+  { nombre: 'Aliados', total: aliados.length },
+  { nombre: 'Logros', total: logros.length },
+  { nombre: 'Testimonios', total: testimonios.length },
+  { nombre: 'Preguntas frecuentes', total: preguntas.length },
+  { nombre: 'Documentos', total: documentos.length },
+];
+---
+
+<Layout title="CMS">
+  <main class="mx-auto max-w-4xl px-6 py-24">
+    <h1 class="text-titulo font-semibold">Contenido del CMS</h1>
+    <p class="mt-4 text-white/70">
+      Origen: {hayConexion ? 'Supabase' : 'respaldo local (src/data), sin variables de Supabase'}.
+    </p>
+
+    <dl class="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
+      {conteos.map((c) => (
+        <div class="rounded-2xl bg-morado p-5">
+          <dt class="text-sm text-white/70">{c.nombre}</dt>
+          <dd class="mt-1 text-3xl font-semibold">{c.total}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <h2 class="mt-14 text-subtitulo font-semibold">Configuración del sitio</h2>
+    <p class="mt-3">
+      {configuracion.nombre} · {configuracion.correo}
+    </p>
+    <p class="mt-2 text-white/70">{inicio.portada.frase}</p>
+
+    <h2 class="mt-14 text-subtitulo font-semibold">Últimos eventos</h2>
+    <ul class="mt-4 space-y-2">
+      {[...eventos]
+        .sort(porFechaDesc)
+        .slice(0, 5)
+        .map((e) => (
+          <li>
+            <span class="text-white/60">{e.data.fecha}</span> · {e.data.titulo}
+            {e.data.pilar && <span class="text-white/60"> ({e.data.pilar})</span>}
+          </li>
+        ))}
+    </ul>
+  </main>
+</Layout>
