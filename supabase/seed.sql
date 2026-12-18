@@ -1,6 +1,3 @@
--- Datos iniciales del CMS (WEB-6), tomados de src/data/ (mismo contenido que src/cms/respaldo.ts).
--- Se ejecuta una sola vez por proyecto. Las fotos de src/assets/fotos se suben desde el panel.
-
 -- pilares
 insert into public.pilares (estado, orden, slug, nombre, descripcion, icono, color) values
   ('publicado', 1, 'liderazgo', 'Liderazgo', 'Formamos líderes con valores y habilidades para dirigir equipos e iniciativas con visión y propósito.', 'compass', '#E0307A'),

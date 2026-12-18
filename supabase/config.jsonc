@@ -1,5 +1,3 @@
-// Configuración del Supabase local (npx supabase start, necesita Docker).
-// Los valores que no aparecen aquí usan los predeterminados del CLI.
 {
   "$schema": "https://supabase.com/schemas/config/v1.json",
   "project_id": "lead-uni-web",

@@ -1,7 +1,3 @@
-/**
- * Las listas se leen con `getCollection('eventos')` o `getEntry('pilares', slug)`.
- * Los documentos únicos, con `obtenerDocumento('inicio')`, que valida y tipa el contenido.
- */
 import { getEntry } from 'astro:content';
 import { documentos, type ClaveDocumento } from './esquemas';
 import type { z } from 'astro/zod';

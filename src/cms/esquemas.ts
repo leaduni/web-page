@@ -1,7 +1,4 @@
-/**
- * Campos, obligatorios y límites de largo del contenido del CMS, con los nombres de las columnas.
- * Los usan Astro y el panel /cms. Los límites se repiten en supabase/migrations: cambia ambos.
- */
+// Los límites de largo se repiten en supabase/migrations: cambia ambos.
 import { z } from 'astro/zod';
 
 const texto = (max: number) => z.string().trim().min(1).max(max);

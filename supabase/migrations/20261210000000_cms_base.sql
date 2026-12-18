@@ -1,13 +1,3 @@
--- CMS de LEAD UNI (WEB-6): tablas de contenido, perfiles con roles, reglas de acceso
--- y almacenamiento de imágenes.
---
--- Reglas generales:
--- - El público (anon) solo lee lo publicado.
--- - Cualquier miembro del CMS (admin o editor) lee todo, crea y edita.
--- - Solo un admin borra contenido y cambia roles.
--- - Los límites de largo se repiten aquí y en src/cms/esquemas.ts para que el diseño
---   no se rompa aunque alguien escriba directo en la base de datos.
-
 -- ---------------------------------------------------------------------------
 -- Tipos
 -- ---------------------------------------------------------------------------
@@ -315,8 +305,7 @@ values (
 )
 on conflict (id) do nothing;
 
--- La carpeta es pública: cualquiera abre un archivo por su URL sin esta regla.
--- Esta regla permite a los miembros listar archivos en el panel y subir con upsert.
+-- Permite listar en el panel y subir con upsert.
 create policy "Los miembros ven los archivos"
   on storage.objects for select to authenticated
   using (bucket_id = 'imagenes' and (select public.es_miembro()));

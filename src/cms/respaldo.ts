@@ -1,7 +1,4 @@
-/**
- * Contenido para trabajar sin Supabase: los datos de src/data/ con la forma del CMS.
- * Es el mismo contenido que carga supabase/seed.sql.
- */
+// Contenido para construir sin Supabase. Debe coincidir con supabase/seed.sql.
 import { eventos as eventosLocales } from '../data/eventos';
 import { pilares as pilaresLocales } from '../data/pilares';
 import { aliados as aliadosLocales, testimonios as testimoniosLocales } from '../data/comunidad';

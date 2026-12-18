@@ -1,7 +1,3 @@
-/**
- * Cargadores de Astro que leen lo publicado en Supabase al construir la web.
- * Sin variables de Supabase usan src/cms/respaldo.ts, salvo en producción de Netlify, donde fallan.
- */
 import type { Loader } from 'astro/loaders';
 import { documentosRespaldo, respaldo } from './respaldo';
 

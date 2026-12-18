@@ -1,8 +1,3 @@
-/**
- * Colecciones de contenido (WEB-6): todo viene del CMS en Supabase al construir la web.
- * Los esquemas viven en src/cms/esquemas.ts; para leer documentos únicos con su tipo
- * usa `obtenerDocumento()` de src/cms/contenido.ts.
- */
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import * as esquemas from './cms/esquemas';
