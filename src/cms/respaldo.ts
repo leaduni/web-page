@@ -60,7 +60,7 @@ export const respaldo: Record<string, Fila[]> = {
   })),
 };
 
-export const documentosRespaldo: Partial<Record<ClaveDocumento, Record<string, unknown>>> = {
+export const documentosRespaldo: Record<ClaveDocumento, Record<string, unknown>> = {
   configuracion: {
     nombre: sitio.nombre,
     descripcion: sitio.descripcion,
@@ -98,6 +98,16 @@ export const documentosRespaldo: Partial<Record<ClaveDocumento, Record<string, u
     },
   },
   cifras: { items: [] },
+  nosotros: {
+    historia: 'Pendiente: historia de LEAD UNI.',
+    mision: 'Pendiente: misión de LEAD UNI.',
+    valores: [],
+  },
+  unete: {
+    titulo: 'Únete a LEAD UNI',
+    texto: 'Pendiente: texto de la página Únete.',
+    comunidad: { texto: 'Pendiente: cómo unirse a la comunidad abierta.' },
+  },
   convocatoria: { abierta: false, requisitos: [] },
   seo: { paginas: {} },
 };

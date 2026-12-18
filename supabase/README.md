@@ -1,6 +1,6 @@
 # Supabase del CMS
 
-Base de datos, inicio de sesión e imágenes del CMS (WEB-6). Hay dos proyectos en la nube: desarrollo (para el `.env` de cada dev) y producción (para Netlify).
+Base de datos, inicio de sesión e imágenes del CMS (WEB-6). Van dos proyectos en la nube: desarrollo (para el `.env` de cada dev) y producción (para Netlify, todavía por crear).
 
 - `migrations/`: tablas, roles, reglas de acceso (RLS) y la carpeta `imagenes`.
 - `seed.sql`: contenido inicial, tomado de `src/data/`.
@@ -18,7 +18,7 @@ Base de datos, inicio de sesión e imágenes del CMS (WEB-6). Hay dos proyectos 
 
 ## Preparar un proyecto
 
-1. **Authentication > Sign In / Providers:** desactiva "Allow new users to sign up".
+1. **Authentication > Sign In / Providers:** desactiva "Allow new users to sign up". Es obligatorio, también en producción: todo usuario nuevo entra como editor, así que con el registro abierto cualquiera podría editar la web.
 2. **SQL Editor:** ejecuta la migración de `migrations/` y después `seed.sql`, una sola vez cada uno. Si Supabase avisa que las tablas no tienen RLS, es un falso aviso: la migración la activa dentro de un bucle.
 3. **Authentication > Users > Invite user:** invita al equipo. Todos entran como editor. Para hacer admin a los devs:
    ```sql
