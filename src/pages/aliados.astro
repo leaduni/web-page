@@ -1,0 +1,180 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Bloque from '../components/Bloque.astro';
+import Cartelera from '../components/eventos/Cartelera.astro';
+import Cifras from '../components/Cifras.astro';
+import PreguntasFrecuentes from '../components/PreguntasFrecuentes.astro';
+import Button from '../components/ui/Button.astro';
+import IconoPilar from '../components/ui/IconoPilar.astro';
+import ImagenCms from '../components/ui/ImagenCms.astro';
+import Portada from '../components/ui/Portada.astro';
+import Section from '../components/ui/Section.astro';
+import { obtenerDocumento, porFechaDesc, textoPublicable } from '../cms/contenido';
+import { yaPaso } from '../utils/fechas';
+
+const { descripcion, pagina_aliados: pagina } = await obtenerDocumento('configuracion');
+const beneficios = (pagina?.beneficios ?? []).filter(({ titulo }) => textoPublicable(titulo));
+
+const porOrden = (a: { data: { orden: number } }, b: { data: { orden: number } }) =>
+  a.data.orden - b.data.orden;
+const pilares = (await getCollection('pilares')).sort(porOrden);
+const recientes = (await getCollection('eventos', ({ data }) => yaPaso(data)))
+  .sort(porFechaDesc)
+  .slice(0, 3)
+  .map(({ data }) => data);
+const aliados = (await getCollection('aliados')).sort(porOrden);
+---
+
+<Layout title="Aliados" pagina="aliados">
+  <Portada titulo="Aliados" texto={textoPublicable(pagina?.texto) ?? descripcion} cinta="cruce">
+    <div class="mt-8 flex flex-wrap gap-4">
+      <Button href="/contacto">Conversemos</Button>
+      {pagina?.dossier_url && (
+        <Button href={pagina.dossier_url} variante="secundario" externo>
+          Descargar dossier (PDF)
+        </Button>
+      )}
+    </div>
+  </Portada>
+
+  {beneficios.length > 0 && (
+    <Bloque id="beneficios" titulo="Beneficios para aliados">
+      <ul class="space-y-8">
+        {beneficios.map(({ titulo, descripcion: detalle }) => (
+          <li>
+            <h3 class="text-subtitulo font-semibold text-white">{titulo}</h3>
+            {textoPublicable(detalle) && <p class="mt-2">{detalle}</p>}
+          </li>
+        ))}
+      </ul>
+    </Bloque>
+  )}
+
+  {pilares.length > 0 && (
+    <Section
+      id="areas"
+      titulo="En qué trabajamos"
+      subtitulo="LEAD UNI organiza su trabajo en pilares."
+      fondo="morado"
+    >
+      <ul class="areas border-t border-white/20">
+        {pilares.map(({ data: pilar }) => (
+          <li style={`--pilar:${pilar.color}`}>
+            <a href={`/pilares/${pilar.slug}`}>
+              <IconoPilar icono={pilar.icono} class="size-9 md:size-11" />
+              <h3 class="min-w-0 text-[clamp(1.5rem,1.1rem+1.6vw,2.6rem)] leading-none font-semibold tracking-[-0.02em] wrap-anywhere uppercase">
+                {pilar.nombre}
+              </h3>
+              <p class="max-w-md wrap-anywhere text-white/90">{pilar.descripcion}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )}
+
+  <Cifras />
+
+  {recientes.length > 0 && (
+    <Section id="eventos-recientes" titulo="Lo último que hicimos">
+      <Button slot="accion" href="/eventos" variante="texto">
+        Ver todos los eventos
+      </Button>
+      <Cartelera eventos={recientes} pilares={pilares.map(({ data }) => data)} />
+    </Section>
+  )}
+
+  {aliados.length > 0 && (
+    <Section id="nuestros-aliados" titulo="Nuestros aliados">
+      <ul class="flex flex-wrap items-center gap-x-14 gap-y-10">
+        {aliados.map(({ data: { nombre, logo, url } }) => (
+          <li>
+            {url ? (
+              <a href={url} target="_blank" rel="noopener noreferrer" class="block">
+                <ImagenCms
+                  imagen={logo}
+                  alt={nombre}
+                  widths={[200, 400]}
+                  sizes="200px"
+                  class="h-12 w-auto max-w-full object-contain"
+                />
+                <span class="sr-only">(se abre en otra pestaña)</span>
+              </a>
+            ) : (
+              <ImagenCms
+                imagen={logo}
+                alt={nombre}
+                widths={[200, 400]}
+                sizes="200px"
+                class="h-12 w-auto max-w-full object-contain"
+              />
+            )}
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )}
+
+  <PreguntasFrecuentes secciones={['aliados']} />
+
+  <section aria-labelledby="conversemos-titulo" class="cierre">
+    <div class="mx-auto grid max-w-7xl gap-10 px-6 py-seccion lg:grid-cols-[1.6fr_1fr] lg:items-end lg:px-10">
+      <h2
+        id="conversemos-titulo"
+        class="text-[clamp(2.9rem,1rem+8vw,8rem)] leading-[0.88] font-extrabold tracking-[-0.04em] uppercase"
+      >
+        ¿Quieres ser aliado?
+      </h2>
+      <div>
+        <p class="text-destacado">Escríbenos y cuéntanos qué tiene en mente tu organización.</p>
+        <div class="mt-8">
+          <Button
+            href="/contacto"
+            variante="secundario"
+            class="bg-white text-noche! hover:bg-noche! hover:text-white!"
+          >
+            Conversemos
+          </Button>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .areas li {
+    background: linear-gradient(color-mix(in oklab, var(--pilar) 78%, black) 0 0) no-repeat 0 100% /
+      100% 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.2);
+    transition: background-size 0.5s var(--ease-out-expo);
+  }
+  .areas li:is(:hover, :has(:focus-visible)) {
+    background-size: 100% 100%;
+  }
+  .areas a {
+    display: grid;
+    gap: 1rem;
+    padding-block: 1.75rem;
+  }
+  .areas a:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -4px;
+  }
+  @media (width >= 64rem) {
+    .areas a {
+      grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 26rem);
+      align-items: center;
+      gap: 2rem;
+      padding: 1.6rem 1.5rem;
+    }
+  }
+  .cierre {
+    background: linear-gradient(100deg, #b11d3b, #a11d63 50%, #8a1a78);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .areas li {
+      transition: none;
+    }
+  }
+</style>

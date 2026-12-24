@@ -1,0 +1,301 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { getCollection } from 'astro:content';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import Button from '../../components/ui/Button.astro';
+import Cartelera from '../../components/eventos/Cartelera.astro';
+import IconoPilar from '../../components/ui/IconoPilar.astro';
+import ImagenCms from '../../components/ui/ImagenCms.astro';
+import Layout from '../../layouts/Layout.astro';
+import { porFechaDesc } from '../../cms/contenido';
+import { formatearFecha } from '../../data/eventos';
+import { enlaceGoogle } from '../../utils/calendario';
+import { finDeEvento, formatearFechaLarga, formatearHora, yaPaso } from '../../utils/fechas';
+
+export const getStaticPaths = (async () => {
+  const pilares = await getCollection('pilares');
+  const eventos = await getCollection('eventos');
+  return eventos.map(({ data: evento }) => ({
+    params: { slug: evento.slug },
+    props: { evento, pilar: pilares.find((p) => p.data.slug === evento.pilar)?.data },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { evento, pilar } = Astro.props;
+
+const realizado = yaPaso(evento);
+const { dia, mes, anio } = formatearFecha(evento.fecha);
+const pilares = (await getCollection('pilares')).map(({ data }) => data);
+// Otros eventos: primero los del mismo pilar, luego los más recientes.
+const otros = (await getCollection('eventos', ({ data }) => data.slug !== evento.slug))
+  .sort(porFechaDesc)
+  .map(({ data }) => data)
+  .sort((a, b) => Number(b.pilar === evento.pilar) - Number(a.pilar === evento.pilar))
+  .slice(0, 3);
+const google = enlaceGoogle(
+  evento,
+  Astro.site && new URL(`/eventos/${evento.slug}/`, Astro.site).href,
+);
+const hora =
+  evento.hora_inicio &&
+  (evento.hora_fin
+    ? `De ${formatearHora(evento.hora_inicio)} a ${formatearHora(evento.hora_fin)}, hora de Lima`
+    : `${formatearHora(evento.hora_inicio)}, hora de Lima`);
+// La foto principal ya se muestra arriba.
+const galeria = evento.galeria.filter((foto) => foto.url !== evento.imagen?.url);
+const hayPosterior = Boolean(
+  evento.resumen_posterior || evento.ponentes.length > 0 || galeria.length > 0,
+);
+---
+
+<Layout title={evento.titulo} description={evento.resumen} imagen={evento.imagen}>
+  <article
+    data-fin={finDeEvento(evento).toISOString()}
+    class="evento pb-seccion"
+    style={pilar && `--pilar:${pilar.color}`}
+  >
+    <header class="cartel relative isolate overflow-hidden">
+      {evento.imagen ? (
+        <>
+          <ImagenCms
+            imagen={evento.imagen}
+            widths={[640, 1000, 1400, 1920]}
+            sizes="100vw"
+            loading="eager"
+            class="absolute inset-0 -z-20 size-full object-cover"
+          />
+          <span class="velo absolute inset-0 -z-10" aria-hidden="true"></span>
+        </>
+      ) : (
+        pilar && <IconoPilar icono={pilar.icono} class="emblema" />
+      )}
+
+      <div class="mx-auto flex min-h-[inherit] max-w-7xl flex-col px-6 pt-10 pb-12 md:pb-16 lg:px-10">
+        <a href="/eventos" class="volver">
+          <ArrowLeft class="size-4" aria-hidden="true" />
+          Todos los eventos
+        </a>
+        <p class="mt-14 font-display leading-none font-semibold uppercase" aria-hidden="true">
+          <span class="block text-[clamp(6rem,22vw,17rem)] leading-[0.78] tracking-[-0.05em] tabular-nums">
+            {evento.solo_mes ? mes : dia}
+          </span>
+          <span class="mt-5 block text-xl tracking-[0.12em] md:mt-8 md:text-2xl">
+            {evento.solo_mes ? anio : `${mes} ${anio}`}
+          </span>
+        </p>
+        <h1 class="mt-auto max-w-[18ch] pt-12 text-seccion font-extrabold tracking-[-0.03em] wrap-anywhere uppercase">
+          {evento.titulo}
+        </h1>
+        <p class="mt-6 max-w-2xl text-destacado wrap-anywhere">{evento.resumen}</p>
+      </div>
+    </header>
+
+    <div class="mx-auto max-w-7xl px-6 lg:px-10">
+      <div class="grid gap-10 border-b border-white/15 py-12 md:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-16">
+        <dl class="grid content-start gap-x-10 gap-y-8 sm:grid-cols-2">
+          <div>
+            <dt>Fecha</dt>
+            <dd>
+              <time datetime={evento.solo_mes ? evento.fecha.slice(0, 7) : evento.fecha}>
+                {formatearFechaLarga(evento.fecha, evento.solo_mes)}
+              </time>
+            </dd>
+          </div>
+          {hora && (
+            <div>
+              <dt>Hora</dt>
+              <dd>{hora}</dd>
+            </div>
+          )}
+          {evento.lugar && (
+            <div>
+              <dt>Lugar</dt>
+              <dd class="wrap-anywhere">{evento.lugar}</dd>
+            </div>
+          )}
+          {pilar && (
+            <div>
+              <dt>Pilar</dt>
+              <dd>
+                <a
+                  href={`/pilares/${pilar.slug}`}
+                  class="underline decoration-white/50 underline-offset-4 hover:decoration-white focus-visible:outline-white"
+                >
+                  {pilar.nombre}
+                </a>
+              </dd>
+            </div>
+          )}
+        </dl>
+
+        <div data-fase="antes" hidden={realizado} class="lg:self-end">
+          <div class="flex flex-col items-start gap-6">
+            {evento.luma_url ? (
+              <span data-analitica="registro_luma">
+                <Button href={evento.luma_url} externo>
+                  Regístrate
+                </Button>
+              </span>
+            ) : (
+              <Button deshabilitado>Registro próximamente</Button>
+            )}
+            {google && (
+              <div>
+                <p class="text-sm font-semibold">Añadir al calendario</p>
+                <div class="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+                  <Button href={google} variante="texto" externo>
+                    Google Calendar
+                  </Button>
+                  <Button href={`/eventos/${evento.slug}.ics`} variante="texto">
+                    Descargar .ics (Outlook)
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div data-fase="despues" hidden={!realizado} class="lg:self-end">
+          <p class="text-destacado font-semibold">Este evento ya se realizó</p>
+          {evento.asistentes ? (
+            <p class="mt-2">
+              {evento.asistentes === 1 ? '1 asistente' : `${evento.asistentes} asistentes`}
+            </p>
+          ) : null}
+        </div>
+      </div>
+
+      {evento.descripcion && (
+        <section aria-labelledby="descripcion-titulo" class="mt-14 md:mt-20">
+          <h2 id="descripcion-titulo">Sobre el evento</h2>
+          <p class="texto">{evento.descripcion}</p>
+        </section>
+      )}
+
+      {hayPosterior && (
+        <div data-fase="despues" hidden={!realizado}>
+          {evento.resumen_posterior && (
+            <section aria-labelledby="resumen-titulo" class="mt-14 md:mt-20">
+              <h2 id="resumen-titulo">Cómo fue</h2>
+              <p class="texto">{evento.resumen_posterior}</p>
+            </section>
+          )}
+
+          {evento.ponentes.length > 0 && (
+            <section aria-labelledby="ponentes-titulo" class="mt-14 md:mt-20">
+              <h2 id="ponentes-titulo">Ponentes</h2>
+              <ul class="mt-6 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+                {evento.ponentes.map((ponente) => (
+                  <li class="flex items-center gap-4">
+                    {ponente.foto && (
+                      <ImagenCms
+                        imagen={ponente.foto}
+                        widths={[160]}
+                        sizes="80px"
+                        class="size-20 shrink-0 rounded-full object-cover"
+                      />
+                    )}
+                    <div class="min-w-0 wrap-anywhere">
+                      <h3 class="font-semibold">{ponente.nombre}</h3>
+                      {ponente.cargo && <p class="mt-1 text-sm text-white/75">{ponente.cargo}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {galeria.length > 0 && (
+            <section aria-labelledby="galeria-titulo" class="mt-14 md:mt-20">
+              <h2 id="galeria-titulo">Galería</h2>
+              <ul class:list={['mt-8 grid gap-4 md:gap-5', galeria.length > 1 && 'sm:grid-cols-2']}>
+                {galeria.map((foto) => (
+                  <li>
+                    <ImagenCms
+                      imagen={foto}
+                      widths={[400, 800, 1200]}
+                      sizes="(min-width: 1280px) 590px, (min-width: 640px) 46vw, 92vw"
+                      class="aspect-[4/3] max-h-[46rem] w-full rounded-[1.75rem] object-cover"
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      )}
+      {otros.length > 0 && (
+        <section aria-labelledby="otros-titulo" class="mt-16 md:mt-24">
+          <h2 id="otros-titulo" class="mb-10 text-seccion! uppercase md:mb-14">
+            Sigue explorando
+          </h2>
+          <Cartelera eventos={otros} pilares={pilares} />
+        </section>
+      )}
+    </div>
+  </article>
+</Layout>
+
+<script>
+  // La página se genera al publicar: al abrirla se comprueba si el evento ya terminó.
+  const evento = document.querySelector<HTMLElement>('.evento')!;
+  const fase = Date.now() >= Date.parse(evento.dataset.fin!) ? 'despues' : 'antes';
+  evento.querySelectorAll<HTMLElement>('[data-fase]').forEach((bloque) => {
+    bloque.hidden = bloque.dataset.fase !== fase;
+  });
+</script>
+
+<style>
+  @reference '../../styles/global.css';
+
+  .evento {
+    --pilar: var(--color-fucsia);
+  }
+
+  /* La página abre como el afiche del evento, a pantalla completa. */
+  .cartel {
+    min-height: min(calc(100svh - 4.5rem), 54rem);
+    background:
+      radial-gradient(
+        100% 90% at 0% 0%,
+        color-mix(in oklab, var(--pilar) 84%, black),
+        transparent 70%
+      ),
+      linear-gradient(165deg, color-mix(in oklab, var(--pilar) 50%, #1d0d47), #12082f);
+  }
+  .velo {
+    background:
+      linear-gradient(to top, var(--color-noche) 2%, rgb(10 9 43 / 0.72) 40%, transparent 85%),
+      linear-gradient(to right, rgb(10 9 43 / 0.75), transparent 70%);
+  }
+  .cartel :global(.emblema) {
+    position: absolute;
+    z-index: -1;
+    right: -5rem;
+    bottom: -5rem;
+    width: clamp(18rem, 48vw, 44rem);
+    height: auto;
+    color: rgb(255 255 255 / 0.13);
+  }
+
+  .volver {
+    @apply inline-flex items-center gap-2 self-start py-2 font-medium underline decoration-white/50 underline-offset-6 hover:decoration-white focus-visible:outline-white;
+  }
+
+  dt {
+    @apply mb-1 text-sm text-white/80;
+  }
+
+  dd {
+    @apply text-destacado font-semibold;
+  }
+
+  h2 {
+    @apply text-titulo font-semibold tracking-[-0.02em] uppercase;
+  }
+
+  .texto {
+    @apply text-destacado mt-5 max-w-3xl wrap-anywhere whitespace-pre-line text-white/80;
+  }
+</style>

@@ -55,6 +55,27 @@ export const respaldo: Record<string, Fila[]> = {
     foto: t.foto ? { url: urlDe(t.foto), alt: t.nombre } : null,
     cita: t.cita,
   })),
+
+  // Hechos ya publicados en src/data/eventos.ts.
+  logros: [
+    {
+      id: 'chapter-of-the-year',
+      estado: 'publicado',
+      orden: 1,
+      titulo: 'Chapter of the Year',
+      anio: 2025,
+      descripcion:
+        'LEAD UNI recibió tres premios en la LEAD Gala 2025, entre ellos Chapter of the Year.',
+    },
+    {
+      id: 'lead-uni-en-microsoft',
+      estado: 'publicado',
+      orden: 2,
+      titulo: 'LEAD UNI en Microsoft',
+      anio: 2025,
+      descripcion: 'Presentamos nuestra visión y los primeros proyectos de cada pilar.',
+    },
+  ],
 };
 
 export const documentosRespaldo: Record<ClaveDocumento, Record<string, unknown>> = {

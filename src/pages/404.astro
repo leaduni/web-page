@@ -1,0 +1,51 @@
+---
+/**
+ * Página de error 404. Astro genera dist/404.html y Netlify la sirve en rutas inexistentes.
+ * Los textos se editan en `configuracion.pagina_404` del CMS; sin ellos se usan los de aquí.
+ */
+import Layout from '../layouts/Layout.astro';
+import Button from '../components/ui/Button.astro';
+import { obtenerDocumento, textoPublicable } from '../cms/contenido';
+
+const { pagina_404: textos } = await obtenerDocumento('configuracion');
+const titulo = textoPublicable(textos?.titulo) ?? 'No encontramos esta página';
+const texto =
+  textoPublicable(textos?.texto) ??
+  'Puede que el enlace haya cambiado o que la dirección tenga un error. Vuelve al inicio para seguir explorando LEAD UNI.';
+---
+
+<Layout
+  title="Página no encontrada"
+  description="La página que buscas no existe o cambió de dirección."
+  noindex
+>
+  <section class="fondo flex min-h-[calc(100svh-4.5rem)] items-center">
+    <div class="mx-auto w-full max-w-5xl px-6 py-16 text-center">
+      <p class="font-display text-portada font-extrabold tracking-[-0.03em]" aria-hidden="true">
+        <span class="bg-linear-to-r from-lead to-fucsia bg-clip-text text-transparent">404</span>
+      </p>
+      <h1 class="mt-4 text-titulo font-semibold tracking-[-0.02em] wrap-anywhere">{titulo}</h1>
+      <p class="mx-auto mt-5 max-w-[36rem] text-destacado text-white/85">{texto}</p>
+
+      <div class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+        <Button href="/" class="w-full sm:w-auto">
+          Ir al inicio
+        </Button>
+        <Button href="/eventos" variante="secundario" class="w-full sm:w-auto">
+          Ver eventos
+        </Button>
+        <Button href="/unete" variante="secundario" class="w-full sm:w-auto">
+          Únete
+        </Button>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* Mismo resplandor morado que la portada. */
+  .fondo {
+    background:
+      radial-gradient(60% 55% at 50% 50%, rgb(46 16 92 / 0.85), transparent 70%), var(--color-noche);
+  }
+</style>

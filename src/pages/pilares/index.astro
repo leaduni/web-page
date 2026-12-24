@@ -1,0 +1,60 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import foto from '../../assets/fotos/equipo-microsoft-1.jpeg';
+import { obtenerDocumento, porFechaDesc } from '../../cms/contenido';
+import MosaicoPilares from '../../components/MosaicoPilares.astro';
+import Button from '../../components/ui/Button.astro';
+import Layout from '../../layouts/Layout.astro';
+
+const { pilares: textos } = await obtenerDocumento('inicio');
+const eventos = (await getCollection('eventos')).sort(porFechaDesc).map(({ data }) => data);
+const piezas = (await getCollection('pilares'))
+  .map(({ data }) => data)
+  .sort((a, b) => a.orden - b.orden)
+  .map((pilar) => ({ pilar, ultimo: eventos.find((e) => e.pilar === pilar.slug) }));
+---
+
+<Layout title="Pilares" description={textos.texto ?? undefined} pagina="pilares">
+  <MosaicoPilares titulo="Pilares" texto={textos.texto} piezas={piezas} />
+
+  <section
+    aria-labelledby="equipo-titulo"
+    class="mx-auto max-w-[104rem] px-4 pt-4 pb-16 sm:px-6 lg:pt-5"
+  >
+    <div class="equipo relative isolate flex flex-col justify-end gap-8 overflow-hidden rounded-[1.75rem] p-7 sm:p-10 xl:flex-row xl:items-end xl:justify-between xl:p-14">
+      <Image
+        src={foto}
+        alt="Integrantes de LEAD UNI en Microsoft"
+        widths={[640, 1000, 1400, 1920]}
+        sizes="(min-width: 1664px) 1616px, 100vw"
+        quality={70}
+        class="absolute inset-0 -z-20 size-full object-cover object-[50%_40%]"
+      />
+      <span
+        class="absolute inset-0 -z-10 bg-linear-to-t from-noche/90 via-noche/65 via-40% to-transparent"
+        aria-hidden="true"
+      />
+      <h2
+        id="equipo-titulo"
+        class="text-seccion font-semibold tracking-[-0.02em] text-balance uppercase"
+      >
+        Todos los pilares,
+        <br />
+        un solo equipo
+      </h2>
+      <div class="flex shrink-0 flex-col gap-4 sm:flex-row">
+        <Button href="/unete">Únete</Button>
+        <Button href="/eventos" variante="secundario">
+          Ver eventos
+        </Button>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .equipo {
+    min-height: clamp(32rem, 78svh, 46rem);
+  }
+</style>

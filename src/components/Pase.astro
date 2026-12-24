@@ -1,0 +1,315 @@
+---
+/**
+ * Portada de Únete: dos pases de LEAD UNI cuelgan de su cinta y cada uno es una forma de
+ * entrar (comunidad o equipo), con su estado y su acción.
+ */
+import { Image } from 'astro:assets';
+import Rocket from '@lucide/astro/icons/rocket';
+import Users from '@lucide/astro/icons/users';
+import icono from '../assets/icono-lead.png';
+import Button from './ui/Button.astro';
+
+interface Props {
+  titulo: string;
+  texto: string;
+  comunidad: { url?: string | null; texto?: string | null };
+  redes: { nombre: string; url: string; icono?: string | null }[];
+  /** `destino`: detalle de la convocatoria en la página o, si no hay, su formulario. */
+  convocatoria: { abierta: boolean; destino?: string };
+}
+
+const { titulo, texto, comunidad, redes, convocatoria } = Astro.props;
+const { abierta, destino } = convocatoria;
+const pases = [
+  {
+    id: 'comunidad',
+    nombre: 'Comunidad',
+    texto: comunidad.texto ?? 'Súmate sin esperar a la convocatoria.',
+    estado: comunidad.url
+      ? undefined
+      : `El enlace llegará pronto.${redes.length > 0 ? ' Mientras tanto, síguenos:' : ''}`,
+    acciones: comunidad.url
+      ? [{ texto: 'Quiero unirme', url: comunidad.url }]
+      : redes.map(({ nombre, url }) => ({ texto: nombre, url })),
+    Dibujo: Users,
+  },
+  {
+    id: 'equipo',
+    nombre: 'Equipo',
+    texto: 'Organiza los proyectos de LEAD UNI.',
+    estado: !abierta
+      ? 'Convocatoria cerrada por ahora.'
+      : destino
+        ? 'Convocatoria abierta.'
+        : 'Convocatoria abierta. Formulario próximamente.',
+    acciones: abierta && destino ? [{ texto: 'Postular', url: destino }] : [],
+    Dibujo: Rocket,
+  },
+];
+---
+
+<header class="portada relative isolate overflow-hidden">
+  <div class="rejilla mx-auto px-6 lg:px-10">
+    <div class="intro min-w-0">
+      <h1 class="titulo font-extrabold tracking-[-0.035em] wrap-anywhere uppercase">{titulo}</h1>
+      <p class="mt-6 max-w-md text-destacado text-pretty wrap-anywhere text-white/85">{texto}</p>
+    </div>
+
+    <ul class="pases">
+      {pases.map(({ id, nombre, texto: detalle, estado, acciones, Dibujo }) => (
+        <li id={id} class="colgante">
+          <div class="vaiven">
+            <svg class="cordon" viewBox="0 0 360 520" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient
+                  id={`cordon-a-${id}`}
+                  x1="0"
+                  x2="0"
+                  y1="0"
+                  y2="520"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop offset="0" stop-color="#C020A0"></stop>
+                  <stop offset="1" stop-color="#E02C78"></stop>
+                </linearGradient>
+                <linearGradient
+                  id={`cordon-b-${id}`}
+                  x1="0"
+                  x2="0"
+                  y1="0"
+                  y2="520"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop offset="0" stop-color="#F72F48"></stop>
+                  <stop offset="1" stop-color="#E02C78"></stop>
+                </linearGradient>
+              </defs>
+              <path
+                stroke={`url(#cordon-a-${id})`}
+                stroke-width="26"
+                d="M 300 0 C 290 200 230 330 180 505"
+              />
+              <path
+                stroke={`url(#cordon-b-${id})`}
+                stroke-width="26"
+                d="M 60 0 C 70 200 130 330 180 505"
+              />
+            </svg>
+            <span class="broche" aria-hidden="true" />
+
+            <div class="pase">
+              <span class="ranura" aria-hidden="true" />
+              <p
+                class="mb-5 flex items-center gap-2.5 font-display font-semibold tracking-[0.12em]"
+                aria-hidden="true"
+              >
+                <Image src={icono} alt="" width={80} class="h-auto w-10 brightness-0 invert" />
+                LEAD UNI
+              </p>
+              <Dibujo class="dibujo" stroke-width={1.25} aria-hidden="true" />
+              <h2 class="nombre">{nombre}</h2>
+              <p class="mt-3 text-destacado leading-snug text-pretty wrap-anywhere">{detalle}</p>
+              <div class="mt-5 border-t border-white/30 pt-4">
+                {estado && <p class="text-base text-pretty text-white/90">{estado}</p>}
+                {acciones.length > 0 && (
+                  <div class:list={['flex flex-wrap gap-2.5', estado && 'mt-3.5']}>
+                    {acciones.map((accion) => (
+                      <Button
+                        href={accion.url}
+                        variante="secundario"
+                        tamano="pequeno"
+                        externo={!accion.url.startsWith('#')}
+                      >
+                        {accion.texto}
+                      </Button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</header>
+
+<style>
+  .portada {
+    background: radial-gradient(60% 80% at 68% 45%, rgb(58 21 115 / 0.9), transparent 75%);
+  }
+  .rejilla {
+    display: grid;
+    max-width: 80rem;
+    gap: 2rem;
+    padding-block: 3rem 4rem;
+  }
+  .titulo {
+    font-size: clamp(3rem, 1.2rem + 6vw, 6.5rem);
+    line-height: 0.9;
+  }
+  .pases {
+    display: grid;
+    gap: 2rem;
+    justify-items: center;
+  }
+
+  /* Cada pase cuelga de su cordón y se balancea desde arriba. */
+  .colgante {
+    --largo: 6rem;
+    width: min(100%, 21rem);
+  }
+  .vaiven {
+    position: relative;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    padding-top: var(--largo);
+    transform-origin: 50% -14rem;
+  }
+  .cordon {
+    position: absolute;
+    bottom: calc(100% - var(--largo) - 0.4rem);
+    left: 50%;
+    width: 17rem;
+    height: auto;
+    translate: -50% 0;
+    mask-image: linear-gradient(transparent 66%, #000 84%);
+  }
+  .broche {
+    position: absolute;
+    z-index: 1;
+    top: calc(var(--largo) - 0.9rem);
+    left: 50%;
+    width: 1.5rem;
+    height: 2.6rem;
+    translate: -50% 0;
+    border: 4px solid #d9d6e6;
+    border-radius: 9999px;
+  }
+  .pase {
+    position: relative;
+    container-type: inline-size;
+    display: flex;
+    min-height: 29rem;
+    flex: 1;
+    flex-direction: column;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    border-radius: 1.75rem;
+    padding: 3.75rem 1.6rem 1.6rem;
+    background: linear-gradient(165deg, #b62a69, #8b1c7c 60%, #5f1a6c);
+    box-shadow: 0 2.5rem 4rem -1.5rem rgb(0 0 0 / 0.65);
+  }
+  #equipo .pase {
+    background: linear-gradient(165deg, #4a1c8c, #321268 55%, #230d4d);
+  }
+  .ranura {
+    position: absolute;
+    top: 1.1rem;
+    left: 50%;
+    width: 4rem;
+    height: 0.8rem;
+    translate: -50% 0;
+    border-radius: 9999px;
+    background: var(--color-noche);
+  }
+  .pase :global(.dibujo) {
+    width: 6.5rem;
+    height: 6.5rem;
+    flex-shrink: 0;
+    margin-block: auto;
+    margin-left: -0.5rem;
+  }
+  #equipo :global(.dibujo) {
+    color: #ff7fae;
+  }
+  .nombre {
+    margin-top: 1.25rem;
+    font-size: clamp(1.9rem, 14.5cqi, 3rem);
+    line-height: 0.95;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+  }
+
+  @media (width >= 44rem) {
+    .pases {
+      grid-template-columns: repeat(2, minmax(0, 21rem));
+      justify-content: center;
+    }
+  }
+
+  /* En escritorio cuelgan del borde superior, a distinta altura, junto al título. */
+  @media (width >= 72rem) {
+    .rejilla {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: clamp(2rem, 3vw, 3.5rem);
+      padding-block: 0 4rem;
+    }
+    .pases {
+      grid-template-columns: repeat(2, clamp(17rem, 21vw, 20.5rem));
+      align-items: start;
+      gap: clamp(1.5rem, 2vw, 2.25rem);
+    }
+    .colgante {
+      --largo: clamp(5.5rem, 14svh, 8rem);
+      width: 100%;
+    }
+    .colgante + .colgante {
+      --largo: clamp(8rem, 21svh, 12.5rem);
+    }
+    .pase {
+      min-height: clamp(29rem, 58svh, 36rem);
+    }
+    .cordon {
+      width: 22rem;
+      mask-image: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .vaiven {
+      animation: colgar 3.2s ease-in-out both;
+    }
+    .colgante + .colgante .vaiven {
+      animation: colgar 3.6s ease-in-out 0.15s both;
+    }
+    @keyframes colgar {
+      0% {
+        rotate: 9deg;
+      }
+      22% {
+        rotate: -6deg;
+      }
+      44% {
+        rotate: 3.6deg;
+      }
+      64% {
+        rotate: -1.8deg;
+      }
+      82% {
+        rotate: 0.7deg;
+      }
+      100% {
+        rotate: 0deg;
+      }
+    }
+  }
+</style>
+
+<script>
+  // Al señalar un pase, vuelve a mecerse un poco.
+  const calma = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('.colgante').forEach((colgante) => {
+    const vaiven = colgante.querySelector<HTMLElement>('.vaiven')!;
+    colgante.addEventListener('pointerenter', (e) => {
+      if (calma.matches || e.pointerType !== 'mouse') return;
+      if (vaiven.getAnimations().some((a) => a.playState === 'running')) return;
+      vaiven.animate(
+        { rotate: ['0deg', '2deg', '-1.3deg', '0.5deg', '0deg'] },
+        { duration: 1200, easing: 'ease-in-out' },
+      );
+    });
+  });
+</script>

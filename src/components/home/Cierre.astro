@@ -10,7 +10,7 @@ import Button from '../ui/Button.astro';
 <section
   id="elige-tu-camino"
   aria-labelledby="cierre-titulo"
-  class="pt-[calc(var(--spacing-seccion)*0.2)] pb-[calc(var(--spacing-seccion)*0.7)]"
+  class="cierre pt-[calc(var(--spacing-seccion)*0.2)] pb-[calc(var(--spacing-seccion)*0.7)]"
 >
   <div class="mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-2 lg:items-center lg:gap-0 lg:px-10">
     <h2
@@ -36,7 +36,7 @@ import Button from '../ui/Button.astro';
         <Button href="/unete" class="w-full sm:w-auto">
           Únete
         </Button>
-        <Button href="/contacto" variante="secundario" class="w-full sm:w-auto">
+        <Button href="/aliados" variante="secundario" class="w-full sm:w-auto">
           Sé aliado
         </Button>
       </div>
@@ -56,12 +56,21 @@ import Button from '../ui/Button.astro';
 <style>
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
+      /* Se mide con la sección: termina al verse entera, sin depender del alto del footer. */
+      .cierre {
+        view-timeline: --cierre block;
+      }
       .linea {
+        --desde: 35%;
         position: relative;
         color: transparent;
         -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.28);
       }
+      .linea:nth-child(2) {
+        --desde: 52%;
+      }
       .linea-rosa {
+        --desde: 70%;
         -webkit-text-stroke-color: rgb(224 48 122 / 0.45);
       }
       /* Copia sólida encima que se descubre de izquierda a derecha. */
@@ -73,8 +82,8 @@ import Button from '../ui/Button.astro';
         -webkit-text-stroke: 0;
         clip-path: inset(-0.25em 100% -0.25em -0.1em);
         animation: llenar linear both;
-        animation-timeline: view();
-        animation-range: entry 90% cover 50%;
+        animation-timeline: --cierre;
+        animation-range: entry var(--desde) entry calc(var(--desde) + 30%);
       }
       .linea-rosa::after {
         color: #e0307a;

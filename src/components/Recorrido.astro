@@ -1,0 +1,583 @@
+---
+/**
+ * Recorrido de LEAD UNI: los eventos ya realizados sobre una línea fina, con una pista por año.
+ * En escritorio cada año queda fijo y avanza en horizontal al bajar; sin JavaScript o con
+ * movimiento reducido es una fila que se desliza. En celular la línea baja por la izquierda.
+ */
+import { getCollection } from 'astro:content';
+import { formatearFecha } from '../data/eventos';
+import { formatearFechaLarga, yaPaso } from '../utils/fechas';
+import Button from './ui/Button.astro';
+
+// Medidas de la pista, en píxeles.
+const ALTO = 460;
+const MEDIO = ALTO / 2;
+const ONDA = 42;
+const PASO = 250;
+const ANCHO_ANIO = 420;
+
+const pilares = new Map((await getCollection('pilares')).map(({ data }) => [data.slug, data]));
+const eventos = (await getCollection('eventos'))
+  .map(({ data }) => data)
+  .filter((e) => yaPaso(e))
+  .sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+// Cada año tiene su propia pista, con el año al inicio y sus eventos arriba y abajo de la línea.
+const ENTRADA = 1400; // La línea empieza y termina fuera de la pantalla.
+const anios = [...new Set(eventos.map((e) => e.fecha.slice(0, 4)))];
+const pistas = anios.map((anio, n) => {
+  const ultima = n === anios.length - 1;
+  const paradas = eventos
+    .filter((e) => e.fecha.startsWith(anio))
+    .map((evento, i) => {
+      const arriba = i % 2 === 0;
+      return {
+        evento,
+        arriba,
+        x: ANCHO_ANIO + 90 + i * PASO,
+        y: MEDIO + (arriba ? -ONDA : ONDA),
+      };
+    });
+  const fin = paradas.at(-1)!.x + 380;
+  const ancho = ultima ? fin + 260 : fin + 40;
+  const puntos = [
+    { x: -ENTRADA, y: MEDIO },
+    { x: ANCHO_ANIO / 2, y: MEDIO },
+    ...paradas,
+    { x: fin, y: MEDIO },
+    ...(ultima ? [] : [{ x: fin + ENTRADA, y: MEDIO }]),
+  ];
+  const trazo = puntos.reduce((d, { x, y }, i) => {
+    if (i === 0) return `M ${x} ${y}`;
+    const previo = puntos[i - 1]!;
+    const medio = (previo.x + x) / 2;
+    return `${d} C ${medio} ${previo.y} ${medio} ${y} ${x} ${y}`;
+  }, '');
+  return { anio, ultima, paradas, fin, ancho, trazo };
+});
+// Cuándo la escena queda fija; la usan el script en línea y el principal.
+const CONSULTA =
+  '(width >= 64rem) and (height >= 43rem) and (prefers-reduced-motion: no-preference)';
+const color = (n: number) =>
+  `color-mix(in oklab, #c020a0 ${Math.round((n / anios.length) * 100)}%, #f72f48)`;
+---
+
+{eventos.length > 0 && (
+  <section aria-labelledby="recorrido-titulo" class="recorrido" data-recorrido={CONSULTA}>
+    {/* En línea: reserva la altura antes de pintar, para que la página no salte al cargar. */}
+    <script is:inline>
+      {
+        const seccion = document.currentScript.parentElement;
+        seccion.classList.toggle('fija', matchMedia(seccion.dataset.recorrido).matches);
+      }
+    </script>
+    {pistas.map(({ anio, ultima, paradas, fin, ancho, trazo }, n) => (
+      <div
+        class="tramo"
+        data-tramo
+        data-fin={ultima ? fin - 30 : undefined}
+        style={`--ancho:${ancho}px;--alto:${ALTO}px;--entrada:${ENTRADA}px`}
+      >
+        <div class="escena" data-escena>
+          {n === 0 && (
+            <div class="mx-auto w-full max-w-7xl px-6 lg:px-10">
+              <h2
+                id="recorrido-titulo"
+                class="text-seccion font-semibold tracking-[-0.02em] uppercase"
+              >
+                Nuestro recorrido
+              </h2>
+            </div>
+          )}
+          <div class="ventana">
+            <div class="pista" data-pista>
+              <svg
+                class="linea"
+                width={ENTRADA + ancho}
+                height={ALTO}
+                viewBox={`${-ENTRADA} 0 ${ENTRADA + ancho} ${ALTO}`}
+                fill="none"
+                aria-hidden="true"
+              >
+                <path d={trazo} stroke="#fff" stroke-opacity="0.2" stroke-width="2"></path>
+              </svg>
+              <div class="corte" data-corte aria-hidden="true">
+                <div class="interior" data-interior>
+                  <svg
+                    class="linea"
+                    width={ENTRADA + ancho}
+                    height={ALTO}
+                    viewBox={`${-ENTRADA} 0 ${ENTRADA + ancho} ${ALTO}`}
+                    fill="none"
+                  >
+                    <defs>
+                      <linearGradient
+                        id={`recorrido-${anio}`}
+                        x1="0"
+                        x2={ancho}
+                        y1="0"
+                        y2="0"
+                        gradientUnits="userSpaceOnUse"
+                      >
+                        <stop offset="0" style={`stop-color:${color(n)}`}></stop>
+                        <stop offset="1" style={`stop-color:${color(n + 1)}`}></stop>
+                      </linearGradient>
+                    </defs>
+                    <path
+                      data-trazo
+                      d={trazo}
+                      stroke={`url(#recorrido-${anio})`}
+                      stroke-width="4"
+                    ></path>
+                  </svg>
+                </div>
+              </div>
+              <span class="guia" data-guia aria-hidden="true"></span>
+
+              <h3 class="anio">{anio}</h3>
+              <ol>
+                {paradas.map(({ evento, arriba, x, y }) => {
+                  const pilar = evento.pilar ? pilares.get(evento.pilar) : undefined;
+                  const { dia, mes } = formatearFecha(evento.fecha);
+                  const corta = (evento.solo_mes ? mes : `${Number(dia)} ${mes}`).toLowerCase();
+                  return (
+                    <li
+                      class:list={['evento', arriba ? 'arriba' : 'abajo']}
+                      style={`--x:${x}px;--y:${y}px`}
+                      data-x={x}
+                    >
+                      <span class="punto" aria-hidden="true"></span>
+                      <a href={`/eventos/${evento.slug}`}>
+                        <span class="fecha">
+                          <span class="sr-only">
+                            {formatearFechaLarga(evento.fecha, evento.solo_mes)}
+                          </span>
+                          <span aria-hidden="true">{corta}</span>
+                          {pilar && <span>, {pilar.nombre}</span>}
+                        </span>
+                        <span class="titulo">{evento.titulo}</span>
+                        <span class="resumen">{evento.resumen}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ol>
+
+              {ultima && (
+                <div class="final" style={`--x:${fin}px`}>
+                  <Button href="/eventos">Ver eventos</Button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    ))}
+  </section>
+)}
+
+<style>
+  .recorrido {
+    padding-block: var(--spacing-seccion, 6rem);
+  }
+  .punto {
+    position: absolute;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 9999px;
+    background: #fff;
+  }
+  .evento a {
+    display: block;
+    border-radius: 0.5rem;
+  }
+  .fecha {
+    display: block;
+    font-size: 1rem;
+    color: rgb(255 255 255 / 0.8);
+  }
+  .titulo {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 1.5rem;
+    line-height: 1.12;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    text-decoration: underline transparent 2px;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 0.3s;
+  }
+  .evento a:hover .titulo {
+    text-decoration-color: #f72f48;
+  }
+  .anio {
+    font-weight: 800;
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+  }
+
+  @media (width < 64rem) {
+    .linea,
+    .corte,
+    .guia,
+    .resumen {
+      display: none;
+    }
+    .pista {
+      position: relative;
+      margin: 3rem 1.5rem 0;
+    }
+    .pista::before {
+      content: '';
+      position: absolute;
+      inset-block: 0.5rem 1.5rem;
+      left: 0.375rem;
+      width: 3px;
+      border-radius: 9999px;
+      background: linear-gradient(#f72f48, #e02c78 55%, #c020a0);
+      transform-origin: top;
+    }
+    .anio {
+      padding: 1rem 0 2.25rem 2.25rem;
+      font-size: clamp(5rem, 27vw, 9rem);
+    }
+    .evento {
+      position: relative;
+      padding-bottom: 2rem;
+      padding-left: 2.25rem;
+    }
+    .punto {
+      top: 0.35rem;
+      left: 0;
+    }
+    .final {
+      position: relative;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .ventana {
+      margin-top: 2.5rem;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #e02c78 transparent;
+    }
+    .pista {
+      position: relative;
+      width: var(--ancho);
+      height: var(--alto);
+      margin-left: max(2.5rem, calc((100vw - 80rem) / 2 + 2.5rem));
+    }
+    .linea {
+      position: absolute;
+      top: 0;
+      left: calc(var(--entrada) * -1);
+      max-width: none;
+    }
+    .corte .linea {
+      left: 0;
+    }
+    .corte {
+      position: absolute;
+      top: 0;
+      left: calc(var(--entrada) * -1);
+      width: calc(var(--entrada) + var(--ancho));
+      height: 100%;
+    }
+    .guia {
+      display: none;
+    }
+    .anio {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      translate: 0 -50%;
+      font-size: 11rem;
+    }
+    .evento {
+      position: absolute;
+      top: var(--y);
+      left: var(--x);
+      width: 21rem;
+    }
+    .punto {
+      top: -0.45rem;
+      left: -0.45rem;
+    }
+    .evento a {
+      position: absolute;
+      left: -0.45rem;
+      width: 100%;
+    }
+    .arriba a {
+      bottom: 1.6rem;
+    }
+    .abajo a {
+      top: 1.6rem;
+    }
+    .titulo,
+    .resumen {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+    .titulo {
+      padding-bottom: 0.15em;
+    }
+    .resumen {
+      -webkit-line-clamp: 3;
+      margin-top: 0.35rem;
+      font-size: 1rem;
+      line-height: 1.45;
+      color: rgb(255 255 255 / 0.8);
+    }
+    .final {
+      position: absolute;
+      top: 50%;
+      left: var(--x);
+      translate: 0 -50%;
+    }
+
+    .tramo + .tramo {
+      margin-top: 4rem;
+    }
+
+    /* Escena fija: la activa el script. Solo se anima transform, para que sea fluida. */
+    .fija {
+      padding-block: 0;
+    }
+    .fija .tramo {
+      --margen: max(2.5rem, calc((100vw - 80rem) / 2 + 2.5rem));
+      --sobra: max(0px, var(--margen) + var(--ancho) - 100vw);
+      /* Dos píxeles de scroll por cada píxel que avanza la pista: más alto, más lento. */
+      height: calc(100svh - 4.5rem + max(800px, var(--sobra) * 2));
+      margin-top: 0;
+      view-timeline: --tramo block;
+      view-timeline-inset: 4.5rem 0px;
+    }
+    .fija .escena {
+      position: sticky;
+      top: 4.5rem;
+      display: flex;
+      height: calc(100svh - 4.5rem);
+      flex-direction: column;
+      justify-content: center;
+      overflow: clip;
+      contain: paint;
+    }
+    .fija .ventana {
+      overflow: visible;
+    }
+    .fija .tramo + .tramo .ventana {
+      margin-top: 0;
+    }
+    .fija :is(.pista, .corte, .interior, .guia) {
+      will-change: transform;
+    }
+    .fija .linea {
+      overflow: visible;
+    }
+    .fija .corte {
+      width: var(--corte);
+      overflow: clip;
+    }
+    .fija .guia {
+      position: absolute;
+      top: -0.7rem;
+      left: -0.7rem;
+      display: block;
+      width: 1.4rem;
+      height: 1.4rem;
+      border: 4px solid #fff;
+      border-radius: 9999px;
+      background: #e02c78;
+      /* Fuera de la vista hasta que el script la coloque sobre la línea. */
+      transform: translateX(-200vw);
+    }
+    .fija .punto {
+      opacity: 0.6;
+      transition: opacity 0.25s;
+    }
+    .fija .evento a {
+      opacity: 0.6;
+      transition: opacity 0.25s;
+    }
+    .fija .vivo :is(.punto, a) {
+      opacity: 1;
+    }
+
+    /* La pista avanza solo con CSS: los eventos se mueven aunque el script no haya llegado. */
+    @supports (animation-timeline: view()) {
+      .fija .pista {
+        animation: recorrido-avanzar linear both;
+        animation-timeline: --tramo;
+        animation-range: contain 0% contain 100%;
+      }
+      @keyframes recorrido-avanzar {
+        to {
+          transform: translate3d(calc(var(--sobra) * -1), 0, 0);
+        }
+      }
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (width < 64rem) and (prefers-reduced-motion: no-preference) {
+      .pista::before {
+        animation: recorrido-bajar linear both;
+        animation-timeline: view();
+        animation-range: entry 0% exit-crossing 50%;
+      }
+      @keyframes recorrido-bajar {
+        from {
+          transform: scaleY(0.1);
+        }
+        to {
+          transform: scaleY(1);
+        }
+      }
+    }
+  }
+</style>
+
+<script>
+  // La altura y el avance de la pista están en el CSS; aquí se dibuja la línea y se encienden
+  // los eventos, con la línea de tiempo del scroll (`ViewTimeline`), fuera del hilo principal. Si el navegador no la tiene, las mismas animaciones se avanzan al hacer scroll.
+  type ConViewTimeline = typeof globalThis & {
+    ViewTimeline?: new (opciones: object) => AnimationTimeline;
+  };
+  const { ViewTimeline } = globalThis as ConViewTimeline;
+  const MUESTRAS = 160;
+  const limitar = (n: number) => Math.min(1, Math.max(0, n));
+
+  function prepararTramo(tramo: HTMLElement) {
+    const buscar = <T extends Element>(nombre: string) =>
+      tramo.querySelector<T>(`[data-${nombre}]`)!;
+    const escena = buscar<HTMLElement>('escena');
+    const pista = buscar<HTMLElement>('pista');
+    const corte = buscar<HTMLElement>('corte');
+    const interior = buscar<HTMLElement>('interior');
+    const guia = buscar<HTMLElement>('guia');
+    const trazo = buscar<SVGPathElement>('trazo');
+    const eventos = [...tramo.querySelectorAll<HTMLElement>('[data-x]')].map((el) => ({
+      el,
+      x: Number(el.dataset.x),
+    }));
+
+    let animaciones: Animation[] = [];
+    let tope = 0;
+    let desde = 0;
+    let hasta = 0;
+    let recorrido = 1;
+    let vivos = -1;
+
+    const desmontar = () => {
+      animaciones.forEach((a) => a.cancel());
+      animaciones = [];
+    };
+
+    const avanzar = () => {
+      if (!animaciones.length) return;
+      const p = limitar((tope - tramo.getBoundingClientRect().top) / recorrido);
+      if (!ViewTimeline) animaciones.forEach((a) => (a.currentTime = p * 1000));
+      const avance = desde + (hasta - desde) * p;
+      const total = eventos.filter(({ x }) => x <= avance + 4).length;
+      if (total === vivos) return;
+      vivos = total;
+      eventos.forEach(({ el }, i) => el.classList.toggle('vivo', i < total));
+    };
+
+    const montar = () => {
+      desmontar();
+      const vista = document.documentElement.clientWidth;
+      const margen = parseFloat(getComputedStyle(pista).marginLeft);
+      const ancho = pista.offsetWidth;
+      const sobra = Math.max(0, margen + ancho - vista);
+      const entrada = -corte.offsetLeft;
+      tope = parseFloat(getComputedStyle(escena).top) || 0;
+      desde = Math.min(vista * 0.42 - margen, eventos[0]!.x - 40);
+      hasta = Number(tramo.dataset.fin) || Math.max(ancho, vista - margen) + 40;
+      recorrido = tramo.offsetHeight - escena.offsetHeight;
+      tramo.style.setProperty('--corte', `${entrada + hasta}px`);
+
+      // Recorre la curva una sola vez, aquí, para no medirla en cada cuadro.
+      const largo = trazo.getTotalLength();
+      const paso = largo / 1200;
+      let l = 0;
+      let punto = trazo.getPointAtLength(0);
+      const curva = Array.from({ length: MUESTRAS + 1 }, (_, i) => {
+        const x = desde + ((hasta - desde) * i) / MUESTRAS;
+        while (punto.x < x && l < largo) punto = trazo.getPointAtLength((l += paso));
+        return { transform: `translate3d(${x}px,${punto.y}px,0)` };
+      });
+      const mover = (a: number, b: number) => [
+        { transform: `translate3d(${a}px,0,0)` },
+        { transform: `translate3d(${b}px,0,0)` },
+      ];
+
+      const opciones = ViewTimeline
+        ? {
+            timeline: new ViewTimeline({
+              subject: tramo,
+              axis: 'block',
+              inset: [CSS.px(tope), CSS.px(0)],
+            }),
+            rangeStart: 'contain 0%',
+            rangeEnd: 'contain 100%',
+            fill: 'both' as const,
+          }
+        : { duration: 1000, fill: 'both' as const };
+      const animar = (el: HTMLElement, cuadros: Keyframe[]) => {
+        const animacion = el.animate(cuadros, opciones);
+        if (!ViewTimeline) animacion.pause();
+        return animacion;
+      };
+      animaciones = [
+        ...(ViewTimeline ? [] : [animar(pista, mover(0, -sobra))]),
+        animar(corte, mover(desde - hasta, 0)),
+        animar(interior, mover(hasta - desde, 0)),
+        animar(guia, curva),
+      ];
+      vivos = -1;
+      avanzar();
+    };
+
+    // Al llegar con el teclado a un evento, la escena avanza hasta mostrarlo.
+    pista.addEventListener('focusin', (e) => {
+      const enlace = e.target as HTMLElement;
+      if (!animaciones.length || !enlace.matches(':focus-visible')) return;
+      const x = Number(enlace.closest<HTMLElement>('[data-x]')?.dataset.x ?? hasta);
+      const p = limitar((x + 20 - desde) / (hasta - desde));
+      const inicio = tramo.getBoundingClientRect().top + scrollY - tope;
+      scrollTo({ top: inicio + p * recorrido, behavior: 'instant' });
+    });
+
+    return { montar, desmontar, avanzar };
+  }
+
+  const seccion = document.querySelector<HTMLElement>('[data-recorrido]');
+  if (seccion) {
+    const permitido = matchMedia(seccion.dataset.recorrido!);
+    const tramos = [...seccion.querySelectorAll<HTMLElement>('[data-tramo]')].map(prepararTramo);
+    const medir = () => {
+      seccion.classList.toggle('fija', permitido.matches);
+      tramos.forEach((t) => (permitido.matches ? t.montar() : t.desmontar()));
+    };
+    let cuadro = 0;
+    addEventListener(
+      'scroll',
+      () => {
+        cuadro ||= requestAnimationFrame(() => {
+          cuadro = 0;
+          tramos.forEach((t) => t.avanzar());
+        });
+      },
+      { passive: true },
+    );
+    addEventListener('resize', medir);
+    medir();
+  }
+</script>

@@ -138,6 +138,16 @@ export const configuracion = z.object({
     .default([]),
   menu: z.array(z.object({ label: texto(20), href: z.string().min(1) })).default([]),
   pie: z.object({ texto: textoOpcional(200) }).default({}),
+  pagina_404: z.object({ titulo: textoOpcional(60), texto: textoOpcional(300) }).nullish(),
+  pagina_aliados: z
+    .object({
+      texto: textoOpcional(600),
+      beneficios: z
+        .array(z.object({ titulo: texto(60), descripcion: textoOpcional(200) }))
+        .default([]),
+      dossier_url: enlace.nullish(),
+    })
+    .nullish(),
 });
 export type Configuracion = z.infer<typeof configuracion>;
 

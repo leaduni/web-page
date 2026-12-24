@@ -154,7 +154,7 @@ export const eventos: Evento[] = [
 ];
 
 const porFecha = (a: Evento, b: Evento) => a.fecha.localeCompare(b.fecha);
-const hoy = () => new Date().toISOString().slice(0, 10);
+const hoy = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Lima' });
 
 /** Eventos con fecha futura, del más cercano al más lejano. */
 export function eventosProximos(): Evento[] {

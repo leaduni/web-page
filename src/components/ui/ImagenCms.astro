@@ -1,0 +1,34 @@
+---
+/** Imagen del CMS o del respaldo local. Optimiza las locales y las de Supabase. */
+import { Image } from 'astro:assets';
+import type { Imagen } from '../../cms/esquemas';
+import { resolverImagen } from '../../cms/imagenes';
+
+interface Props {
+  imagen: Imagen;
+  /** Sustituye al texto alternativo del CMS; usa "" si es decorativa. */
+  alt?: string;
+  widths?: number[];
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+  class?: string;
+}
+
+const {
+  imagen,
+  alt = imagen.alt,
+  widths = [400, 800],
+  sizes = '100vw',
+  loading = 'lazy',
+  class: clase,
+} = Astro.props;
+const fuente = resolverImagen(imagen);
+---
+
+{fuente.tipo === 'local' && (
+  <Image src={fuente.src} {alt} {widths} {sizes} {loading} class={clase} />
+)}
+{fuente.tipo === 'remota' && (
+  <Image src={fuente.src} inferSize {alt} {widths} {sizes} {loading} class={clase} />
+)}
+{fuente.tipo === 'directa' && <img src={fuente.src} {alt} {loading} class={clase} />}

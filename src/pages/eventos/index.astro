@@ -1,0 +1,205 @@
+---
+import CalendarDays from '@lucide/astro/icons/calendar-days';
+import { getCollection } from 'astro:content';
+import type { Evento } from '../../cms/esquemas';
+import Cartelera from '../../components/eventos/Cartelera.astro';
+import IconoPilar from '../../components/ui/IconoPilar.astro';
+import Portada from '../../components/ui/Portada.astro';
+import Layout from '../../layouts/Layout.astro';
+
+const pilares = (await getCollection('pilares'))
+  .map(({ data }) => data)
+  .sort((a, b) => a.orden - b.orden);
+
+const momento = (e: Evento) => `${e.fecha} ${e.hora_inicio ?? ''}`;
+const eventos = (await getCollection('eventos'))
+  .map(({ data }) => data)
+  .sort((a, b) => momento(b).localeCompare(momento(a)));
+
+const filtros = [
+  { slug: '', nombre: 'Todos', icono: null, cantidad: eventos.length },
+  ...pilares.map(({ slug, nombre, icono }) => ({
+    slug,
+    nombre,
+    icono,
+    cantidad: eventos.filter((e) => e.pilar === slug).length,
+  })),
+];
+const total = eventos.length === 1 ? '1 evento' : `${eventos.length} eventos`;
+---
+
+<Layout
+  title="Eventos"
+  description="Los eventos de LEAD UNI, del más reciente al primero, con filtro por pilar."
+  pagina="eventos"
+>
+  <Portada titulo="Eventos" texto="Todo lo que hacemos, en un solo lugar." cinta="lazo" compacta />
+
+  <div class="filtro sticky top-18 z-30 border-y border-white/12 bg-noche">
+    <fieldset class="mx-auto max-w-7xl min-w-0 min-[72rem]:px-10">
+      <legend class="sr-only">Filtrar eventos por pilar</legend>
+      <div class="opciones">
+        {filtros.map(({ slug, nombre, icono, cantidad }) => (
+          <label class:list={['opcion', cantidad === 0 && 'vacia']}>
+            <input
+              type="radio"
+              name="pilar"
+              value={slug}
+              checked={slug === ''}
+              autocomplete="off"
+              data-nombre={nombre}
+              class="sr-only"
+            />
+            <span class="ficha">
+              <span class="icono">
+                {icono ? (
+                  <IconoPilar icono={icono} class="size-full" />
+                ) : (
+                  <CalendarDays class="size-full" stroke-width={1.75} aria-hidden="true" />
+                )}
+              </span>
+              <span class="nombre">{nombre}</span>
+              <span class="cantidad">
+                {cantidad}
+                <span class="sr-only">{cantidad === 1 ? 'evento' : 'eventos'}</span>
+              </span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <p id="total-eventos" aria-live="polite" class="sr-only">
+      {total}
+    </p>
+  </div>
+
+  <section
+    aria-labelledby="lista-titulo"
+    class="mx-auto max-w-7xl px-6 pt-8 pb-seccion md:pt-10 lg:px-10"
+  >
+    <h2 id="lista-titulo" class="sr-only">
+      Lista de eventos
+    </h2>
+    <p id="aviso" class="aviso" hidden={eventos.length > 0}>
+      Aún no hay eventos.
+    </p>
+    <Cartelera eventos={eventos} pilares={pilares} />
+  </section>
+</Layout>
+
+<script>
+  const opciones = [...document.querySelectorAll<HTMLInputElement>('input[name="pilar"]')];
+  const elegida = () => opciones.find((o) => o.checked) ?? opciones[0];
+  const anuncio = document.querySelector<HTMLElement>('#total-eventos')!;
+  const aviso = document.querySelector<HTMLElement>('#aviso')!;
+  const eventos = [...document.querySelectorAll<HTMLElement>('.cartelera > li')];
+
+  function filtrar() {
+    const pilar = elegida().value;
+    for (const li of eventos) li.hidden = pilar !== '' && li.dataset.pilar !== pilar;
+    const total = eventos.filter((li) => !li.hidden).length;
+    aviso.hidden = total > 0;
+    aviso.textContent = pilar
+      ? `Aún no hay eventos de ${elegida().dataset.nombre}.`
+      : 'Aún no hay eventos.';
+    const cantidad = total === 1 ? '1 evento' : `${total} eventos`;
+    anuncio.textContent = pilar ? `${cantidad} de ${elegida().dataset.nombre}` : cantidad;
+  }
+
+  const pedido = new URLSearchParams(location.search).get('pilar');
+  (opciones.find((o) => o.value === pedido) ?? opciones[0]).checked = true;
+  filtrar();
+
+  // En celular la fila se desliza: deja la opción elegida a la vista.
+  const fila = document.querySelector<HTMLElement>('.opciones')!;
+  function centrar() {
+    const ficha = elegida().parentElement!;
+    fila.scrollTo({ left: ficha.offsetLeft - (fila.clientWidth - ficha.offsetWidth) / 2 });
+  }
+  centrar();
+
+  for (const opcion of opciones) {
+    opcion.addEventListener('change', () => {
+      const url = new URL(location.href);
+      if (opcion.value) url.searchParams.set('pilar', opcion.value);
+      else url.searchParams.delete('pilar');
+      history.replaceState(history.state, '', url);
+      filtrar();
+      centrar();
+    });
+  }
+</script>
+
+<style>
+  @reference '../../styles/global.css';
+
+  .opciones {
+    @apply relative flex gap-1.5 overflow-x-auto px-6 py-3;
+    scrollbar-width: none;
+  }
+  .opcion {
+    @apply relative shrink-0 cursor-pointer;
+  }
+  .ficha {
+    @apply flex h-full items-center gap-2 rounded-2xl px-4 py-2.5 text-white/85 transition-colors duration-300;
+  }
+  .icono {
+    @apply size-5 shrink-0;
+  }
+  .nombre {
+    @apply text-[0.95rem] leading-tight font-medium whitespace-nowrap;
+  }
+  .cantidad {
+    @apply text-sm tabular-nums opacity-75;
+  }
+  .vacia .ficha {
+    @apply text-white/60;
+  }
+  .vacia .cantidad {
+    @apply opacity-100;
+  }
+  .opcion:hover .ficha {
+    @apply bg-white/10 text-white;
+  }
+  .opcion input:checked + .ficha {
+    @apply text-noche bg-white;
+  }
+  .opcion input:focus-visible + .ficha {
+    outline: 2px solid var(--color-lead);
+    outline-offset: 2px;
+  }
+
+  /* En escritorio, una sola fila de columnas iguales: ícono y cantidad arriba, nombre abajo. */
+  @media (width >= 72rem) {
+    .opciones {
+      @apply grid px-0;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+      overflow: visible;
+    }
+    .ficha {
+      @apply grid content-start gap-x-2 gap-y-2.5 px-3 py-3;
+      grid-template-columns: auto 1fr;
+    }
+    .icono {
+      @apply size-6;
+    }
+    .cantidad {
+      @apply col-start-2 row-start-1 self-center justify-self-end;
+    }
+    .nombre {
+      @apply col-span-2 text-sm wrap-anywhere whitespace-normal;
+    }
+  }
+
+  .aviso {
+    @apply text-titulo bg-morado rounded-[1.75rem] p-8 font-semibold tracking-[-0.02em] text-balance md:p-14;
+  }
+
+  /* Sin JavaScript el filtro no funciona: se ve la lista completa. */
+  @media (scripting: none) {
+    .filtro {
+      display: none;
+    }
+  }
+</style>

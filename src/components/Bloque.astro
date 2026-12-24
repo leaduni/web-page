@@ -1,0 +1,30 @@
+---
+/** Bloque de las páginas interiores: título a un lado y contenido (slot) al otro. */
+interface Props {
+  id: string;
+  titulo: string;
+  /** Línea superior; se quita si el bloque sigue a una sección con otro fondo. */
+  linea?: boolean;
+}
+
+const { id, titulo, linea = true } = Astro.props;
+---
+
+<section id={id} aria-labelledby={`${id}-titulo`} class="mx-auto max-w-7xl px-6 lg:px-10">
+  <div
+    class:list={[
+      'grid gap-8 py-[calc(var(--spacing-seccion)*0.6)] lg:grid-cols-2 lg:gap-16',
+      linea && 'border-t border-white/15',
+    ]}
+  >
+    <h2
+      id={`${id}-titulo`}
+      class="text-titulo font-semibold tracking-[-0.02em] wrap-anywhere uppercase"
+    >
+      {titulo}
+    </h2>
+    <div class="min-w-0 text-destacado wrap-anywhere text-white/75">
+      <slot />
+    </div>
+  </div>
+</section>

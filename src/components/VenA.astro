@@ -1,0 +1,143 @@
+---
+/**
+ * "Ven a competir, programar...": lo que se hace en LEAD UNI, con "Ven a" en gigante y
+ * los verbos en filas compactas que se pintan al aparecer. Cada línea resume actividades ya realizadas (ver los eventos del CMS).
+ */
+const verbos = [
+  { verbo: 'Competir', detalle: 'En torneos abiertos a estudiantes de todas las universidades.' },
+  { verbo: 'Programar', detalle: 'En hackatones y concursos, con retos por resolver en equipo.' },
+  { verbo: 'Debatir', detalle: 'En un Modelo de Naciones Unidas hecho en la UNI.' },
+  { verbo: 'Enseñar', detalle: 'Ciencia a escolares, con juegos, charlas y experimentos.' },
+  { verbo: 'Ayudar', detalle: 'En jornadas de voluntariado.' },
+  { verbo: 'Aprender', detalle: 'De gente que ya trabaja en tecnología, datos e IA.' },
+];
+---
+
+<section aria-labelledby="ven-titulo" class="mx-auto max-w-7xl px-6 py-seccion lg:px-10">
+  <div class="rejilla">
+    <h2 id="ven-titulo" class="gigante ven">
+      <span>Ven</span> <span>a</span>
+    </h2>
+    <ul>
+      {verbos.map(({ verbo, detalle }, i) => (
+        <li class="fila" style={`--mezcla:${(i / (verbos.length - 1)) * 100}%`}>
+          <p class="gigante verbo" data-texto={verbo}>
+            {verbo}
+          </p>
+          <p class="detalle text-pretty">{detalle}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .gigante {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    text-transform: uppercase;
+  }
+  .ven {
+    margin-left: -0.02em;
+    font-size: min(29vw, 11rem);
+    line-height: 0.8;
+  }
+  ul {
+    margin-top: 1.75rem;
+  }
+  .fila {
+    --tinta: color-mix(in oklab, #d92fa9 var(--mezcla), #f7455c);
+    padding-block: 0.9rem;
+  }
+  .fila + .fila {
+    border-top: 1px solid rgb(255 255 255 / 0.16);
+  }
+  .verbo {
+    position: relative;
+    width: fit-content;
+    font-size: clamp(2.25rem, 10.5vw, 3rem);
+    line-height: 1;
+    color: var(--tinta);
+  }
+  .detalle {
+    margin-top: 0.35rem;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+    color: rgb(255 255 255 / 0.88);
+  }
+
+  @media (width >= 40rem) {
+    .fila {
+      display: grid;
+      grid-template-columns: 6.6em minmax(0, 1fr);
+      align-items: center;
+      column-gap: 1.5rem;
+      font-size: 3rem;
+    }
+    .verbo {
+      font-size: 1em;
+    }
+    .detalle {
+      margin-top: 0;
+    }
+  }
+
+  /* "Ven" y "a" se apilan y miden casi lo mismo de alto que los verbos. */
+  @media (width >= 64rem) {
+    .rejilla {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      column-gap: clamp(2rem, 3.5vw, 3.25rem);
+    }
+    .ven {
+      font-size: min(17vw, 15.75rem);
+    }
+    .ven span {
+      display: block;
+    }
+    /* La "a" queda bajo la N, junto a los verbos. */
+    .ven span:last-child {
+      padding-right: 0.047em;
+      text-align: right;
+    }
+    ul {
+      margin-top: 0;
+    }
+    .fila {
+      padding-block: 0.8rem;
+      font-size: min(3.6vw, 3rem);
+    }
+    .detalle {
+      font-size: clamp(1rem, 1.3vw, 1.0625rem);
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .verbo {
+        color: #6f6d8c;
+      }
+      /* Copia de color encima que se descubre de izquierda a derecha. */
+      .verbo::after {
+        content: attr(data-texto) / '';
+        position: absolute;
+        inset: 0;
+        color: var(--tinta);
+        animation: pintar-verbo linear both;
+        animation-timeline: view();
+        animation-range: cover 6% cover 24%;
+      }
+      @keyframes pintar-verbo {
+        from {
+          clip-path: inset(-0.25em 100% -0.25em -0.1em);
+        }
+        to {
+          clip-path: inset(-0.25em -0.1em -0.25em -0.1em);
+        }
+      }
+    }
+  }
+</style>

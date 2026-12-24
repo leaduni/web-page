@@ -326,15 +326,21 @@ const lista = eventosRealizados(10);
     scroll-padding-inline: var(--borde);
     scrollbar-width: none;
     cursor: grab;
-    /* Desvanecido en los bordes: los afiches entran y salen suavemente. */
-    --desvanecido: clamp(1.25rem, 9vw, 11rem);
-    mask-image: linear-gradient(
-      90deg,
-      transparent,
-      #000 var(--desvanecido),
-      #000 calc(100% - var(--desvanecido)),
-      transparent
-    );
+    /* Desvanecido en los bordes: los afiches entran y salen suavemente. La opacidad arranca y
+       frena poco a poco; con pocos tramos rectos se nota una línea vertical donde termina. */
+    --desvanecido: clamp(1.25rem, 15vw, 20rem);
+    --curva:
+      transparent 0, rgb(0 0 0 / 0.009) calc(var(--desvanecido) * 0.1),
+      rgb(0 0 0 / 0.058) calc(var(--desvanecido) * 0.2),
+      rgb(0 0 0 / 0.163) calc(var(--desvanecido) * 0.3),
+      rgb(0 0 0 / 0.317) calc(var(--desvanecido) * 0.4),
+      rgb(0 0 0 / 0.5) calc(var(--desvanecido) * 0.5),
+      rgb(0 0 0 / 0.683) calc(var(--desvanecido) * 0.6),
+      rgb(0 0 0 / 0.837) calc(var(--desvanecido) * 0.7),
+      rgb(0 0 0 / 0.942) calc(var(--desvanecido) * 0.8),
+      rgb(0 0 0 / 0.991) calc(var(--desvanecido) * 0.9), #000 var(--desvanecido);
+    mask-image: linear-gradient(90deg, var(--curva)), linear-gradient(270deg, var(--curva));
+    mask-composite: intersect;
   }
   @media (min-width: 1024px) {
     .pista {

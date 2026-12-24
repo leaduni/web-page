@@ -1,0 +1,8 @@
+# Direcciones de la web anterior (WEB-15).
+/news/*        /eventos/                   301
+/news          /eventos/                   301
+/pillars       /pilares/                   301
+/lead-gala     /eventos/lead-gala-2025/    301
+/ai-recap      /eventos/ai-recap-2025/     301
+/organization  /nosotros/                  301
+/application   /unete/                     301

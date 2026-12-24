@@ -19,3 +19,9 @@ export async function obtenerDocumento<C extends ClaveDocumento>(
 /** Eventos del más reciente al más antiguo. `getCollection()` no conserva el orden. */
 export const porFechaDesc = (a: { data: { fecha: string } }, b: { data: { fecha: string } }) =>
   b.data.fecha.localeCompare(a.data.fecha);
+
+/** Devuelve null si el texto está vacío o es un marcador "Pendiente: ...". */
+export function textoPublicable(texto?: string | null): string | null {
+  const limpio = texto?.trim();
+  return limpio && !/^pendiente\b/i.test(limpio) ? limpio : null;
+}

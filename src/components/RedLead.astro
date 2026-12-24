@@ -1,0 +1,177 @@
+---
+/** La red LEAD: la cinta enlaza los países de la red y termina en LEAD UNI. */
+import Button from './ui/Button.astro';
+
+interface Props {
+  texto: string;
+  url?: string | null;
+}
+
+const { texto, url } = Astro.props;
+// Países según la propuesta del inicio (WEB-4). El CMS aún no tiene un campo para esta lista.
+const paises = ['EE. UU.', 'Colombia', 'Perú'];
+
+// Onda regular: cruza el centro justo en cada país, a 200, 600 y 1000 de un ancho de 1200.
+const MEDIO = 100;
+const trazo = Array.from({ length: 6 }, (_, i) => {
+  const x = -600 + i * 400;
+  const y = MEDIO + (i % 2 === 0 ? -64 : 64);
+  return `C ${x + 135} ${y} ${x + 265} ${y} ${x + 400} ${MEDIO}`;
+}).join(' ');
+---
+
+<section aria-labelledby="red-lead-titulo" class="overflow-hidden pt-4 pb-seccion">
+  <div class="mx-auto max-w-7xl px-6 lg:px-10">
+    <div class="lg:text-center">
+      <h2
+        id="red-lead-titulo"
+        class="text-seccion font-semibold tracking-[-0.02em] text-balance uppercase"
+      >
+        Somos parte de una red
+      </h2>
+      <p
+        class="mt-6 max-w-2xl text-destacado text-pretty wrap-anywhere whitespace-pre-line text-white/80 lg:mx-auto"
+        set:text={texto}
+      />
+    </div>
+
+    <div class="mapa">
+      <svg class="ancha" viewBox="0 0 1200 200" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient
+            id="red-ancha"
+            x1="-300"
+            x2="1500"
+            y1="0"
+            y2="0"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0" stop-color="#F72F48"></stop>
+            <stop offset="0.5" stop-color="#E02C78"></stop>
+            <stop offset="1" stop-color="#C020A0"></stop>
+          </linearGradient>
+        </defs>
+        <path
+          class="hilo"
+          pathLength="1"
+          stroke="url(#red-ancha)"
+          stroke-width="34"
+          d={`M -600 ${MEDIO} ${trazo}`}
+        ></path>
+        <circle cx="200" cy={MEDIO} r="10" fill="#fff"></circle>
+        <circle cx="600" cy={MEDIO} r="10" fill="#fff"></circle>
+        <circle cx="1000" cy={MEDIO} r="27" fill="#fff"></circle>
+        <circle cx="1000" cy={MEDIO} r="13" fill="#C020A0"></circle>
+      </svg>
+      <ol>
+        {paises.map((pais, i) => (
+          <li>
+            <span class="nombre">{pais}</span>
+            {i === paises.length - 1 && <span class="aqui">Aquí está LEAD UNI</span>}
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    {url && (
+      <div class="mt-12 lg:mt-14 lg:text-center">
+        <Button href={url} variante="secundario" externo>
+          Conoce LEAD Perú
+        </Button>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .mapa {
+    position: relative;
+    margin-top: 3.5rem;
+  }
+  .nombre {
+    display: block;
+    font-size: clamp(2.6rem, 4.4vw, 4rem);
+    line-height: 0.95;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+  }
+  .aqui {
+    display: inline-block;
+    margin-top: 1rem;
+    border-radius: 9999px;
+    background: #fff;
+    padding: 0.5rem 1.1rem;
+    font-weight: 600;
+    color: var(--color-noche);
+  }
+
+  /* En celular la cinta baja recta por la izquierda y une los tres nombres. */
+  @media (width < 64rem) {
+    .ancha {
+      display: none;
+    }
+    ol {
+      display: grid;
+      gap: 3rem;
+      position: relative;
+    }
+    ol::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 1.75rem;
+      border-radius: 9999px;
+      background: linear-gradient(#f72f48, #e02c78 55%, #c020a0);
+    }
+    li {
+      position: relative;
+      padding-block: 0.75rem;
+      padding-left: 3.75rem;
+    }
+    li::before {
+      content: '';
+      position: absolute;
+      top: 1.7rem;
+      left: 0.5rem;
+      width: 0.75rem;
+      height: 0.75rem;
+      border-radius: 9999px;
+      background: #fff;
+    }
+  }
+
+  /* En escritorio, tres columnas iguales con cada nombre centrado bajo su punto. */
+  @media (width >= 64rem) {
+    .ancha {
+      display: block;
+      width: 100%;
+      overflow: visible;
+    }
+    ol {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin-top: 1.5rem;
+      text-align: center;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .hilo {
+        stroke-dasharray: 1;
+        animation: trazar linear both;
+        animation-timeline: view();
+        animation-range: entry 20% cover 55%;
+      }
+      @keyframes trazar {
+        from {
+          stroke-dashoffset: 1;
+        }
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+    }
+  }
+</style>

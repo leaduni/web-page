@@ -1,0 +1,269 @@
+---
+/**
+ * Portada de Pilares: el título, con el lazo de LEAD, y una pieza por pilar forman un mosaico.
+ * Las piezas se estiran para llenar cada fila, sea cual sea el número de pilares.
+ */
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import type { Evento, Pilar } from '../cms/esquemas';
+import IconoPilar from './ui/IconoPilar.astro';
+
+interface Props {
+  titulo: string;
+  texto?: string | null;
+  piezas: { pilar: Pilar; ultimo?: Evento }[];
+}
+
+const { titulo, texto, piezas } = Astro.props;
+const tonos = ['vivo', 'afiche', 'hondo', 'vivo', 'hondo', 'afiche', 'vivo', 'afiche'];
+---
+
+<div class="mosaico mx-auto px-4 pt-4 sm:px-6 lg:pt-5">
+  <header class="pieza titular">
+    <svg viewBox="0 0 900 420" preserveAspectRatio="xMaxYMid meet" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient
+          id="mosaico-cinta"
+          x1="330"
+          x2="900"
+          y1="0"
+          y2="0"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0" stop-color="#F72F48"></stop>
+          <stop offset="0.5" stop-color="#E02C78"></stop>
+          <stop offset="1" stop-color="#C020A0"></stop>
+        </linearGradient>
+      </defs>
+      <path
+        class="cinta"
+        d="M 470 -60 C 500 150 590 300 700 235 C 800 170 770 70 705 105 C 625 155 720 370 960 215"
+        pathLength="1"
+        stroke="url(#mosaico-cinta)"
+        stroke-width="54"
+        stroke-linecap="round"
+      ></path>
+    </svg>
+    <h1 class="text-[clamp(3.2rem,8.2vw,8.5rem)] leading-[0.88] font-extrabold tracking-[-0.04em] uppercase">
+      {titulo}
+    </h1>
+    {texto && (
+      <p class="mt-5 max-w-md text-destacado text-pretty wrap-anywhere text-white/90">{texto}</p>
+    )}
+  </header>
+
+  <ul class="contents">
+    {piezas.map(({ pilar, ultimo }, i) => (
+      <li class:list={['pieza', tonos[i % tonos.length]]} style={`--pilar:${pilar.color};--i:${i}`}>
+        <a href={`/pilares/${pilar.slug}`} class="group">
+          <IconoPilar icono={pilar.icono} class="dibujo" />
+          <span class="flecha">
+            <ArrowUpRight class="size-5" aria-hidden="true" />
+          </span>
+          <h2 class="nombre">{pilar.nombre}</h2>
+          <p class="mt-3 max-w-md text-base text-pretty wrap-anywhere text-white/90">
+            {pilar.descripcion}
+          </p>
+          {ultimo && (
+            <p class="mt-4 border-t border-white/30 pt-3 text-base wrap-anywhere">
+              <span class="text-white/80">Lo último:</span>{' '}
+              <span class="font-semibold">{ultimo.titulo}</span>
+            </p>
+          )}
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .mosaico {
+    display: flex;
+    max-width: 104rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .pieza {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    flex: 1 1 100%;
+    overflow: hidden;
+    border-radius: 1.75rem;
+  }
+  .titular {
+    display: flex;
+    min-height: 27rem;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 1.75rem;
+    background: radial-gradient(80% 110% at 85% 20%, #3a1573, transparent 70%), var(--color-morado);
+  }
+  .titular svg {
+    position: absolute;
+    z-index: -1;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 55%;
+    mask-image: linear-gradient(transparent, #000 30%);
+  }
+
+  .pieza a {
+    display: flex;
+    height: 100%;
+    min-height: 17rem;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.5rem;
+    container-type: inline-size;
+  }
+  .pieza a:focus-visible {
+    border-radius: inherit;
+    outline: 3px solid #fff;
+    outline-offset: -6px;
+  }
+  .nombre {
+    margin-top: 2rem;
+    font-size: clamp(1.5rem, 9.5cqi, 2.75rem);
+    line-height: 0.98;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+  .flecha {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / 0.5);
+    border-radius: 9999px;
+    transition:
+      background-color 0.3s,
+      color 0.3s;
+  }
+  .pieza a:hover .flecha {
+    background: #fff;
+    color: var(--color-noche);
+  }
+  .pieza :global(.dibujo) {
+    width: 5.5rem;
+    height: 5.5rem;
+    flex-shrink: 0;
+    margin: -0.35rem 0 auto -0.4rem;
+    stroke-width: 1.25;
+    transform-origin: 30% 30%;
+    transition:
+      scale 0.8s var(--ease-out-expo),
+      rotate 0.8s var(--ease-out-expo);
+  }
+  .pieza a:hover :global(.dibujo) {
+    scale: 1.12;
+    rotate: -8deg;
+  }
+
+  .vivo {
+    background: linear-gradient(
+      150deg,
+      color-mix(in oklab, var(--pilar) 86%, black),
+      color-mix(in oklab, var(--pilar) 62%, #2a0a4a)
+    );
+  }
+  .afiche {
+    background:
+      radial-gradient(
+        120% 90% at 0% 0%,
+        color-mix(in oklab, var(--pilar) 80%, black),
+        transparent 68%
+      ),
+      linear-gradient(165deg, color-mix(in oklab, var(--pilar) 40%, #1d0d47), #1a0a3d);
+  }
+  .hondo {
+    background: linear-gradient(150deg, #43197f, #24104f);
+  }
+  .hondo :global(.dibujo) {
+    color: color-mix(in oklab, var(--pilar) 70%, white);
+  }
+
+  @media (width >= 40rem) {
+    .pieza {
+      flex-basis: calc(50% - 1rem);
+    }
+    .titular {
+      flex-basis: 100%;
+      min-height: 21rem;
+      justify-content: center;
+      padding: 2.5rem;
+    }
+    .titular svg {
+      height: 100%;
+      mask-image: none;
+    }
+  }
+  @media (40rem <= width < 80rem) {
+    .titular p {
+      max-width: 20rem;
+    }
+  }
+
+  /* Escritorio: título y primer pilar; una fila de tres; el resto, de a cuatro. */
+  @media (width >= 80rem) {
+    .mosaico {
+      gap: 1.25rem;
+    }
+    .titular {
+      flex: 2 1 60%;
+      min-height: clamp(19rem, 41svh, 25rem);
+      padding: clamp(2.5rem, 4vw, 4.5rem);
+    }
+    li.pieza {
+      flex: 1 1 calc(25% - 1.25rem);
+    }
+    li.pieza:nth-child(-n + 4) {
+      flex-basis: calc(30% - 1.25rem);
+    }
+    li.pieza:nth-child(2) {
+      flex-grow: 1.9;
+    }
+    .pieza a {
+      min-height: clamp(18.5rem, 39svh, 24rem);
+      padding: 1.75rem;
+    }
+    .pieza :global(.dibujo) {
+      width: 7rem;
+      height: 7rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pieza {
+      animation: pieza-entra 0.9s var(--ease-out-expo) calc((var(--i, -1) + 1) * 60ms) both;
+    }
+    @keyframes pieza-entra {
+      from {
+        opacity: 0;
+        translate: 0 2rem;
+      }
+    }
+    .cinta {
+      stroke-dasharray: 1;
+      animation: cinta-mosaico 1.8s var(--ease-out-expo) 0.3s both;
+    }
+    @keyframes cinta-mosaico {
+      from {
+        stroke-dashoffset: 1;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pieza :global(.dibujo) {
+      transition: none;
+    }
+  }
+</style>
