@@ -1,0 +1,148 @@
+---
+import { desenvolver, esImagen, type Errores } from '../../cms/formulario';
+import { etiquetaDe } from '../../cms/etiquetas';
+
+interface Props {
+  esquema: unknown;
+  ruta: string;
+  etiqueta: string;
+  valor?: unknown;
+  errores: Errores;
+}
+
+const { esquema, ruta, etiqueta, valor, errores } = Astro.props;
+const { nodo } = desenvolver(esquema);
+const tipo = nodo.def.type;
+const clave = ruta.split('.').at(-1)!;
+const sub = (n: string) => (ruta ? `${ruta}.${n}` : n);
+const objeto = (valor ?? {}) as Record<string, unknown>;
+const lista = (Array.isArray(valor) ? valor : []) as unknown[];
+const imagen = valor as { url?: string; alt?: string } | null | undefined;
+// Dentro de una fila de lista, el objeto no repite el marco.
+const enFila = /\.(\d+|__i__)$/.test(ruta);
+// Las filas de texto suelto no llevan marco.
+const claseFila =
+  tipo === 'array' && desenvolver(nodo.def.element).nodo.shape ? 'elemento' : 'fila-simple';
+const hijos =
+  tipo === 'record'
+    ? nodo.def.keyType!.options!.map((k) => [k, nodo.def.valueType] as const)
+    : Object.entries(nodo.shape ?? {});
+
+const texto = valor == null ? '' : String(valor);
+const largo = nodo.maxLength ?? undefined;
+const fecha = tipo === 'string' && (clave === 'inicio' || clave === 'cierre');
+const error = errores[ruta] ?? errores[sub('alt')] ?? errores[sub('url')];
+---
+
+{esImagen(nodo) ? (
+  <fieldset class="grupo">
+    <legend>{etiqueta}</legend>
+    {imagen?.url?.startsWith('http') && (
+      <img src={imagen.url} alt="" class="max-h-40 rounded-xl bg-white/5" />
+    )}
+    <input type="hidden" name={sub('url')} value={imagen?.url ?? ''} />
+    <input
+      class="campo"
+      type="file"
+      name={ruta}
+      aria-label={etiqueta}
+      accept="image/jpeg,image/png,image/webp,image/avif"
+    />
+    <label class="mt-3 block text-sm">
+      Descripción de la imagen (para quien no puede verla)
+      <input class="campo" name={sub('alt')} value={imagen?.alt ?? ''} maxlength="200" />
+    </label>
+    {imagen?.url && (
+      <label class="mt-2 flex items-center gap-3 text-sm">
+        <input type="checkbox" name={sub('quitar')} />
+        Quitar imagen
+      </label>
+    )}
+    {error && <p class="mt-1 text-sm text-lead">{error}</p>}
+  </fieldset>
+) : nodo.shape || tipo === 'record' ? (
+  <fieldset class:list={['space-y-4', !enFila && ruta && 'grupo']}>
+    {etiqueta && <legend>{etiqueta}</legend>}
+    {hijos.map(([k, v]) => (
+      <Astro.self
+        esquema={v}
+        ruta={sub(k)}
+        etiqueta={etiquetaDe(k, desenvolver(v).nodo.def.type)}
+        valor={objeto[k]}
+        errores={errores}
+      />
+    ))}
+    {errores[ruta] && <p class="text-sm text-lead">{errores[ruta]}</p>}
+  </fieldset>
+) : tipo === 'array' ? (
+  <fieldset class="grupo space-y-4" data-lista>
+    <legend>{etiqueta}</legend>
+    <div class="space-y-4" data-filas>
+      {lista.map((v, i) => (
+        <div data-fila class={claseFila}>
+          <Astro.self
+            esquema={nodo.def.element}
+            ruta={sub(String(i))}
+            etiqueta=""
+            valor={v}
+            errores={errores}
+          />
+          <button type="button" class="enlace-suave mt-2 hover:text-lead" data-quitar>
+            Quitar
+          </button>
+        </div>
+      ))}
+    </div>
+    <template>
+      <div data-fila class={claseFila}>
+        <Astro.self esquema={nodo.def.element} ruta={sub('__i__')} etiqueta="" errores={{}} />
+        <button type="button" class="enlace-suave mt-2 hover:text-lead" data-quitar>
+          Quitar
+        </button>
+      </div>
+    </template>
+    <button type="button" class="boton-suave" data-anadir>
+      Añadir
+    </button>
+    {errores[ruta] && <p class="text-sm text-lead">{errores[ruta]}</p>}
+  </fieldset>
+) : tipo === 'boolean' ? (
+  <label class="flex items-center gap-3">
+    <input type="checkbox" name={ruta} checked={valor === true} />
+    {etiqueta}
+  </label>
+) : (
+  <div>
+    <label class="block">
+      {etiqueta}
+      {tipo === 'enum' ? (
+        <select class="campo" name={ruta}>
+          {nodo.options!.map((o) => (
+            <option value={o} selected={o === valor}>
+              {o}
+            </option>
+          ))}
+        </select>
+      ) : (largo ?? 0) > 120 ? (
+        <textarea
+          class="campo"
+          name={ruta}
+          rows="4"
+          maxlength={largo}
+          aria-label={etiqueta}
+          set:text={texto}
+        />
+      ) : (
+        <input
+          class="campo"
+          type={fecha ? 'date' : 'text'}
+          name={ruta}
+          value={texto}
+          maxlength={largo}
+          aria-label={etiqueta || 'Texto'}
+        />
+      )}
+    </label>
+    {errores[ruta] && <p class="mt-1 text-sm text-lead">{errores[ruta]}</p>}
+  </div>
+)}

@@ -1,8 +1,11 @@
 ---
+import { coleccion, documento } from '../../cms/fuente';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import Button from '../ui/Button.astro';
 import IconoPilar from '../ui/IconoPilar.astro';
-import { pilares } from '../../data/pilares';
+
+const { pilares: seccion } = await documento(Astro.locals, 'inicio');
+const pilares = (await coleccion(Astro.locals, 'pilares')).sort((a, b) => a.orden - b.orden);
 ---
 
 <!--
@@ -13,12 +16,10 @@ import { pilares } from '../../data/pilares';
   <div class="mx-auto max-w-7xl px-6 lg:px-10">
     <header class="aparecer mb-12 grid gap-6 md:mb-16 md:grid-cols-2 md:items-end md:gap-12">
       <h2 id="pilares-titulo" class="text-seccion font-semibold tracking-[-0.02em] uppercase">
-        Nuestros 8 pilares
+        {seccion.titulo}
       </h2>
       <div class="md:pb-2">
-        <p class="max-w-md text-destacado text-white/75">
-          Cada pilar es un camino para crecer en LEAD UNI. Elige el que más te mueve.
-        </p>
+        <p class="max-w-md text-destacado text-white/75">{seccion.texto}</p>
         <div class="mt-6">
           <Button href="/pilares" variante="texto">
             Ver todos los pilares

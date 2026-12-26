@@ -17,18 +17,20 @@ interface Props {
 const {
   imagen,
   alt = imagen.alt,
-  widths = [400, 800],
+  widths = [400, 800, 1200],
   sizes = '100vw',
   loading = 'lazy',
   class: clase,
 } = Astro.props;
 const fuente = resolverImagen(imagen);
+// La vista previa de /cms se pinta en el servidor: ahí las remotas van sin optimizar.
+const optimizar = fuente.tipo === 'remota' && !Astro.locals.supabase;
 ---
 
 {fuente.tipo === 'local' && (
   <Image src={fuente.src} {alt} {widths} {sizes} {loading} class={clase} />
 )}
-{fuente.tipo === 'remota' && (
+{fuente.tipo === 'remota' && optimizar && (
   <Image src={fuente.src} inferSize {alt} {widths} {sizes} {loading} class={clase} />
 )}
-{fuente.tipo === 'directa' && <img src={fuente.src} {alt} {loading} class={clase} />}
+{fuente.tipo !== 'local' && !optimizar && <img src={fuente.src} {alt} {loading} class={clase} />}

@@ -1,0 +1,69 @@
+---
+import { Image } from 'astro:assets';
+import Panel from '../../layouts/Panel.astro';
+import Cinta from '../../components/ui/Cinta.astro';
+import icono from '../../assets/icono-lead.png';
+
+export const prerender = false;
+
+let error = '';
+let correo = '';
+
+if (Astro.request.method === 'POST') {
+  const datos = await Astro.request.formData();
+  correo = String(datos.get('correo') ?? '').trim();
+  const clave = String(datos.get('clave') ?? '');
+
+  const { error: fallo } = await Astro.locals.supabase.auth.signInWithPassword({
+    email: correo,
+    password: clave,
+  });
+  // El middleware decide si la cuenta es miembro del panel.
+  if (!fallo) return Astro.redirect('/cms');
+
+  error =
+    fallo.status === 429
+      ? 'Demasiados intentos. Espera unos minutos.'
+      : fallo.code === 'invalid_credentials'
+        ? 'Correo o contraseña incorrectos.'
+        : 'No se pudo iniciar sesión. Intenta de nuevo.';
+}
+---
+
+<Panel title="Iniciar sesión">
+  <Cinta class="fixed inset-x-0 bottom-0 -z-10 h-[45vh] w-full opacity-70" />
+  <div class="mx-auto max-w-sm pt-[6vh]">
+    <Image src={icono} alt="" width={128} class="mx-auto h-auto w-16" loading="eager" />
+    <h1 class="mt-4 text-center text-subtitulo font-semibold">Panel LEAD UNI</h1>
+    <form method="post" class="superficie mt-6 space-y-5 bg-morado p-6">
+      {error && (
+        <p role="alert" class="aviso aviso-error mt-0">
+          {error}
+        </p>
+      )}
+      <label class="block">
+        Correo
+        <input
+          class="campo"
+          type="email"
+          name="correo"
+          value={correo}
+          autocomplete="username"
+          required
+        />
+      </label>
+      <label class="block">
+        Contraseña
+        <input
+          class="campo"
+          type="password"
+          name="clave"
+          autocomplete="current-password"
+          required
+        />
+      </label>
+      <button class="boton min-h-12 w-full">Entrar</button>
+      <p class="text-center text-sm text-white/65">El acceso es solo por invitación.</p>
+    </form>
+  </div>
+</Panel>

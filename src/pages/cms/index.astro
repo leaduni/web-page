@@ -1,0 +1,87 @@
+---
+import { getSecret } from 'astro:env/server';
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+import Send from '@lucide/astro/icons/send';
+import Panel from '../../layouts/Panel.astro';
+import Icono from '../../components/cms/Icono.astro';
+import { colecciones, type Tabla } from '../../cms/panel';
+import { nombresDocumento } from '../../cms/etiquetas';
+
+export const prerender = false;
+
+// El build hook es secreto: quien lo tenga puede reconstruir la web.
+const gancho = getSecret('NETLIFY_BUILD_HOOK');
+let fallo = false;
+if (Astro.request.method === 'POST') {
+  const respuesta = gancho
+    ? await fetch(gancho, { method: 'POST', signal: AbortSignal.timeout(8000) }).catch(() => null)
+    : null;
+  if (respuesta?.ok) return Astro.redirect('/cms?publicado=1');
+  fallo = true;
+}
+
+const secciones = await Promise.all(
+  (Object.keys(colecciones) as Tabla[]).map(async (tabla) => {
+    const { count, error } = await Astro.locals.supabase
+      .from(tabla)
+      .select('*', { count: 'exact', head: true });
+    return { tabla, nombre: colecciones[tabla].nombre, total: error ? '–' : (count ?? 0) };
+  }),
+);
+---
+
+<Panel title="Inicio" ancho="amplio">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-titulo font-semibold tracking-[-0.02em]">Contenido</h1>
+    <form method="post">
+      <button class="boton min-h-12 px-8" disabled={!gancho}>
+        <Send class="size-4" aria-hidden="true" />
+        Publicar
+      </button>
+    </form>
+  </div>
+  {Astro.url.searchParams.has('publicado') && (
+    <p role="status" class="aviso aviso-ok">
+      Publicación iniciada. La web se actualiza en unos 2 minutos.
+    </p>
+  )}
+  {fallo && (
+    <p role="alert" class="aviso aviso-error">
+      No se pudo publicar. Intenta de nuevo.
+    </p>
+  )}
+
+  <div class="mt-8 grid items-start gap-8 lg:grid-cols-[3fr_2fr]">
+    <ul class="superficie filas">
+      {secciones.map((s) => (
+        <li>
+          <a href={`/cms/${s.tabla}`} class="fila">
+            <span class="fila-marca">
+              <Icono seccion={s.tabla} class="size-5" />
+            </span>
+            <span class="flex-1 font-medium">{s.nombre}</span>
+            <span class="text-lg font-semibold tabular-nums">{s.total}</span>
+            <ChevronRight class="size-4 text-white/40" aria-hidden="true" />
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <section aria-labelledby="ajustes">
+      <h2 id="ajustes" class="mb-3 font-semibold lg:sr-only">
+        Páginas y ajustes
+      </h2>
+      <ul class="superficie filas">
+        {Object.entries(nombresDocumento).map(([clave, nombre]) => (
+          <li>
+            <a href={`/cms/documentos/${clave}`} class="fila min-h-14">
+              <Icono seccion={clave} class="size-5 shrink-0 text-white/60" />
+              <span class="flex-1">{nombre}</span>
+              <ChevronRight class="size-4 text-white/40" aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Panel>

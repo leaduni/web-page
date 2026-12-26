@@ -10,7 +10,7 @@ import Layout from '../../layouts/Layout.astro';
 import { porFechaDesc } from '../../cms/contenido';
 import { formatearFecha } from '../../data/eventos';
 import { enlaceGoogle } from '../../utils/calendario';
-import { finDeEvento, formatearFechaLarga, formatearHora, yaPaso } from '../../utils/fechas';
+import { finDeEvento, formatearFechaLarga, yaPaso } from '../../utils/fechas';
 
 export const getStaticPaths = (async () => {
   const pilares = await getCollection('pilares');
@@ -37,11 +37,6 @@ const google = enlaceGoogle(
   evento,
   Astro.site && new URL(`/eventos/${evento.slug}/`, Astro.site).href,
 );
-const hora =
-  evento.hora_inicio &&
-  (evento.hora_fin
-    ? `De ${formatearHora(evento.hora_inicio)} a ${formatearHora(evento.hora_fin)}, hora de Lima`
-    : `${formatearHora(evento.hora_inicio)}, hora de Lima`);
 // La foto principal ya se muestra arriba.
 const galeria = evento.galeria.filter((foto) => foto.url !== evento.imagen?.url);
 const hayPosterior = Boolean(
@@ -102,12 +97,6 @@ const hayPosterior = Boolean(
               </time>
             </dd>
           </div>
-          {hora && (
-            <div>
-              <dt>Hora</dt>
-              <dd>{hora}</dd>
-            </div>
-          )}
           {evento.lugar && (
             <div>
               <dt>Lugar</dt>

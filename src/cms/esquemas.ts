@@ -62,9 +62,6 @@ export const evento = z.object({
   /** AAAA-MM-DD. Con `solo_mes`, el día no es real y no se muestra. */
   fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   solo_mes: z.boolean().default(false),
-  /** HH:MM o HH:MM:SS, hora de Lima. */
-  hora_inicio: z.string().nullish(),
-  hora_fin: z.string().nullish(),
   pilar: slug.nullish(),
   lugar: textoOpcional(120),
   resumen: texto(200),

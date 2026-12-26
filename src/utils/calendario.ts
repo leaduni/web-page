@@ -1,33 +1,19 @@
 import type { Evento } from '../cms/esquemas';
-import { diaSiguiente, finDeEvento, instanteLima } from './fechas';
+import { diaSiguiente } from './fechas';
 
 type EventoCalendario = Pick<
   Evento,
-  | 'slug'
-  | 'titulo'
-  | 'fecha'
-  | 'solo_mes'
-  | 'hora_inicio'
-  | 'hora_fin'
-  | 'lugar'
-  | 'resumen'
-  | 'luma_url'
+  'slug' | 'titulo' | 'fecha' | 'solo_mes' | 'lugar' | 'resumen' | 'luma_url'
 >;
 
 const compacta = (fecha: string) => fecha.replaceAll('-', '');
 const enUtc = (instante: Date) => instante.toISOString().replace(/[-:]|\.\d{3}/g, '');
 
-/** Sin `fin`, el evento no tiene hora de cierre conocida. */
-function periodo(e: EventoCalendario) {
-  if (!e.hora_inicio) {
-    return { todoElDia: true, inicio: compacta(e.fecha), fin: compacta(diaSiguiente(e.fecha)) };
-  }
-  return {
-    todoElDia: false,
-    inicio: enUtc(instanteLima(e.fecha, e.hora_inicio)),
-    fin: e.hora_fin ? enUtc(finDeEvento(e)) : undefined,
-  };
-}
+/** Los eventos duran todo el día; en ambos formatos el fin es exclusivo. */
+const periodo = (e: EventoCalendario) => ({
+  inicio: compacta(e.fecha),
+  fin: compacta(diaSiguiente(e.fecha)),
+});
 
 /** Texto del evento: resumen y enlaces, sin líneas vacías. */
 const detalle = (e: EventoCalendario, pagina?: string) =>
@@ -36,7 +22,7 @@ const detalle = (e: EventoCalendario, pagina?: string) =>
 /** Enlace para guardar el evento en Google Calendar. Null si no se conoce el día. */
 export function enlaceGoogle(e: EventoCalendario, pagina?: string): string | null {
   if (e.solo_mes) return null;
-  const { inicio, fin = inicio } = periodo(e);
+  const { inicio, fin } = periodo(e);
   const enlace = new URL('https://calendar.google.com/calendar/render');
   enlace.searchParams.set('action', 'TEMPLATE');
   enlace.searchParams.set('text', e.titulo);
@@ -72,8 +58,7 @@ export function textoIcs(
   generado: Date = new Date(),
 ): string | null {
   if (e.solo_mes) return null;
-  const { todoElDia, inicio, fin } = periodo(e);
-  const tipo = todoElDia ? ';VALUE=DATE' : '';
+  const { inicio, fin } = periodo(e);
   const lineas = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -83,8 +68,8 @@ export function textoIcs(
     'BEGIN:VEVENT',
     `UID:${e.slug}@leaduni.page`,
     `DTSTAMP:${enUtc(generado)}`,
-    `DTSTART${tipo}:${inicio}`,
-    fin && `DTEND${tipo}:${fin}`,
+    `DTSTART;VALUE=DATE:${inicio}`,
+    `DTEND;VALUE=DATE:${fin}`,
     `SUMMARY:${escapar(e.titulo)}`,
     `DESCRIPTION:${escapar(detalle(e, pagina))}`,
     e.lugar && `LOCATION:${escapar(e.lugar)}`,

@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 
 import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
+import netlify from '@astrojs/netlify';
 
 // `process` sin tipos: el proyecto no incluye los de Node.
 const entorno = /** @type {any} */ (globalThis).process?.env ?? {};
@@ -11,6 +12,10 @@ const entorno = /** @type {any} */ (globalThis).process?.env ?? {};
 export default defineConfig({
   // Dominio de las URL canónicas, el sitemap y la vista previa al compartir (WEB-15).
   site: entorno.PUBLIC_SITE_URL || 'https://leaduni.page',
+
+  // Las páginas son estáticas; solo /cms se renderiza en el servidor.
+  // Sin Image CDN: las imágenes públicas se siguen optimizando en el build.
+  adapter: netlify({ imageCDN: false, devFeatures: false }),
 
   // Las imágenes del CMS vienen de Supabase Storage; Astro las optimiza al construir (WEB-6).
   image: {

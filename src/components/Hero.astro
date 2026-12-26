@@ -1,6 +1,11 @@
 ---
+import { documento } from '../cms/fuente';
 import Button from './ui/Button.astro';
-import { sitio } from '../data/sitio';
+
+const sitio = await documento(Astro.locals, 'configuracion');
+const { portada } = await documento(Astro.locals, 'inicio');
+const palabras = sitio.nombre.split(' ');
+const ultima = palabras.pop();
 ---
 
 <section class="hero relative isolate flex min-h-[max(calc(100svh-4.5rem),44rem)] items-center overflow-hidden">
@@ -32,20 +37,23 @@ import { sitio } from '../data/sitio';
 
   <div class="mx-auto w-full max-w-4xl px-6 pb-36 text-center sm:pb-44">
     <h1 class="text-portada font-extrabold tracking-[-0.03em]">
-      LEAD <span class="bg-linear-to-r from-lead to-fucsia bg-clip-text text-transparent">UNI</span>
+      {palabras.join(' ')}{' '}
+      <span class="bg-linear-to-r from-lead to-fucsia bg-clip-text text-transparent">{ultima}</span>
     </h1>
 
     <p class="mx-auto mt-7 max-w-[36rem] font-display text-lg leading-relaxed text-white/85 sm:text-[1.35rem]">
-      {sitio.descripcion}
+      {portada.frase}
     </p>
 
     <div class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-      <Button href="#pilares" class="w-full sm:w-auto">
-        Conoce los pilares
+      <Button href={portada.boton_principal.url} class="w-full sm:w-auto">
+        {portada.boton_principal.texto}
       </Button>
-      <Button href="/contacto" variante="secundario" class="w-full sm:w-auto">
-        Contáctanos
-      </Button>
+      {portada.boton_secundario && (
+        <Button href={portada.boton_secundario.url} variante="secundario" class="w-full sm:w-auto">
+          {portada.boton_secundario.texto}
+        </Button>
+      )}
     </div>
   </div>
 </section>

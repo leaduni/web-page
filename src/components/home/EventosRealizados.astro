@@ -1,5 +1,6 @@
 ---
-import { Image } from 'astro:assets';
+import { coleccion, documento } from '../../cms/fuente';
+import ImagenCms from '../ui/ImagenCms.astro';
 import ArrowLeft from '@lucide/astro/icons/arrow-left';
 import ArrowRight from '@lucide/astro/icons/arrow-right';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
@@ -7,8 +8,8 @@ import MapPin from '@lucide/astro/icons/map-pin';
 import Pause from '@lucide/astro/icons/pause';
 import Play from '@lucide/astro/icons/play';
 import IconoPilar from '../ui/IconoPilar.astro';
-import { eventosRealizados, formatearFecha } from '../../data/eventos';
-import { pilarPorSlug } from '../../data/pilares';
+import { formatearFecha } from '../../data/eventos';
+import { yaPaso } from '../../utils/fechas';
 
 /*
   Carrusel de eventos ya realizados (no caduca: los próximos eventos viven en /eventos).
@@ -17,162 +18,167 @@ import { pilarPorSlug } from '../../data/pilares';
   suavemente al inicio (cada evento aparece una sola vez). También se mueve con scroll
   horizontal, arrastrando, con las flechas o con el teclado; el botón de pausa lo detiene.
 */
-const lista = eventosRealizados(10);
+const { eventos: textos } = await documento(Astro.locals, 'inicio');
+const pilares = await coleccion(Astro.locals, 'pilares');
+const lista = (await coleccion(Astro.locals, 'eventos'))
+  .filter((e) => yaPaso(e))
+  .sort((a, b) => b.fecha.localeCompare(a.fecha))
+  .slice(0, 10);
 ---
 
-<section id="eventos" aria-labelledby="eventos-titulo" class="eventos overflow-hidden py-seccion">
-  <div class="mx-auto max-w-7xl px-6 lg:px-10">
-    <div class="aparecer flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-      <h2 id="eventos-titulo" class="text-seccion font-semibold tracking-[-0.02em] uppercase">
-        Lo que hemos vivido
-      </h2>
-      <div class="flex items-center gap-6">
-        <a
-          href="/eventos"
-          class="font-display text-sm font-semibold tracking-[0.1em] whitespace-nowrap text-white uppercase underline decoration-white/40 underline-offset-6 transition hover:decoration-lead"
-        >
-          Ver todos los eventos
-        </a>
-        <div class="hidden gap-3 md:flex">
-          <button
-            type="button"
-            class="flecha-carrusel pausa-carrusel"
-            aria-pressed="false"
-            aria-label="Pausar el carrusel"
+{lista.length > 0 && (
+  <section id="eventos" aria-labelledby="eventos-titulo" class="eventos overflow-hidden py-seccion">
+    <div class="mx-auto max-w-7xl px-6 lg:px-10">
+      <div class="aparecer flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+        <h2 id="eventos-titulo" class="text-seccion font-semibold tracking-[-0.02em] uppercase">
+          {textos.titulo}
+        </h2>
+        <div class="flex items-center gap-6">
+          <a
+            href="/eventos"
+            class="font-display text-sm font-semibold tracking-[0.1em] whitespace-nowrap text-white uppercase underline decoration-white/40 underline-offset-6 transition hover:decoration-lead"
           >
-            <Pause class="icono-pausa size-5" aria-hidden="true" />
-            <Play class="icono-play hidden size-5" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            class="flecha-carrusel"
-            data-direccion="-1"
-            aria-label="Eventos anteriores"
-          >
-            <ArrowLeft class="size-5" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            class="flecha-carrusel"
-            data-direccion="1"
-            aria-label="Eventos siguientes"
-          >
-            <ArrowRight class="size-5" aria-hidden="true" />
-          </button>
+            Ver todos los eventos
+          </a>
+          <div class="hidden gap-3 md:flex">
+            <button
+              type="button"
+              class="flecha-carrusel pausa-carrusel"
+              aria-pressed="false"
+              aria-label="Pausar el carrusel"
+            >
+              <Pause class="icono-pausa size-5" aria-hidden="true" />
+              <Play class="icono-play hidden size-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              class="flecha-carrusel"
+              data-direccion="-1"
+              aria-label="Eventos anteriores"
+            >
+              <ArrowLeft class="size-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              class="flecha-carrusel"
+              data-direccion="1"
+              aria-label="Eventos siguientes"
+            >
+              <ArrowRight class="size-5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <ul
-    class="pista mt-12 flex gap-4 overflow-x-auto pb-2 md:mt-16 md:gap-5"
-    tabindex="0"
-    aria-label="Eventos realizados"
-  >
-    {lista.map((evento, i) => {
-      const fecha = formatearFecha(evento.fecha);
-      const pilar = evento.pilar ? pilarPorSlug(evento.pilar) : undefined;
-      const foto = evento.fotos?.[0];
-      const claro = !foto && i % 3 === 1;
-      return (
-        <li class="afiche-item shrink-0">
-          <a
-            href={`/eventos/${evento.slug}`}
-            class:list={[
-              'afiche group relative isolate flex aspect-[3/4] flex-col overflow-hidden rounded-[1.75rem] p-7',
-              foto ? 'text-white' : claro ? 'bg-white text-noche' : 'afiche-color text-white',
-            ]}
-            style={`--pilar:${pilar?.color ?? '#D12A8C'}`}
-          >
-            {foto && (
-              <>
-                <Image
-                  src={foto.src}
-                  alt={foto.alt}
-                  widths={[400, 700]}
-                  sizes="(min-width: 768px) 360px, 80vw"
-                  class="absolute inset-0 -z-20 size-full object-cover transition duration-700 ease-out-expo group-hover:scale-105"
-                />
-                <span
-                  class="absolute inset-0 -z-10 bg-linear-to-b from-noche/70 via-noche/10 to-noche/90"
-                  aria-hidden="true"
-                />
-              </>
-            )}
-            {!foto && pilar && (
-              <IconoPilar
-                icono={pilar.icono}
-                class:list={[
-                  'absolute -right-10 -bottom-10 -z-10 size-56 stroke-[1.1]',
-                  claro ? 'text-[color:var(--pilar)] opacity-15' : 'text-white/12',
-                ]}
-              />
-            )}
-
-            <span class="contenido flex h-full flex-col">
-              <span class="flex items-start justify-between">
-                <span class="font-display leading-none">
-                  <span class="block text-[clamp(3.5rem,2.8rem+2.5vw,5rem)] font-semibold tracking-[-0.03em] tabular-nums uppercase">
-                    {evento.soloMes ? fecha.mes : fecha.dia}
-                  </span>
+    <ul
+      class="pista mt-12 flex gap-4 overflow-x-auto pb-2 md:mt-16 md:gap-5"
+      tabindex="0"
+      aria-label="Eventos realizados"
+    >
+      {lista.map((evento, i) => {
+        const fecha = formatearFecha(evento.fecha);
+        const pilar = pilares.find((p) => p.slug === evento.pilar);
+        const foto = evento.imagen;
+        const claro = !foto && i % 3 === 1;
+        return (
+          <li class="afiche-item shrink-0">
+            <a
+              href={`/eventos/${evento.slug}`}
+              class:list={[
+                'afiche group relative isolate flex aspect-[3/4] flex-col overflow-hidden rounded-[1.75rem] p-7',
+                foto ? 'text-white' : claro ? 'bg-white text-noche' : 'afiche-color text-white',
+              ]}
+              style={`--pilar:${pilar?.color ?? '#D12A8C'}`}
+            >
+              {foto && (
+                <>
+                  <ImagenCms
+                    imagen={foto}
+                    sizes="(min-width: 768px) 360px, 80vw"
+                    class="absolute inset-0 -z-20 size-full object-cover transition duration-700 ease-out-expo group-hover:scale-105"
+                  />
                   <span
-                    class:list={[
-                      'mt-2 block text-sm font-semibold tracking-[0.12em] uppercase',
-                      claro ? 'text-[color:var(--pilar)]' : 'text-white/80',
-                    ]}
-                  >
-                    {evento.soloMes ? fecha.anio : `${fecha.mes} ${fecha.anio}`}
-                  </span>
-                </span>
-                <span
+                    class="absolute inset-0 -z-10 bg-linear-to-b from-noche/70 via-noche/10 to-noche/90"
+                    aria-hidden="true"
+                  />
+                </>
+              )}
+              {!foto && pilar && (
+                <IconoPilar
+                  icono={pilar.icono}
                   class:list={[
-                    'grid size-11 place-items-center rounded-full border transition duration-500 ease-out-expo group-hover:rotate-45',
-                    claro ? 'border-noche/20' : 'border-white/40',
+                    'absolute -right-10 -bottom-10 -z-10 size-56 stroke-[1.1]',
+                    claro ? 'text-[color:var(--pilar)] opacity-15' : 'text-white/12',
                   ]}
-                >
-                  <ArrowUpRight class="size-5" aria-hidden="true" />
-                </span>
-              </span>
+                />
+              )}
 
-              <span class="mt-auto block">
-                {pilar && (
+              <span class="contenido flex h-full flex-col">
+                <span class="flex items-start justify-between">
+                  <span class="font-display leading-none">
+                    <span class="block text-[clamp(3.5rem,2.8rem+2.5vw,5rem)] font-semibold tracking-[-0.03em] tabular-nums uppercase">
+                      {evento.solo_mes ? fecha.mes : fecha.dia}
+                    </span>
+                    <span
+                      class:list={[
+                        'mt-2 block text-sm font-semibold tracking-[0.12em] uppercase',
+                        claro ? 'text-[color:var(--pilar)]' : 'text-white/80',
+                      ]}
+                    >
+                      {evento.solo_mes ? fecha.anio : `${fecha.mes} ${fecha.anio}`}
+                    </span>
+                  </span>
                   <span
                     class:list={[
-                      'block text-sm font-semibold',
-                      claro ? 'text-noche/70' : 'text-white/85',
+                      'grid size-11 place-items-center rounded-full border transition duration-500 ease-out-expo group-hover:rotate-45',
+                      claro ? 'border-noche/20' : 'border-white/40',
                     ]}
                   >
-                    {pilar.nombre}
+                    <ArrowUpRight class="size-5" aria-hidden="true" />
                   </span>
-                )}
-                <span class="mt-2 block font-display text-[clamp(1.4rem,1.15rem+0.8vw,1.9rem)] leading-[1.08] font-semibold tracking-[-0.01em] uppercase">
-                  {evento.titulo}
                 </span>
-                {evento.lugar && (
-                  <span
-                    class:list={[
-                      'mt-3 flex items-center gap-1.5 text-sm',
-                      claro ? 'text-noche/70' : 'text-white/80',
-                    ]}
-                  >
-                    <MapPin class="size-4 shrink-0" aria-hidden="true" />
-                    {evento.lugar}
-                  </span>
-                )}
-              </span>
-            </span>
-          </a>
-        </li>
-      );
-    })}
-  </ul>
 
-  <div class="mx-auto mt-8 max-w-7xl px-6 lg:px-10" aria-hidden="true">
-    <div class="h-0.5 overflow-hidden rounded-full bg-white/12">
-      <div class="progreso h-full origin-left bg-linear-to-r from-lead to-fucsia"></div>
+                <span class="mt-auto block">
+                  {pilar && (
+                    <span
+                      class:list={[
+                        'block text-sm font-semibold',
+                        claro ? 'text-noche/70' : 'text-white/85',
+                      ]}
+                    >
+                      {pilar.nombre}
+                    </span>
+                  )}
+                  <span class="mt-2 block font-display text-[clamp(1.4rem,1.15rem+0.8vw,1.9rem)] leading-[1.08] font-semibold tracking-[-0.01em] uppercase">
+                    {evento.titulo}
+                  </span>
+                  {evento.lugar && (
+                    <span
+                      class:list={[
+                        'mt-3 flex items-center gap-1.5 text-sm',
+                        claro ? 'text-noche/70' : 'text-white/80',
+                      ]}
+                    >
+                      <MapPin class="size-4 shrink-0" aria-hidden="true" />
+                      {evento.lugar}
+                    </span>
+                  )}
+                </span>
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+
+    <div class="mx-auto mt-8 max-w-7xl px-6 lg:px-10" aria-hidden="true">
+      <div class="h-0.5 overflow-hidden rounded-full bg-white/12">
+        <div class="progreso h-full origin-left bg-linear-to-r from-lead to-fucsia"></div>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
+)}
 
 <script>
   document.querySelectorAll<HTMLElement>('.eventos').forEach((seccion) => {

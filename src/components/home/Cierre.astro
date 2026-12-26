@@ -1,5 +1,16 @@
 ---
+import { documento } from '../../cms/fuente';
 import Button from '../ui/Button.astro';
+
+const { cierre } = await documento(Astro.locals, 'inicio');
+const palabras = cierre.titulo.split(' ');
+const ultima = palabras.pop()!;
+const primera = palabras.shift();
+const medio = palabras.join(' ');
+// "¿Pregunta? Texto del enlace": lo que sigue a la pregunta es el enlace.
+const nota = cierre.nota?.match(/^(.*\?)\s*(.+)$/);
+const pregunta = nota?.[1];
+const enlace = nota?.[2] ?? cierre.nota;
 ---
 
 <!--
@@ -17,38 +28,46 @@ import Button from '../ui/Button.astro';
       id="cierre-titulo"
       class="text-[clamp(3.4rem,0.4rem+14.5vw,8rem)] leading-[0.86] font-semibold tracking-[-0.035em] uppercase lg:pr-16 lg:text-[clamp(5rem,2rem+5vw,7.5rem)]"
     >
-      <span class="linea block w-fit" data-texto="¿Listo">
-        ¿Listo
-      </span>
-      <span class="linea block w-fit sm:ml-[0.6em]" data-texto="para">
-        para
-      </span>
-      <span class="linea linea-rosa block w-fit text-[#E0307A]" data-texto="liderar?">
-        liderar?
+      {primera && (
+        <span class="linea block w-fit" data-texto={primera}>
+          {primera}
+        </span>
+      )}
+      {medio && (
+        <span class="linea block w-fit sm:ml-[0.6em]" data-texto={medio}>
+          {medio}
+        </span>
+      )}
+      <span class="linea linea-rosa block w-fit text-[#E0307A]" data-texto={ultima}>
+        {ultima}
       </span>
     </h2>
 
     <div class="border-t border-white/15 pt-8 lg:border-t-0 lg:border-l lg:py-4 lg:pl-16">
       <p class="text-destacado text-white/75 lg:text-[clamp(1.35rem,0.9rem+0.75vw,1.75rem)] lg:leading-snug">
-        Súmate a la comunidad de LEAD UNI o trae a tu organización como aliada.
+        {cierre.texto}
       </p>
       <div class="mt-8 flex flex-col gap-4 sm:flex-row lg:flex-col xl:flex-row">
-        <Button href="/unete" class="w-full sm:w-auto">
-          Únete
+        <Button href={cierre.boton_principal.url} class="w-full sm:w-auto">
+          {cierre.boton_principal.texto}
         </Button>
-        <Button href="/aliados" variante="secundario" class="w-full sm:w-auto">
-          Sé aliado
-        </Button>
+        {cierre.boton_secundario && (
+          <Button href={cierre.boton_secundario.url} variante="secundario" class="w-full sm:w-auto">
+            {cierre.boton_secundario.texto}
+          </Button>
+        )}
       </div>
-      <p class="mt-6 text-sm text-white/60">
-        ¿Quieres organizar proyectos?{' '}
-        <a
-          href="/unete#equipo"
-          class="font-semibold whitespace-nowrap text-white underline decoration-white/40 underline-offset-4 transition hover:decoration-[#E0307A]"
-        >
-          Postula al equipo
-        </a>
-      </p>
+      {cierre.nota && (
+        <p class="mt-6 text-sm text-white/60">
+          {pregunta}{' '}
+          <a
+            href="/unete#equipo"
+            class="inline-block font-semibold text-white underline decoration-white/40 underline-offset-4 transition hover:decoration-[#E0307A]"
+          >
+            {enlace}
+          </a>
+        </p>
+      )}
     </div>
   </div>
 </section>

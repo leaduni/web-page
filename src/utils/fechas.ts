@@ -1,11 +1,10 @@
 // También se usa en el navegador: no importar aquí astro:content ni imágenes.
 import type { Evento } from '../cms/esquemas';
 
-type Horario = Pick<Evento, 'fecha' | 'solo_mes' | 'hora_inicio' | 'hora_fin'>;
+type FechaEvento = Pick<Evento, 'fecha' | 'solo_mes'>;
 
-/** Instante de una fecha y hora de Lima, que es siempre UTC-5. */
-export const instanteLima = (fecha: string, hora = '00:00') =>
-  new Date(`${fecha}T${formatearHora(hora)}:00-05:00`);
+/** Medianoche con que empieza una fecha en Lima, que es siempre UTC-5. */
+const inicioDelDia = (fecha: string) => new Date(`${fecha}T00:00:00-05:00`);
 
 /** AAAA-MM-DD del día siguiente. */
 export function diaSiguiente(iso: string): string {
@@ -13,19 +12,16 @@ export function diaSiguiente(iso: string): string {
   return new Date(Date.UTC(anio, mes - 1, dia + 1)).toISOString().slice(0, 10);
 }
 
-/** Instante en que el evento pasa a "realizado". */
-export function finDeEvento(e: Horario): Date {
+/** Instante en que el evento pasa a "realizado": al terminar su día, o su mes con `solo_mes`. */
+export function finDeEvento(e: FechaEvento): Date {
   if (e.solo_mes) {
     const [anio, mes] = e.fecha.split('-').map(Number);
-    return instanteLima(new Date(Date.UTC(anio, mes, 1)).toISOString().slice(0, 10));
+    return inicioDelDia(new Date(Date.UTC(anio, mes, 1)).toISOString().slice(0, 10));
   }
-  if (!e.hora_fin) return instanteLima(diaSiguiente(e.fecha));
-  const cruzaMedianoche =
-    e.hora_inicio && formatearHora(e.hora_fin) <= formatearHora(e.hora_inicio);
-  return instanteLima(cruzaMedianoche ? diaSiguiente(e.fecha) : e.fecha, e.hora_fin);
+  return inicioDelDia(diaSiguiente(e.fecha));
 }
 
-export function yaPaso(e: Horario, ahora = new Date()): boolean {
+export function yaPaso(e: FechaEvento, ahora = new Date()): boolean {
   return ahora >= finDeEvento(e);
 }
 
@@ -37,9 +33,4 @@ export function formatearFechaLarga(iso: string, soloMes = false): string {
     month: 'long',
     year: 'numeric',
   });
-}
-
-/** "18:30" a partir de HH:MM o HH:MM:SS. */
-export function formatearHora(hora: string): string {
-  return hora.slice(0, 5);
 }

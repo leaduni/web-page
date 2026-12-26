@@ -1,7 +1,7 @@
 ---
 import CalendarDays from '@lucide/astro/icons/calendar-days';
 import { getCollection } from 'astro:content';
-import type { Evento } from '../../cms/esquemas';
+import { porFechaDesc } from '../../cms/contenido';
 import Cartelera from '../../components/eventos/Cartelera.astro';
 import IconoPilar from '../../components/ui/IconoPilar.astro';
 import Portada from '../../components/ui/Portada.astro';
@@ -11,10 +11,7 @@ const pilares = (await getCollection('pilares'))
   .map(({ data }) => data)
   .sort((a, b) => a.orden - b.orden);
 
-const momento = (e: Evento) => `${e.fecha} ${e.hora_inicio ?? ''}`;
-const eventos = (await getCollection('eventos'))
-  .map(({ data }) => data)
-  .sort((a, b) => momento(b).localeCompare(momento(a)));
+const eventos = (await getCollection('eventos')).sort(porFechaDesc).map(({ data }) => data);
 
 const filtros = [
   { slug: '', nombre: 'Todos', icono: null, cantidad: eventos.length },

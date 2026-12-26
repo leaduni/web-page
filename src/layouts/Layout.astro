@@ -1,10 +1,11 @@
 ---
+import { documento } from '../cms/fuente';
 import '../styles/global.css';
 import { getImage } from 'astro:assets';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Analitica from '../components/Analitica.astro';
-import { obtenerDocumento, textoPublicable } from '../cms/contenido';
+import { textoPublicable } from '../cms/contenido';
 import { resolverImagen } from '../cms/imagenes';
 import { esIndexable } from '../utils/seo';
 import type { Imagen, Seo } from '../cms/esquemas';
@@ -22,8 +23,8 @@ interface Props {
 
 const { title, description, pagina, imagen, noindex = false } = Astro.props;
 
-const configuracion = await obtenerDocumento('configuracion');
-const seo = pagina ? (await obtenerDocumento('seo')).paginas[pagina] : undefined;
+const configuracion = await documento(Astro.locals, 'configuracion');
+const seo = pagina ? (await documento(Astro.locals, 'seo')).paginas[pagina] : undefined;
 
 const { nombre } = configuracion;
 const titulo = textoPublicable(seo?.titulo) ?? title;
@@ -38,14 +39,16 @@ const descripcion =
 
 // Con barra final, como quedan las rutas en el build, y sin parámetros.
 const canonica = new URL(Astro.url.pathname.replace(/\/?$/, '/'), Astro.site).href;
-const interna = Astro.url.pathname.startsWith('/dev/');
+const interna = /^\/(dev|cms)\//.test(Astro.url.pathname);
 const sinIndexar = noindex || interna || !esIndexable(Astro.site);
 
 const medidas = { width: 1200, height: 630 };
 
 async function prepararImagen(origen: Imagen) {
   const { tipo, src } = resolverImagen(origen);
-  if (tipo === 'directa') return { src, alt: origen.alt };
+  // La vista previa se pinta en el servidor: ahí no se optimiza.
+  if (tipo === 'directa' || (tipo === 'remota' && Astro.locals.supabase))
+    return { src, alt: origen.alt };
   const optimizada = await getImage({ src, ...medidas, fit: 'cover', format: 'jpg' });
   return { src: optimizada.src, alt: origen.alt, ...medidas };
 }
