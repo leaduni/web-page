@@ -1,6 +1,12 @@
 ---
-import { Image } from 'astro:assets';
-import { aliados } from '../../data/comunidad';
+import { coleccion, documento } from '../../cms/fuente';
+import ImagenCms from '../cms/ImagenCms.astro';
+
+const { aliados: textos } = await documento(Astro.locals, 'inicio');
+const aliados = (await coleccion(Astro.locals, 'aliados')).sort((a, b) => a.orden - b.orden);
+// Con pocos logos el carrusel no llena la pantalla: se muestran quietos.
+const carrusel = aliados.length >= 6;
+const lista = carrusel ? [...aliados, ...aliados] : aliados;
 ---
 
 <!--
@@ -8,26 +14,36 @@ import { aliados } from '../../data/comunidad';
   a ser aliado vive en el cierre ("Elige tu camino").
 -->
 {aliados.length > 0 && (
-  <section id="aliados" aria-labelledby="aliados-titulo" class="pt-seccion">
+  <section
+    id="aliados"
+    aria-labelledby="aliados-titulo"
+    class="pt-[calc(var(--spacing-seccion)*0.2)] pb-seccion"
+  >
     <div class="mx-auto max-w-7xl px-6 lg:px-10">
-      <h2 id="aliados-titulo" class="text-subtitulo font-semibold">
-        Nuestros aliados
+      <h2
+        id="aliados-titulo"
+        class="aparecer text-center text-seccion font-semibold tracking-[-0.02em] uppercase"
+      >
+        {textos.titulo}
       </h2>
     </div>
-    <div class="carrusel mt-10" aria-label="Logos de aliados">
-      <ul class="carrusel-pista flex w-max items-center gap-16">
-        {[...aliados, ...aliados].map((aliado, i) => (
+    <div
+      class:list={['mt-12 md:mt-16', carrusel ? 'carrusel' : 'mx-auto max-w-7xl px-6 lg:px-10']}
+      aria-label="Logos de aliados"
+    >
+      <ul
+        class:list={[
+          'flex items-center gap-x-16 gap-y-10 md:gap-x-24',
+          carrusel ? 'carrusel-pista w-max' : 'flex-wrap justify-center',
+        ]}
+      >
+        {lista.map((aliado, i) => (
           <li aria-hidden={i >= aliados.length ? 'true' : undefined}>
-            {typeof aliado.logo === 'string' ? (
-              <img
-                src={aliado.logo}
-                alt={aliado.nombre}
-                class="h-10 w-auto opacity-80"
-                loading="lazy"
-              />
-            ) : (
-              <Image src={aliado.logo} alt={aliado.nombre} class="h-10 w-auto opacity-80" />
-            )}
+            <ImagenCms
+              imagen={{ ...aliado.logo, alt: aliado.nombre }}
+              sizes="320px"
+              class="h-16 w-auto opacity-80 md:h-24"
+            />
           </li>
         ))}
       </ul>
@@ -57,6 +73,10 @@ import { aliados } from '../../data/comunidad';
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .carrusel-pista [aria-hidden='true'] {
+      display: none;
+    }
+
     .carrusel-pista {
       flex-wrap: wrap;
       justify-content: center;

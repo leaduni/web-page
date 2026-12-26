@@ -1,0 +1,30 @@
+---
+/** Imagen del CMS: WebP en varios tamaños y carga diferida. */
+import { Image } from 'astro:assets';
+import type { Imagen } from '../../cms/esquemas';
+
+interface Props {
+  imagen: Imagen;
+  sizes?: string;
+  class?: string;
+}
+
+const { imagen, sizes = '(min-width: 768px) 50vw, 100vw', class: clase } = Astro.props;
+---
+
+{
+  /* Sin optimizar: las del respaldo local y las de la vista previa, que se pinta en el servidor. */
+  imagen.url.startsWith('http') && !Astro.locals.supabase ? (
+    <Image
+      src={imagen.url}
+      alt={imagen.alt}
+      inferSize
+      widths={[400, 800, 1200]}
+      sizes={sizes}
+      loading="lazy"
+      class={clase}
+    />
+  ) : (
+    <img src={imagen.url} alt={imagen.alt} loading="lazy" class={clase} />
+  )
+}

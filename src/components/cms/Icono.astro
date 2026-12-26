@@ -1,0 +1,43 @@
+---
+/** Ícono de cada sección del panel. */
+import BookOpen from '@lucide/astro/icons/book-open';
+import CalendarDays from '@lucide/astro/icons/calendar-days';
+import ChartColumn from '@lucide/astro/icons/chart-column';
+import Handshake from '@lucide/astro/icons/handshake';
+import House from '@lucide/astro/icons/house';
+import Layers from '@lucide/astro/icons/layers';
+import Megaphone from '@lucide/astro/icons/megaphone';
+import MessageCircleQuestion from '@lucide/astro/icons/message-circle-question-mark';
+import Quote from '@lucide/astro/icons/quote';
+import Search from '@lucide/astro/icons/search';
+import Settings from '@lucide/astro/icons/settings';
+import Trophy from '@lucide/astro/icons/trophy';
+import UserPlus from '@lucide/astro/icons/user-plus';
+import Users from '@lucide/astro/icons/users';
+
+const iconos = {
+  eventos: CalendarDays,
+  pilares: Layers,
+  aliados: Handshake,
+  logros: Trophy,
+  testimonios: Quote,
+  preguntas: MessageCircleQuestion,
+  configuracion: Settings,
+  inicio: House,
+  cifras: ChartColumn,
+  nosotros: Users,
+  unete: UserPlus,
+  convocatoria: Megaphone,
+  seo: Search,
+};
+
+interface Props {
+  seccion: string;
+  class?: string;
+}
+
+const { seccion, class: clase } = Astro.props;
+const Componente = iconos[seccion as keyof typeof iconos] ?? BookOpen;
+---
+
+<Componente class={clase} stroke-width={1.75} aria-hidden="true" />

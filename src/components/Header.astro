@@ -1,11 +1,13 @@
 ---
+import { documento } from '../cms/fuente';
 import { Image } from 'astro:assets';
 import MenuIcon from '@lucide/astro/icons/menu';
 import XIcon from '@lucide/astro/icons/x';
 import icono from '../assets/icono-lead.png';
 import Button from './ui/Button.astro';
-import { sitio } from '../data/sitio';
+import ImagenCms from './cms/ImagenCms.astro';
 
+const sitio = await documento(Astro.locals, 'configuracion');
 const current = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 
@@ -16,7 +18,11 @@ const current = Astro.url.pathname.replace(/\/$/, '') || '/';
 <header class="cabecera sticky top-0 z-40 border-b border-white/8 font-display transition-[background-color,border-color,backdrop-filter] duration-300">
   <div class="mx-auto flex h-18 max-w-7xl items-center justify-between px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-10">
     <a href="/" class="flex items-center gap-3 justify-self-start" aria-label="LEAD UNI, inicio">
-      <Image src={icono} alt="" width={64} class="h-auto w-12" loading="eager" />
+      {sitio.logo ? (
+        <ImagenCms imagen={{ ...sitio.logo, alt: '' }} sizes="48px" class="h-auto w-12" />
+      ) : (
+        <Image src={icono} alt="" width={64} class="h-auto w-12" loading="eager" />
+      )}
       <span class="text-xl font-semibold tracking-[0.14em]">
         LEAD <span class="mx-1 font-medium text-white/40">|</span> UNI
       </span>
@@ -35,9 +41,11 @@ const current = Astro.url.pathname.replace(/\/$/, '') || '/';
     </nav>
 
     <div class="hidden justify-self-end lg:block">
-      <Button href={sitio.leadPeru} variante="secundario" tamano="pequeno" externo>
-        LEAD Perú
-      </Button>
+      {sitio.lead_peru_url && (
+        <Button href={sitio.lead_peru_url} variante="secundario" tamano="pequeno" externo>
+          LEAD Perú
+        </Button>
+      )}
     </div>
 
     <button
@@ -69,9 +77,17 @@ const current = Astro.url.pathname.replace(/\/$/, '') || '/';
         {label}
       </a>
     ))}
-    <Button href={sitio.leadPeru} variante="secundario" tamano="pequeno" externo class="mt-6">
-      LEAD Perú
-    </Button>
+    {sitio.lead_peru_url && (
+      <Button
+        href={sitio.lead_peru_url}
+        variante="secundario"
+        tamano="pequeno"
+        externo
+        class="mt-6"
+      >
+        LEAD Perú
+      </Button>
+    )}
   </nav>
 </header>
 

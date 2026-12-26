@@ -80,8 +80,6 @@ export type Database = {
           estado: Database['public']['Enums']['estado_contenido'];
           fecha: string;
           galeria: NonNullable<Json>;
-          hora_fin: string | null;
-          hora_inicio: string | null;
           id: string;
           imagen: Json | null;
           lugar: string | null;
@@ -104,8 +102,6 @@ export type Database = {
           estado?: Database['public']['Enums']['estado_contenido'];
           fecha: string;
           galeria?: NonNullable<Json>;
-          hora_fin?: string | null;
-          hora_inicio?: string | null;
           id?: string;
           imagen?: Json | null;
           lugar?: string | null;
@@ -127,8 +123,6 @@ export type Database = {
           estado?: Database['public']['Enums']['estado_contenido'];
           fecha?: string;
           galeria?: NonNullable<Json>;
-          hora_fin?: string | null;
-          hora_inicio?: string | null;
           id?: string;
           imagen?: Json | null;
           lugar?: string | null;

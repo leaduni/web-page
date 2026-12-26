@@ -85,7 +85,7 @@ export const documentosRespaldo: Record<ClaveDocumento, Record<string, unknown>>
     },
     eventos: { titulo: 'Lo que hemos vivido' },
     aliados: { titulo: 'Nuestros aliados' },
-    testimonios: { titulo: 'Lo que dicen de LEAD UNI' },
+    testimonios: { titulo: 'Testimonios' },
     cierre: {
       titulo: '¿Listo para liderar?',
       texto: 'Súmate a la comunidad de LEAD UNI o trae a tu organización como aliada.',

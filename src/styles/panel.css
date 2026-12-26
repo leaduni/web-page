@@ -1,0 +1,111 @@
+/* Controles del panel /cms. */
+@reference './global.css';
+
+:root {
+  color-scheme: dark;
+  accent-color: var(--color-lead-boton);
+  caret-color: var(--color-lead);
+}
+
+@layer components {
+  .superficie {
+    @apply bg-morado/55 overflow-hidden rounded-2xl border border-white/10;
+  }
+  .filas > li + li {
+    @apply border-t border-white/8;
+  }
+  .fila {
+    @apply flex min-h-16 items-center gap-4 px-4 py-3 transition-colors duration-200 hover:bg-white/6 focus-visible:-outline-offset-2;
+  }
+  .fila-marca {
+    @apply grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-white/8 text-white/80;
+  }
+
+  .campo {
+    @apply bg-noche focus:border-lead-boton mt-2 block min-h-12 w-full rounded-xl border border-white/15 px-4 py-3 text-white transition-colors duration-200 hover:border-white/30;
+  }
+  textarea.campo {
+    @apply field-sizing-content min-h-28;
+  }
+  input[type='file'].campo {
+    @apply cursor-pointer border-dashed px-3 py-2.5 text-sm text-white/70;
+  }
+  input[type='file'].campo::file-selector-button {
+    @apply mr-3 cursor-pointer rounded-full border-0 bg-white/12 px-4 py-1.5 font-semibold text-white;
+  }
+  input[type='color'].campo {
+    @apply h-12 w-28 cursor-pointer p-1.5;
+  }
+  input[type='checkbox'] {
+    @apply size-5 shrink-0 cursor-pointer;
+  }
+
+  .boton {
+    @apply bg-lead-boton ease-out-expo inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold text-white transition duration-200 hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:brightness-100;
+  }
+  .boton-suave {
+    @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-full border border-white/20 px-4 text-sm font-medium text-white/90 transition-colors duration-200 hover:border-white/45 hover:bg-white/6;
+  }
+  .enlace-suave {
+    @apply inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm text-white/70 transition-colors duration-200 hover:text-white;
+  }
+
+  /* Los fieldset con título no dibujan la línea por detrás de la leyenda. */
+  .grupo {
+    @apply rounded-2xl bg-white/4 p-4 sm:p-5;
+  }
+  .grupo > legend {
+    @apply float-left mb-4 w-full font-semibold;
+  }
+  .grupo > legend + * {
+    @apply clear-both;
+  }
+  .elemento {
+    @apply bg-noche/70 rounded-xl border border-white/10 p-4;
+  }
+
+  .fila-simple {
+    @apply flex items-start gap-3;
+  }
+  .fila-simple > div {
+    @apply min-w-0 flex-1;
+  }
+  .fila-simple .campo {
+    @apply mt-0 min-h-12;
+  }
+  .fila-simple > [data-quitar] {
+    @apply mt-1;
+  }
+
+  .aviso {
+    @apply mt-5 flex items-start gap-3 rounded-xl border px-4 py-3 text-sm;
+  }
+  .aviso-ok {
+    @apply border-emerald-300/30 bg-emerald-400/10 text-emerald-100;
+  }
+  .aviso-error {
+    @apply border-lead/50 bg-lead/10 text-white;
+  }
+
+  .etiqueta-estado {
+    @apply inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium;
+  }
+  .etiqueta-estado::before {
+    content: '';
+    @apply size-1.5 rounded-full bg-current;
+  }
+
+  .segmentado {
+    @apply bg-noche inline-flex rounded-full border border-white/15 p-1;
+  }
+  .segmentado label {
+    @apply has-checked:text-noche has-focus-visible:outline-lead cursor-pointer rounded-full px-4 py-1.5 text-sm text-white/70 transition-colors has-checked:bg-white has-checked:font-semibold has-focus-visible:outline-2;
+  }
+  .segmentado input {
+    @apply sr-only;
+  }
+
+  .barra-guardar {
+    @apply bg-noche/92 sticky bottom-0 z-10 -mx-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-5 py-3 backdrop-blur;
+  }
+}

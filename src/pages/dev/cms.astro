@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import ImagenCms from '../../components/cms/ImagenCms.astro';
 import { hayConexion } from '../../cms/cargador';
 import { obtenerDocumento, porFechaDesc } from '../../cms/contenido';
 
@@ -61,5 +62,11 @@ const conteos = [
           </li>
         ))}
     </ul>
+
+    <div class="mt-10 grid gap-4 sm:grid-cols-2">
+      {eventos.map(
+        (e) => e.data.imagen && <ImagenCms imagen={e.data.imagen} class="rounded-2xl" />,
+      )}
+    </div>
   </main>
 </Layout>
