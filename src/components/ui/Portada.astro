@@ -1,0 +1,147 @@
+---
+/**
+ * Portada de las páginas interiores. Contiene el único h1.
+ * La cinta de LEAD UNI hace un lazo distinto en cada página y se dibuja al entrar.
+ * Slots: "antes" (sobre el título) y default (acciones, bajo el texto).
+ */
+interface Props {
+  titulo: string;
+  texto?: string | null;
+  cinta?: keyof typeof trazos;
+  /** Menos alto en pantallas anchas, para que lo siguiente quede cerca. */
+  compacta?: boolean;
+}
+
+const trazos = {
+  lazo: [
+    'M 620 -80 C 640 160 760 330 960 330 C 1160 330 1230 130 1090 100 C 950 70 900 300 1060 430 C 1200 540 1380 500 1540 380',
+  ],
+  subida: [
+    'M 1540 560 C 1300 640 1120 520 1150 330 C 1180 150 1400 180 1350 330 C 1300 480 1030 380 1000 150 C 985 50 990 0 990 -90',
+  ],
+  cruce: ['M 700 -80 C 760 200 980 420 1540 430', 'M 1540 110 C 1240 110 1020 400 1010 860'],
+  ola: [
+    'M 560 -80 C 700 260 900 420 1050 300 C 1190 190 1130 60 1040 120 C 930 200 1080 520 1540 250',
+  ],
+};
+
+const { titulo, texto, cinta = 'lazo', compacta = false } = Astro.props;
+const tamano = titulo.length <= 9 ? 'corto' : titulo.length <= 24 ? 'medio' : 'largo';
+---
+
+<header class:list={['portada relative isolate flex overflow-hidden', compacta && 'compacta']}>
+  <svg
+    class="lazo absolute right-0 bottom-0 -z-10 w-full overflow-visible"
+    viewBox="0 0 1440 760"
+    preserveAspectRatio="xMaxYMid meet"
+    fill="none"
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient
+        id="portada-cinta"
+        x1="560"
+        x2="1440"
+        y1="0"
+        y2="0"
+        gradientUnits="userSpaceOnUse"
+      >
+        <stop offset="0" stop-color="#F72F48"></stop>
+        <stop offset="0.5" stop-color="#E02C78"></stop>
+        <stop offset="1" stop-color="#C020A0"></stop>
+      </linearGradient>
+    </defs>
+    {trazos[cinta].map((d) => (
+      <path
+        class="trazo"
+        d={d}
+        pathLength="1"
+        stroke="url(#portada-cinta)"
+        stroke-width="92"
+        stroke-linecap="round"
+      />
+    ))}
+  </svg>
+
+  <div
+    class:list={[
+      'mx-auto flex w-full max-w-7xl flex-col justify-center px-6 pt-12 pb-52 lg:px-10',
+      compacta ? 'md:pt-18 md:pb-12' : 'md:py-20',
+    ]}
+  >
+    <slot name="antes" />
+    <h1 class:list={['titulo font-extrabold tracking-[-0.035em] wrap-anywhere uppercase', tamano]}>
+      {titulo}
+    </h1>
+    {texto && (
+      <p class="mt-6 max-w-2xl md:max-lg:max-w-md xl:max-w-[53rem] text-destacado text-pretty wrap-anywhere text-white/90 md:mt-8">
+        {texto}
+      </p>
+    )}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .portada {
+    background:
+      radial-gradient(70% 80% at 78% 35%, rgb(46 16 92 / 0.9), transparent 70%), var(--color-noche);
+  }
+
+  /* El lazo va al lado del título, a tamaño fijo; en celular, debajo del texto. */
+  .lazo {
+    height: 11rem;
+  }
+  @media (width >= 48rem) {
+    .portada {
+      min-height: 28rem;
+    }
+    .compacta {
+      min-height: 0;
+    }
+    .lazo {
+      height: 100%;
+    }
+  }
+  @media (48rem <= width < 64rem) {
+    .lazo {
+      top: 0;
+      bottom: auto;
+      height: 80%;
+    }
+  }
+
+  .titulo {
+    line-height: 0.88;
+  }
+  .corto {
+    font-size: clamp(3rem, 11vw, 9rem);
+  }
+  .medio {
+    max-width: 11ch;
+    font-size: clamp(2.75rem, 9.5vw, 7.5rem);
+  }
+  .largo {
+    max-width: 18ch;
+    font-size: clamp(2.2rem, 6vw, 5rem);
+    line-height: 0.98;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .trazo {
+      stroke-dasharray: 1;
+      animation: dibujar 1.8s var(--ease-out-expo) 0.1s both;
+    }
+    .trazo + .trazo {
+      animation-delay: 0.35s;
+    }
+    @keyframes dibujar {
+      from {
+        stroke-dashoffset: 1;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+  }
+</style>

@@ -1,0 +1,177 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Trophy from '@lucide/astro/icons/trophy';
+import foto from '../assets/fotos/equipo-microsoft-2.jpeg';
+import Layout from '../layouts/Layout.astro';
+import Bloque from '../components/Bloque.astro';
+import Recorrido from '../components/Recorrido.astro';
+import RedLead from '../components/RedLead.astro';
+import Cifras from '../components/Cifras.astro';
+import SiguienteParada from '../components/SiguienteParada.astro';
+import ImagenCms from '../components/ui/ImagenCms.astro';
+import { obtenerDocumento, textoPublicable } from '../cms/contenido';
+
+const [configuracion, inicio, nosotros] = await Promise.all([
+  obtenerDocumento('configuracion'),
+  obtenerDocumento('inicio'),
+  obtenerDocumento('nosotros'),
+]);
+const logros = (await getCollection('logros'))
+  .map(({ data }) => data)
+  .sort((a, b) => a.orden - b.orden);
+
+const bloques = [
+  { id: 'historia', titulo: 'Historia', texto: textoPublicable(nosotros.historia) },
+  { id: 'mision', titulo: 'Misión', texto: textoPublicable(nosotros.mision) },
+  { id: 'vision', titulo: 'Visión', texto: textoPublicable(nosotros.vision) },
+].filter(({ texto }) => texto);
+const redLead = textoPublicable(nosotros.red_lead) ?? 'LEAD UNI es parte de la red LEAD.';
+---
+
+<Layout title="Nosotros" pagina="nosotros">
+  <header class="relative isolate">
+    <div class="marco relative overflow-hidden">
+      <Image
+        src={foto}
+        alt="Integrantes de LEAD UNI detrás del letrero de Microsoft"
+        widths={[640, 1000, 1400, 1920]}
+        sizes="100vw"
+        quality={70}
+        priority
+        class="foto size-full object-cover object-[50%_42%]"
+      />
+      <span class="velo absolute inset-0" aria-hidden="true"></span>
+    </div>
+    <div class="relative mx-auto -mt-[0.55em] max-w-7xl px-6 text-center text-[clamp(2.9rem,12.5vw,10rem)] lg:px-10">
+      <h1 class="leading-[0.88] font-extrabold tracking-[-0.04em] uppercase">Nosotros</h1>
+    </div>
+    {textoPublicable(inicio.quienes_somos.texto) && (
+      <p class="mx-auto max-w-7xl px-6 pt-8 pb-seccion text-center md:pt-10 lg:px-10">
+        <span class="mx-auto block max-w-4xl font-display text-[clamp(1.35rem,1.1rem+1.1vw,2.25rem)] leading-[1.35] tracking-[-0.01em] text-balance wrap-anywhere">
+          {inicio.quienes_somos.texto}
+        </span>
+      </p>
+    )}
+  </header>
+
+  {bloques.map(({ id, titulo, texto }) => (
+    <Bloque id={id} titulo={titulo}>
+      <p class="whitespace-pre-line" set:text={texto} />
+    </Bloque>
+  ))}
+
+  {nosotros.valores.length > 0 && (
+    <Bloque id="valores" titulo="Valores">
+      <ul class="space-y-8">
+        {nosotros.valores.map(({ nombre, descripcion }) => (
+          <li>
+            <h3 class="text-subtitulo font-semibold text-white">{nombre}</h3>
+            {textoPublicable(descripcion) && <p class="mt-2">{descripcion}</p>}
+          </li>
+        ))}
+      </ul>
+    </Bloque>
+  )}
+
+  <Cifras />
+
+  {logros.length > 0 && (
+    <section aria-labelledby="logros-titulo" class="mx-auto max-w-7xl px-6 lg:px-10">
+      <h2 id="logros-titulo" class="sr-only">
+        Logros
+      </h2>
+      <ul class="logros grid gap-5">
+        {logros.map(({ titulo, anio, descripcion, imagen }, i) => (
+          <li class:list={['logro', i % 2 === 0 ? 'principal' : 'bg-white text-noche']}>
+            {i === 0 && <Trophy class="trofeo" aria-hidden="true" />}
+            {anio && <p class="font-display text-subtitulo font-semibold">{anio}</p>}
+            <div class="mt-auto pt-24">
+              <h3 class="max-w-[12ch] text-[clamp(1.9rem,11.5cqi,4.75rem)] leading-[0.92] font-semibold tracking-[-0.03em] wrap-anywhere uppercase">
+                {titulo}
+              </h3>
+              {textoPublicable(descripcion) && (
+                <p class="mt-6 max-w-md text-destacado wrap-anywhere">{descripcion}</p>
+              )}
+              {imagen && (
+                <ImagenCms
+                  imagen={imagen}
+                  widths={[400, 800, 1200]}
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  class="mt-8 aspect-[16/10] w-full rounded-2xl object-cover"
+                />
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <Recorrido />
+
+  <RedLead texto={redLead} url={configuracion.lead_peru_url} />
+
+  <SiguienteParada />
+</Layout>
+
+<style>
+  .marco {
+    height: clamp(24rem, 72svh, 46rem);
+    /* Tono de la foto mientras carga, para que no aparezca de golpe sobre el fondo oscuro. */
+    background: linear-gradient(#8d8b97, #6f6c7a 55%, #4a4658);
+  }
+  .velo {
+    background: linear-gradient(
+      to top,
+      var(--color-noche) 3%,
+      rgb(10 9 43 / 0.35) 45%,
+      transparent
+    );
+  }
+
+  @media (width >= 64rem) {
+    .logros {
+      grid-template-columns: 1.35fr 1fr;
+    }
+    .logros:has(> :only-child) {
+      grid-template-columns: 1fr;
+    }
+  }
+  .logro {
+    container-type: inline-size;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 1.75rem;
+    padding: clamp(1.75rem, 4vw, 3.5rem);
+    min-height: 30rem;
+  }
+  .principal {
+    background: linear-gradient(120deg, #d3243c, #b8245f 50%, #9c1a82);
+  }
+  .trofeo {
+    position: absolute;
+    z-index: -1;
+    top: 1.25rem;
+    right: -2.5rem;
+    width: clamp(9rem, 38cqi, 17rem);
+    height: auto;
+    stroke-width: 1;
+    color: rgb(255 255 255 / 0.3);
+    rotate: 12deg;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .foto {
+      animation: asentar 1.8s var(--ease-out-expo) both;
+    }
+    @keyframes asentar {
+      from {
+        scale: 1.12;
+      }
+    }
+  }
+</style>

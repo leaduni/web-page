@@ -1,14 +1,18 @@
 ---
 /** Íconos de redes sociales (Lucide ya no incluye logos de marcas). */
+import Globe from '@lucide/astro/icons/globe';
+
 interface Props {
-  red: 'instagram' | 'linkedin';
+  red: string;
   class?: string;
 }
 
 const { red, class: clase } = Astro.props;
 ---
 
-{red === 'instagram' ? (
+{red !== 'instagram' && red !== 'linkedin' ? (
+  <Globe class={clase} aria-hidden="true" />
+) : red === 'instagram' ? (
   <svg
     viewBox="0 0 24 24"
     class={clase}

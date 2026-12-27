@@ -1,0 +1,57 @@
+---
+import '../styles/global.css';
+import '../styles/panel.css';
+import { Image } from 'astro:assets';
+import Eye from '@lucide/astro/icons/eye';
+import LogOut from '@lucide/astro/icons/log-out';
+import icono from '../assets/icono-lead.png';
+
+interface Props {
+  title: string;
+  ancho?: 'normal' | 'amplio';
+}
+
+const { title, ancho = 'normal' } = Astro.props;
+const { miembro } = Astro.locals;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0A092B" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title} · Panel LEAD UNI</title>
+  </head>
+  <body class="min-h-dvh">
+    {miembro && (
+      <header class="border-b border-white/10 bg-morado/60">
+        <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-3">
+          <a href="/cms" class="flex min-h-11 items-center gap-3">
+            <Image src={icono} alt="" width={64} class="h-auto w-9" loading="eager" />
+            <span class="font-semibold tracking-[0.04em]">
+              Panel<span class="hidden sm:inline"> LEAD UNI</span>
+            </span>
+          </a>
+          <form method="post" action="/cms/salir" class="flex items-center gap-2 sm:gap-4">
+            <a href="/cms/vista" class="boton-suave">
+              <Eye class="size-4" aria-hidden="true" />
+              Vista previa
+            </a>
+            <span class="hidden max-w-48 truncate text-sm text-white/70 md:inline">
+              {miembro.nombre || miembro.correo}
+            </span>
+            <button class="enlace-suave" aria-label="Cerrar sesión" title="Cerrar sesión">
+              <LogOut class="size-5" aria-hidden="true" />
+            </button>
+          </form>
+        </div>
+      </header>
+    )}
+    <main class:list={['mx-auto w-full px-5 py-8', ancho === 'amplio' ? 'max-w-5xl' : 'max-w-2xl']}>
+      <slot />
+    </main>
+  </body>
+</html>

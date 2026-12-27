@@ -1,0 +1,38 @@
+---
+/** Preguntas del CMS de las secciones indicadas, en ese orden. Sin preguntas, no muestra nada. */
+import { getCollection } from 'astro:content';
+import Plus from '@lucide/astro/icons/plus';
+import type { Pregunta } from '../cms/esquemas';
+import Section from './ui/Section.astro';
+
+interface Props {
+  secciones: Pregunta['seccion'][];
+}
+
+const { secciones } = Astro.props;
+const preguntas = (await getCollection('preguntas', ({ data }) => secciones.includes(data.seccion)))
+  .map(({ data }) => data)
+  .sort((a, b) => secciones.indexOf(a.seccion) - secciones.indexOf(b.seccion) || a.orden - b.orden);
+---
+
+{preguntas.length > 0 && (
+  <Section id="preguntas" titulo="Preguntas frecuentes" fondo="morado">
+    <div class="border-t border-white/15">
+      {preguntas.map(({ pregunta, respuesta }) => (
+        <details class="group border-b border-white/15">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-destacado font-medium [&::-webkit-details-marker]:hidden">
+            <span class="min-w-0 wrap-anywhere">{pregunta}</span>
+            <Plus
+              class="size-6 shrink-0 text-white/70 transition-transform duration-300 ease-out-expo group-open:rotate-45 motion-reduce:transition-none"
+              aria-hidden="true"
+            />
+          </summary>
+          <p
+            class="max-w-3xl pb-7 wrap-anywhere whitespace-pre-line text-white/75"
+            set:text={respuesta}
+          />
+        </details>
+      ))}
+    </div>
+  </Section>
+)}

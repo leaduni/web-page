@@ -13,12 +13,17 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "astro": "astro"
+    "astro": "astro",
+    "db:types": "supabase gen types typescript --linked --schema public > src/cms/database.types.ts && prettier --write src/cms/database.types.ts",
+    "db:push": "supabase db push"
   },
   "dependencies": {
+    "@astrojs/netlify": "^8.3.0",
     "@astrojs/react": "^7.1.9",
     "@fontsource/poppins": "^5.3.0",
     "@lucide/astro": "^1.80.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
@@ -37,6 +42,7 @@
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^1.1.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "supabase": "^3.6.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0"
   },

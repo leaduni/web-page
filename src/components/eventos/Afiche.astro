@@ -1,0 +1,135 @@
+---
+/**
+ * Afiche de un evento, como los del inicio: con foto si la tiene; si no, tipográfico con el
+ * color de su pilar o en blanco. Ocupa todo el alto de su contenedor y enlaza al evento.
+ */
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import MapPin from '@lucide/astro/icons/map-pin';
+import type { Evento, Pilar } from '../../cms/esquemas';
+import { formatearFecha } from '../../data/eventos';
+import { formatearFechaLarga } from '../../utils/fechas';
+import IconoPilar from '../ui/IconoPilar.astro';
+import ImagenCms from '../ui/ImagenCms.astro';
+
+interface Props {
+  evento: Evento;
+  pilar?: Pilar;
+  /** Afiche blanco. Con foto no tiene efecto. */
+  claro?: boolean;
+}
+
+const { evento, pilar } = Astro.props;
+const claro = Astro.props.claro && !evento.imagen;
+const { dia, mes, anio } = formatearFecha(evento.fecha);
+---
+
+<article
+  class:list={[
+    'afiche group relative isolate flex h-full flex-col overflow-hidden rounded-[1.75rem] p-6 sm:p-7',
+    evento.imagen ? 'text-white' : claro ? 'bg-white text-noche' : 'color text-white',
+  ]}
+  style={pilar && `--pilar:${pilar.color}`}
+>
+  {evento.imagen && (
+    <>
+      <ImagenCms
+        imagen={evento.imagen}
+        alt=""
+        widths={[500, 900, 1300]}
+        sizes="(min-width: 1024px) 620px, 92vw"
+        class="absolute inset-0 -z-20 size-full object-cover transition duration-700 ease-out-expo group-hover:scale-105 motion-reduce:transition-none"
+      />
+      <span
+        class="absolute inset-0 -z-10 bg-linear-to-b from-noche/75 via-noche/35 via-35% to-noche to-85%"
+        aria-hidden="true"
+      ></span>
+    </>
+  )}
+  {!evento.imagen && pilar && (
+    <IconoPilar
+      icono={pilar.icono}
+      class:list={[
+        'absolute top-[16%] -right-12 -z-10 size-56 stroke-[1.1] transition duration-700 ease-out-expo group-hover:-translate-x-4 group-hover:-rotate-6 motion-reduce:transition-none',
+        claro ? 'text-[color:var(--pilar)] opacity-20' : 'text-white/14',
+      ]}
+    />
+  )}
+
+  <div class="flex items-start justify-between gap-4">
+    <p class="font-display leading-none font-semibold uppercase">
+      <span class="sr-only">{formatearFechaLarga(evento.fecha, evento.solo_mes)}</span>
+      <span aria-hidden="true">
+        <span class="block text-[clamp(2.75rem,30cqi,5rem)] tracking-[-0.03em] tabular-nums">
+          {evento.solo_mes ? mes : dia}
+        </span>
+        <span
+          class:list={['mt-2 block text-sm tracking-[0.12em]', claro ? 'acento' : 'text-white/90']}
+        >
+          {evento.solo_mes ? anio : `${mes} ${anio}`}
+        </span>
+      </span>
+    </p>
+    <span
+      class:list={[
+        'grid size-11 shrink-0 place-items-center rounded-full border transition duration-500 ease-out-expo group-hover:rotate-45 motion-reduce:transition-none',
+        claro ? 'border-noche/25' : 'border-white/45',
+      ]}
+      aria-hidden="true"
+    >
+      <ArrowUpRight class="size-5" />
+    </span>
+  </div>
+
+  <div class="mt-auto pt-8">
+    {pilar && (
+      <p class:list={['text-sm font-semibold', claro ? 'text-noche/75' : 'text-white/90']}>
+        {pilar.nombre}
+      </p>
+    )}
+    <h3 class="mt-2 text-[clamp(1.25rem,8.6cqi,2.4rem)] leading-[1.06] font-semibold tracking-[-0.01em] wrap-anywhere uppercase">
+      <a href={`/eventos/${evento.slug}`} class="after:absolute after:inset-0">
+        {evento.titulo}
+      </a>
+    </h3>
+    <p class="resumen mt-3 max-w-md text-[0.95rem] wrap-anywhere opacity-90">{evento.resumen}</p>
+    {evento.lugar && (
+      <p
+        class:list={[
+          'mt-3 flex items-start gap-1.5 text-sm',
+          claro ? 'text-noche/75' : 'text-white/90',
+        ]}
+      >
+        <MapPin class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <span class="sr-only">Lugar: </span>
+        <span class="min-w-0 wrap-anywhere">{evento.lugar}</span>
+      </p>
+    )}
+  </div>
+</article>
+
+<style>
+  .afiche {
+    container-type: inline-size;
+    --pilar: #d12a8c;
+  }
+  .color {
+    background:
+      radial-gradient(
+        120% 80% at 0% 0%,
+        color-mix(in oklab, var(--pilar) 88%, black),
+        transparent 75%
+      ),
+      linear-gradient(165deg, color-mix(in oklab, var(--pilar) 62%, #1d0d47), #2a0d4a);
+  }
+  .acento {
+    color: color-mix(in oklab, var(--pilar) 88%, black);
+  }
+
+  .afiche a:focus-visible {
+    outline: none;
+  }
+  .afiche:has(a:focus-visible) {
+    outline: 3px solid #fff;
+    outline-offset: 4px;
+  }
+</style>

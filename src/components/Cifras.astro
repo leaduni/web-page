@@ -1,0 +1,22 @@
+---
+/** Cifras del CMS. Sin cifras, no muestra nada. */
+import { obtenerDocumento } from '../cms/contenido';
+import Section from './ui/Section.astro';
+
+const { items } = await obtenerDocumento('cifras');
+---
+
+{items.length > 0 && (
+  <Section id="cifras" titulo="LEAD UNI en cifras">
+    <dl class="grid grid-cols-1 gap-x-8 gap-y-10 min-[420px]:grid-cols-2 lg:grid-cols-4">
+      {items.map(({ valor, etiqueta }) => (
+        <div class="flex min-w-0 flex-col-reverse justify-end border-t border-white/15 pt-5">
+          <dt class="mt-2 wrap-anywhere text-white/75">{etiqueta}</dt>
+          <dd class="font-display text-titulo font-semibold tracking-[-0.02em] wrap-anywhere">
+            {valor}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </Section>
+)}

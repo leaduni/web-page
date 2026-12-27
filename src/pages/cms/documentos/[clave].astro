@@ -1,0 +1,88 @@
+---
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import Check from '@lucide/astro/icons/check';
+import Panel from '../../../layouts/Panel.astro';
+import Campo from '../../../components/cms/Campo.astro';
+import { documentos, type ClaveDocumento } from '../../../cms/esquemas';
+import { nombresDocumento } from '../../../cms/etiquetas';
+import {
+  leer,
+  revisarImagenes,
+  subirImagenes,
+  validar,
+  type Errores,
+} from '../../../cms/formulario';
+
+export const prerender = false;
+
+const clave = Astro.params.clave as ClaveDocumento;
+if (!Object.hasOwn(documentos, clave)) return new Response('No encontrado', { status: 404 });
+
+const esquema = documentos[clave];
+const { supabase } = Astro.locals;
+const { data: fila, error: falloCarga } = await supabase
+  .from('documentos')
+  .select('contenido')
+  .eq('clave', clave)
+  .maybeSingle();
+// Sin el contenido actual no se muestra el formulario: guardarlo vacío lo borraría.
+if (falloCarga) return new Response('No se pudo cargar. Recarga la página.', { status: 502 });
+
+let valores: unknown = fila?.contenido ?? {};
+let errores: Errores = {};
+let fallo = '';
+
+if (Astro.request.method === 'POST') {
+  const datos = await Astro.request.formData();
+  valores = leer(esquema, datos, '');
+  const leido = validar(esquema, valores);
+  errores = leido.errores;
+  revisarImagenes(datos, errores);
+
+  if (Object.keys(errores).length === 0) {
+    try {
+      const contenido = await subirImagenes(supabase, clave, datos, leido.datos);
+      // Siempre publicado: en borrador, la web no podría construirse.
+      const { data } = await supabase
+        .from('documentos')
+        .upsert({ clave, contenido: contenido as never, estado: 'publicado' })
+        .select('clave');
+      if (data?.length) return Astro.redirect(`/cms/documentos/${clave}?ok=1`);
+      fallo = 'No se pudo guardar. Intenta de nuevo.';
+    } catch (e) {
+      fallo = (e as Error).message;
+    }
+  }
+}
+
+const titulo = nombresDocumento[clave];
+---
+
+<Panel title={titulo}>
+  <a href="/cms" class="enlace-suave">
+    <ArrowLeft class="size-4" aria-hidden="true" />
+    Contenido
+  </a>
+  <h1 class="mt-2 text-titulo font-semibold tracking-[-0.02em]">{titulo}</h1>
+  {Astro.url.searchParams.has('ok') && (
+    <p role="status" class="aviso aviso-ok">
+      <Check class="size-5 shrink-0" aria-hidden="true" />
+      Guardado.
+    </p>
+  )}
+  {(fallo || Object.keys(errores).length > 0) && (
+    <p role="alert" class="aviso aviso-error">
+      {fallo || 'Revisa los campos marcados. Si elegiste una foto, vuelve a elegirla.'}
+    </p>
+  )}
+  <form method="post" enctype="multipart/form-data" class="mt-6 space-y-6">
+    <Campo esquema={esquema} ruta="" etiqueta="" valor={valores} errores={errores} />
+    <div class="barra-guardar justify-end">
+      <button class="boton min-h-12 px-6 sm:px-10">Guardar</button>
+    </div>
+  </form>
+</Panel>
+
+<script>
+  import '../../../cms/panel-cliente';
+</script>

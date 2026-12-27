@@ -1,17 +1,63 @@
 ---
+import { documento } from '../cms/fuente';
 import '../styles/global.css';
+import { getImage } from 'astro:assets';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { sitio } from '../data/sitio';
+import Analitica from '../components/Analitica.astro';
+import { textoPublicable } from '../cms/contenido';
+import { resolverImagen } from '../cms/imagenes';
+import { esIndexable } from '../utils/seo';
+import type { Imagen, Seo } from '../cms/esquemas';
 
 interface Props {
-  /** Título de la página; se añade " · LEAD UNI". Sin él, solo "LEAD UNI". */
+  /** Se añade " · LEAD UNI". */
   title?: string;
   description?: string;
+  /** Página con textos propios en el documento "seo" del CMS; tienen prioridad sobre las props. */
+  pagina?: keyof Seo['paginas'];
+  /** Imagen al compartir. */
+  imagen?: Imagen | null;
+  noindex?: boolean;
 }
 
-const { title, description = sitio.descripcion } = Astro.props;
-const tituloCompleto = title ? `${title} · ${sitio.nombre}` : sitio.nombre;
+const { title, description, pagina, imagen, noindex = false } = Astro.props;
+
+const configuracion = await documento(Astro.locals, 'configuracion');
+const seo = pagina ? (await documento(Astro.locals, 'seo')).paginas[pagina] : undefined;
+
+const { nombre } = configuracion;
+const titulo = textoPublicable(seo?.titulo) ?? title;
+// Un título del CMS puede incluir ya el nombre: no se repite.
+const tituloCompleto = !titulo
+  ? nombre
+  : titulo.includes(nombre)
+    ? titulo
+    : `${titulo} · ${nombre}`;
+const descripcion =
+  textoPublicable(seo?.descripcion) ?? textoPublicable(description) ?? configuracion.descripcion;
+
+// Con barra final, como quedan las rutas en el build, y sin parámetros.
+const canonica = new URL(Astro.url.pathname.replace(/\/?$/, '/'), Astro.site).href;
+const interna = /^\/(dev|cms)\//.test(Astro.url.pathname);
+const sinIndexar = noindex || interna || !esIndexable(Astro.site);
+
+const medidas = { width: 1200, height: 630 };
+
+async function prepararImagen(origen: Imagen) {
+  const { tipo, src } = resolverImagen(origen);
+  // La vista previa se pinta en el servidor: ahí no se optimiza.
+  if (tipo === 'directa' || (tipo === 'remota' && Astro.locals.supabase))
+    return { src, alt: origen.alt };
+  const optimizada = await getImage({ src, ...medidas, fit: 'cover', format: 'jpg' });
+  return { src: optimizada.src, alt: origen.alt, ...medidas };
+}
+
+const elegida = seo?.imagen ?? imagen ?? configuracion.imagen_compartir;
+const compartir = elegida
+  ? await prepararImagen(elegida)
+  : { src: '/og-lead-uni.png', alt: `${nombre}, Universidad Nacional de Ingeniería`, ...medidas };
+const imagenAbsoluta = new URL(compartir.src, Astro.site).href;
 ---
 
 <!doctype html>
@@ -19,12 +65,31 @@ const tituloCompleto = title ? `${title} · ${sitio.nombre}` : sitio.nombre;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
+    <meta name="description" content={descripcion} />
     <meta name="theme-color" content="#0A092B" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
     <title>{tituloCompleto}</title>
+    {sinIndexar && <meta name="robots" content="noindex" />}
+    {!noindex && <link rel="canonical" href={canonica} />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={nombre} />
+    <meta property="og:locale" content="es_PE" />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descripcion} />
+    {!noindex && <meta property="og:url" content={canonica} />}
+    <meta property="og:image" content={imagenAbsoluta} />
+    {'width' in compartir && (
+      <>
+        <meta property="og:image:width" content={String(medidas.width)} />
+        <meta property="og:image:height" content={String(medidas.height)} />
+      </>
+    )}
+    <meta property="og:image:alt" content={compartir.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {!interna && <Analitica />}
     <slot name="head" />
   </head>
   <body class="flex min-h-dvh flex-col">

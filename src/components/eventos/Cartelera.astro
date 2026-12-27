@@ -1,0 +1,47 @@
+---
+/** Rejilla de afiches de ancho variable. Cada elemento lleva los datos que usa el filtro. */
+import type { Evento, Pilar } from '../../cms/esquemas';
+import Afiche from './Afiche.astro';
+
+interface Props {
+  eventos: Evento[];
+  pilares: Pilar[];
+}
+
+const { eventos, pilares } = Astro.props;
+---
+
+<ul class="cartelera">
+  {eventos.map((evento, i) => (
+    <li data-pilar={evento.pilar} class:list={[(evento.imagen || i % 7 === 0) && 'ancho']}>
+      <Afiche
+        evento={evento}
+        pilar={pilares.find((p) => p.slug === evento.pilar)}
+        claro={i % 4 === 2}
+      />
+    </li>
+  ))}
+</ul>
+
+<style>
+  .cartelera {
+    display: grid;
+    gap: 1rem;
+    grid-auto-flow: dense;
+    grid-auto-rows: minmax(25rem, auto);
+  }
+  @media (width >= 40rem) {
+    .cartelera {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+    .ancho {
+      grid-column: span 2;
+    }
+  }
+  @media (width >= 64rem) {
+    .cartelera {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>
