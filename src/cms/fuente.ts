@@ -9,6 +9,8 @@ const tablas = {
   eventos: esquemas.evento,
   aliados: esquemas.aliado,
   testimonios: esquemas.testimonio,
+  logros: esquemas.logro,
+  preguntas: esquemas.pregunta,
 };
 type Tabla = keyof typeof tablas;
 

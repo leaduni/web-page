@@ -1,11 +1,11 @@
 # Guía del panel para comunicaciones
 
-El panel está en la dirección de la web seguida de `/cms`. Se entra con el correo y la contraseña de la invitación. Las capturas usan datos de ejemplo.
+El panel está en la dirección de la web seguida de `/cms`. Se entra con **Continuar con Google** (con un correo que un admin haya autorizado) o con el correo y la contraseña de la invitación. Las capturas usan datos de ejemplo.
 
 ## Cómo funciona
 
 1. **Guardar** deja el cambio en el panel.
-2. **Vista previa** (arriba) muestra la portada con los cambios guardados, incluidos los borradores.
+2. **Vista previa** (en el menú lateral; en celular, dentro de **Menú**) muestra la web con los cambios guardados, incluidos los borradores. Puedes recorrer todas sus páginas.
 3. **Publicar** (en el inicio del panel) lleva a la web todo lo que esté en estado **Publicado**. Tarda unos 2 minutos.
 
 Un registro en estado **Borrador** no sale en la web. Las páginas y ajustes (convocatoria, cifras y demás) no tienen borrador: se publican con el siguiente **Publicar**.
@@ -68,6 +68,10 @@ Para retirar un aliado, cambia su estado a **Borrador**. Borrarlo solo puede hac
 ![Nuevo aliado](guia/aliado.png)
 
 No publiques aliados, logos ni testimonios sin la aprobación de la directiva.
+
+## Preguntas frecuentes
+
+En **Preguntas frecuentes**, el campo **Sección** decide dónde sale cada una: `aliados` en la página **Aliados**; `unete` y `general` en **Únete**.
 
 ## Cambiar los textos de la página de aliados y del error 404
 

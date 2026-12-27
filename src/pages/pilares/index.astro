@@ -1,16 +1,16 @@
 ---
-import { getCollection } from 'astro:content';
+import { coleccion, documento } from '../../cms/fuente';
 import { Image } from 'astro:assets';
 import foto from '../../assets/fotos/equipo-microsoft-1.jpeg';
-import { obtenerDocumento, porFechaDesc } from '../../cms/contenido';
 import MosaicoPilares from '../../components/MosaicoPilares.astro';
 import Button from '../../components/ui/Button.astro';
 import Layout from '../../layouts/Layout.astro';
 
-const { pilares: textos } = await obtenerDocumento('inicio');
-const eventos = (await getCollection('eventos')).sort(porFechaDesc).map(({ data }) => data);
-const piezas = (await getCollection('pilares'))
-  .map(({ data }) => data)
+const { pilares: textos } = await documento(Astro.locals, 'inicio');
+const eventos = (await coleccion(Astro.locals, 'eventos')).sort((a, b) =>
+  b.fecha.localeCompare(a.fecha),
+);
+const piezas = (await coleccion(Astro.locals, 'pilares'))
   .sort((a, b) => a.orden - b.orden)
   .map((pilar) => ({ pilar, ultimo: eventos.find((e) => e.pilar === pilar.slug) }));
 ---

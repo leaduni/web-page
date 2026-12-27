@@ -5,6 +5,7 @@ import { getImage } from 'astro:assets';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Analitica from '../components/Analitica.astro';
+import BarraVista from '../components/cms/BarraVista.astro';
 import { textoPublicable } from '../cms/contenido';
 import { resolverImagen } from '../cms/imagenes';
 import { esIndexable } from '../utils/seo';
@@ -104,5 +105,6 @@ const imagenAbsoluta = new URL(compartir.src, Astro.site).href;
       <slot />
     </main>
     <Footer />
+    {Astro.locals.supabase && <BarraVista />}
   </body>
 </html>

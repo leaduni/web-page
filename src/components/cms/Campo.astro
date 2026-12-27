@@ -61,7 +61,7 @@ const error = errores[ruta] ?? errores[sub('alt')] ?? errores[sub('url')];
     {error && <p class="mt-1 text-sm text-lead">{error}</p>}
   </fieldset>
 ) : nodo.shape || tipo === 'record' ? (
-  <fieldset class:list={['space-y-4', !enFila && ruta && 'grupo']}>
+  <fieldset class:list={['campos', !enFila && ruta && 'grupo']}>
     {etiqueta && <legend>{etiqueta}</legend>}
     {hijos.map(([k, v]) => (
       <Astro.self

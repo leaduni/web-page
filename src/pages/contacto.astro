@@ -3,13 +3,13 @@
  * Contacto: formulario gestionado por Netlify Forms, que lo detecta en el HTML construido.
  * Sin JavaScript se envía igual y Netlify muestra su propia página de confirmación.
  */
+import { documento } from '../cms/fuente';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import Mail from '@lucide/astro/icons/mail';
 import Layout from '../layouts/Layout.astro';
 import IconoRed from '../components/ui/IconoRed.astro';
-import { obtenerDocumento } from '../cms/contenido';
 
-const { correo, redes } = await obtenerDocumento('configuracion');
+const { correo, redes } = await documento(Astro.locals, 'configuracion');
 
 const claseEtiqueta = 'font-display font-medium';
 const claseCampo =

@@ -1,6 +1,6 @@
 ---
 /** Preguntas del CMS de las secciones indicadas, en ese orden. Sin preguntas, no muestra nada. */
-import { getCollection } from 'astro:content';
+import { coleccion } from '../cms/fuente';
 import Plus from '@lucide/astro/icons/plus';
 import type { Pregunta } from '../cms/esquemas';
 import Section from './ui/Section.astro';
@@ -10,8 +10,8 @@ interface Props {
 }
 
 const { secciones } = Astro.props;
-const preguntas = (await getCollection('preguntas', ({ data }) => secciones.includes(data.seccion)))
-  .map(({ data }) => data)
+const preguntas = (await coleccion(Astro.locals, 'preguntas'))
+  .filter((p) => secciones.includes(p.seccion))
   .sort((a, b) => secciones.indexOf(a.seccion) - secciones.indexOf(b.seccion) || a.orden - b.orden);
 ---
 

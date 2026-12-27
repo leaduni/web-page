@@ -1,10 +1,10 @@
 ---
 import { getSecret } from 'astro:env/server';
-import ChevronRight from '@lucide/astro/icons/chevron-right';
+import Plus from '@lucide/astro/icons/plus';
 import Send from '@lucide/astro/icons/send';
 import Panel from '../../layouts/Panel.astro';
 import Icono from '../../components/cms/Icono.astro';
-import { colecciones, type Tabla } from '../../cms/panel';
+import { colecciones, type Fila, type Tabla } from '../../cms/panel';
 import { nombresDocumento } from '../../cms/etiquetas';
 
 export const prerender = false;
@@ -20,17 +20,49 @@ if (Astro.request.method === 'POST') {
   fallo = true;
 }
 
+const { supabase } = Astro.locals;
 const secciones = await Promise.all(
   (Object.keys(colecciones) as Tabla[]).map(async (tabla) => {
-    const { count, error } = await Astro.locals.supabase
-      .from(tabla)
-      .select('*', { count: 'exact', head: true });
-    return { tabla, nombre: colecciones[tabla].nombre, total: error ? '–' : (count ?? 0) };
+    const c = colecciones[tabla];
+    const { data, error } = await supabase.from(tabla).select('*');
+    const filas = ((data ?? []) as Fila[]).map((f) => ({
+      nombre: String(f[c.titulo]),
+      seccion: tabla as string,
+      tipo: c.nombre,
+      href: `/cms/${tabla}/${f.id}`,
+      borrador: f.estado !== 'publicado',
+      editado: String(f.actualizado_en ?? ''),
+    }));
+    return { tabla, nombre: c.nombre, singular: c.singular, filas, error: Boolean(error) };
   }),
 );
+const { data: documentos } = await supabase.from('documentos').select('clave, actualizado_en');
+
+const filas = secciones.flatMap((s) => s.filas);
+const borradores = filas.filter((f) => f.borrador);
+const recientes = [
+  ...filas,
+  ...(documentos ?? []).map((d) => ({
+    nombre: nombresDocumento[d.clave as keyof typeof nombresDocumento] ?? d.clave,
+    seccion: d.clave,
+    tipo: 'Páginas y ajustes',
+    href: `/cms/documentos/${d.clave}`,
+    borrador: false,
+    editado: d.actualizado_en,
+  })),
+]
+  .sort((a, b) => b.editado.localeCompare(a.editado))
+  .slice(0, 8);
+
+const formato = new Intl.DateTimeFormat('es-PE', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'America/Lima',
+});
+const fecha = (iso: string) => (iso ? formato.format(new Date(iso)) : '');
 ---
 
-<Panel title="Inicio" ancho="amplio">
+<Panel title="Inicio">
   <div class="flex flex-wrap items-center justify-between gap-4">
     <h1 class="text-titulo font-semibold tracking-[-0.02em]">Contenido</h1>
     <form method="post">
@@ -51,37 +83,84 @@ const secciones = await Promise.all(
     </p>
   )}
 
-  <div class="mt-8 grid items-start gap-8 lg:grid-cols-[3fr_2fr]">
-    <ul class="superficie filas">
-      {secciones.map((s) => (
+  <ul class="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 2xl:grid-cols-6">
+    {secciones.map((s) => {
+      const pendientes = s.filas.filter((f) => f.borrador).length;
+      return (
         <li>
-          <a href={`/cms/${s.tabla}`} class="fila">
-            <span class="fila-marca">
-              <Icono seccion={s.tabla} class="size-5" />
+          <a href={`/cms/${s.tabla}`} class="superficie tarjeta">
+            <span class="flex items-center justify-between gap-2 text-white/70">
+              <span class="truncate text-sm">{s.nombre}</span>
+              <Icono seccion={s.tabla} class="size-5 shrink-0" />
             </span>
-            <span class="flex-1 font-medium">{s.nombre}</span>
-            <span class="text-lg font-semibold tabular-nums">{s.total}</span>
-            <ChevronRight class="size-4 text-white/40" aria-hidden="true" />
+            <span class="mt-2 block text-3xl font-semibold tabular-nums">
+              {s.error ? '–' : s.filas.length}
+            </span>
+            <span class:list={['block text-xs', pendientes ? 'text-amber-200' : 'text-white/50']}>
+              {pendientes === 1 ? '1 borrador' : `${pendientes} borradores`}
+            </span>
           </a>
         </li>
-      ))}
-    </ul>
+      );
+    })}
+  </ul>
 
-    <section aria-labelledby="ajustes">
-      <h2 id="ajustes" class="mb-3 font-semibold lg:sr-only">
-        Páginas y ajustes
+  <div class="mt-6 grid items-start gap-6 xl:grid-cols-[3fr_2fr]">
+    <section class="superficie" aria-labelledby="recientes">
+      <h2 id="recientes" class="bloque-titulo">
+        Últimos cambios
       </h2>
-      <ul class="superficie filas">
-        {Object.entries(nombresDocumento).map(([clave, nombre]) => (
+      {recientes.length === 0 && <p class="p-5 text-sm text-white/60">Todavía no hay nada.</p>}
+      <ul class="filas">
+        {recientes.map((f) => (
           <li>
-            <a href={`/cms/documentos/${clave}`} class="fila min-h-14">
-              <Icono seccion={clave} class="size-5 shrink-0 text-white/60" />
-              <span class="flex-1">{nombre}</span>
-              <ChevronRight class="size-4 text-white/40" aria-hidden="true" />
+            <a href={f.href} class="fila">
+              <span class="fila-marca">
+                <Icono seccion={f.seccion} class="size-5" />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate font-medium">{f.nombre}</span>
+                <span class="block text-sm text-white/60">{f.tipo}</span>
+              </span>
+              <span class="shrink-0 text-sm text-white/60">{fecha(f.editado)}</span>
             </a>
           </li>
         ))}
       </ul>
     </section>
+
+    <div class="space-y-6">
+      <section class="superficie" aria-labelledby="crear">
+        <h2 id="crear" class="bloque-titulo">
+          Crear
+        </h2>
+        <div class="flex flex-wrap gap-2 p-5">
+          {secciones.map((s) => (
+            <a href={`/cms/${s.tabla}/nuevo`} class="boton-suave">
+              <Plus class="size-4" aria-hidden="true" />
+              <span class="first-letter:uppercase">{s.singular}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section class="superficie" aria-labelledby="borradores">
+        <h2 id="borradores" class="bloque-titulo">
+          Borradores pendientes
+        </h2>
+        {borradores.length === 0 && <p class="p-5 text-sm text-white/60">No hay borradores.</p>}
+        <ul class="filas">
+          {borradores.slice(0, 6).map((f) => (
+            <li>
+              <a href={f.href} class="fila min-h-14">
+                <Icono seccion={f.seccion} class="size-5 shrink-0 text-white/60" />
+                <span class="min-w-0 flex-1 truncate">{f.nombre}</span>
+                <span class="shrink-0 text-sm text-white/60">{f.tipo}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   </div>
 </Panel>

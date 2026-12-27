@@ -1,17 +1,16 @@
 ---
+import { coleccion } from '../../cms/fuente';
 import CalendarDays from '@lucide/astro/icons/calendar-days';
-import { getCollection } from 'astro:content';
-import { porFechaDesc } from '../../cms/contenido';
 import Cartelera from '../../components/eventos/Cartelera.astro';
 import IconoPilar from '../../components/ui/IconoPilar.astro';
 import Portada from '../../components/ui/Portada.astro';
 import Layout from '../../layouts/Layout.astro';
 
-const pilares = (await getCollection('pilares'))
-  .map(({ data }) => data)
-  .sort((a, b) => a.orden - b.orden);
+const pilares = (await coleccion(Astro.locals, 'pilares')).sort((a, b) => a.orden - b.orden);
 
-const eventos = (await getCollection('eventos')).sort(porFechaDesc).map(({ data }) => data);
+const eventos = (await coleccion(Astro.locals, 'eventos')).sort((a, b) =>
+  b.fecha.localeCompare(a.fecha),
+);
 
 const filtros = [
   { slug: '', nombre: 'Todos', icono: null, cantidad: eventos.length },

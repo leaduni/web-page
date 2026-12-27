@@ -93,65 +93,67 @@ const titulo = nuevo ? `Crear ${c.singular}` : `Editar ${c.singular}`;
     </p>
   )}
 
-  <form method="post" enctype="multipart/form-data" class="mt-6 space-y-6">
-    {c.campos.map(({ nombre, etiqueta, tipo = 'texto', ayuda }) =>
-      tipo === 'imagen' || tipo === 'lista' ? (
-        <Campo
-          esquema={forma[nombre]}
-          ruta={nombre}
-          etiqueta={etiqueta}
-          valor={valores[nombre]}
-          errores={errores}
-        />
-      ) : (
-        <div>
-          {tipo === 'casilla' ? (
-            <label class="flex items-center gap-3">
-              <input type="checkbox" name={nombre} checked={valores[nombre] === true} />
-              {etiqueta}
-            </label>
-          ) : (
-            <label class="block">
-              {etiqueta}
-              {tipo === 'parrafo' ? (
-                <textarea
-                  class="campo"
-                  name={nombre}
-                  rows="4"
-                  maxlength={largoMaximo(c, nombre)}
-                  set:text={texto(nombre)}
-                />
-              ) : tipo === 'pilar' || tipo === 'opciones' ? (
-                <select class="campo" name={nombre}>
-                  {tipo === 'pilar' && <option value="">Ninguno</option>}
-                  {tipo === 'pilar'
-                    ? pilares.map((p) => (
-                        <option value={p.slug} selected={p.slug === valores[nombre]}>
-                          {p.nombre}
-                        </option>
-                      ))
-                    : opcionesDe(c, nombre).map((o) => (
-                        <option value={o} selected={o === valores[nombre]}>
-                          {o}
-                        </option>
-                      ))}
-                </select>
-              ) : (
-                <input
-                  class="campo"
-                  type={tipo === 'texto' ? 'text' : tipos[tipo]}
-                  name={nombre}
-                  value={texto(nombre)}
-                  maxlength={largoMaximo(c, nombre)}
-                />
-              )}
-            </label>
-          )}
-          {ayuda && <p class="mt-1 text-sm text-white/60">{ayuda}</p>}
-          {errores[nombre] && <p class="mt-1 text-sm text-lead">{errores[nombre]}</p>}
-        </div>
-      ),
-    )}
+  <form method="post" enctype="multipart/form-data" class="editor">
+    <div class="superficie campos p-5">
+      {c.campos.map(({ nombre, etiqueta, tipo = 'texto', ayuda }) =>
+        tipo === 'imagen' || tipo === 'lista' ? (
+          <Campo
+            esquema={forma[nombre]}
+            ruta={nombre}
+            etiqueta={etiqueta}
+            valor={valores[nombre]}
+            errores={errores}
+          />
+        ) : (
+          <div>
+            {tipo === 'casilla' ? (
+              <label class="flex items-center gap-3">
+                <input type="checkbox" name={nombre} checked={valores[nombre] === true} />
+                {etiqueta}
+              </label>
+            ) : (
+              <label class="block">
+                {etiqueta}
+                {tipo === 'parrafo' ? (
+                  <textarea
+                    class="campo"
+                    name={nombre}
+                    rows="4"
+                    maxlength={largoMaximo(c, nombre)}
+                    set:text={texto(nombre)}
+                  />
+                ) : tipo === 'pilar' || tipo === 'opciones' ? (
+                  <select class="campo" name={nombre}>
+                    {tipo === 'pilar' && <option value="">Ninguno</option>}
+                    {tipo === 'pilar'
+                      ? pilares.map((p) => (
+                          <option value={p.slug} selected={p.slug === valores[nombre]}>
+                            {p.nombre}
+                          </option>
+                        ))
+                      : opcionesDe(c, nombre).map((o) => (
+                          <option value={o} selected={o === valores[nombre]}>
+                            {o}
+                          </option>
+                        ))}
+                  </select>
+                ) : (
+                  <input
+                    class="campo"
+                    type={tipo === 'texto' ? 'text' : tipos[tipo]}
+                    name={nombre}
+                    value={texto(nombre)}
+                    maxlength={largoMaximo(c, nombre)}
+                  />
+                )}
+              </label>
+            )}
+            {ayuda && <p class="mt-1 text-sm text-white/60">{ayuda}</p>}
+            {errores[nombre] && <p class="mt-1 text-sm text-lead">{errores[nombre]}</p>}
+          </div>
+        ),
+      )}
+    </div>
 
     <div class="barra-guardar">
       <fieldset class="segmentado">
@@ -175,14 +177,20 @@ const titulo = nuevo ? `Crear ${c.singular}` : `Editar ${c.singular}`;
           Publicado
         </label>
       </fieldset>
-      <button class="boton min-h-12 px-6 sm:px-10">Guardar</button>
+      {!nuevo && miembro?.rol === 'admin' && (
+        <button form="borrar" class="enlace-suave hover:text-lead mr-auto max-sm:hidden">
+          <Trash class="size-4" aria-hidden="true" />
+          Borrar {c.singular}
+        </button>
+      )}
+      <button class="boton ml-auto min-h-12 px-6 sm:px-10">Guardar</button>
     </div>
   </form>
 
   {!nuevo && miembro?.rol === 'admin' && (
-    <form method="post" class="mt-6" data-borrar>
+    <form id="borrar" method="post" class="mt-4" data-borrar>
       <input type="hidden" name="accion" value="borrar" />
-      <button class="enlace-suave hover:text-lead">
+      <button class="enlace-suave hover:text-lead sm:hidden">
         <Trash class="size-4" aria-hidden="true" />
         Borrar {c.singular}
       </button>

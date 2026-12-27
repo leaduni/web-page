@@ -1,5 +1,4 @@
 ---
-import ArrowLeft from '@lucide/astro/icons/arrow-left';
 import Check from '@lucide/astro/icons/check';
 import Plus from '@lucide/astro/icons/plus';
 import Panel from '../../../layouts/Panel.astro';
@@ -19,6 +18,11 @@ const { data, error } = await Astro.locals.supabase
   .order(c.orden.campo, { ascending: c.orden.ascendente });
 const filas = (data ?? []) as Fila[];
 const aviso = Astro.url.searchParams.get('ok');
+const formato = new Intl.DateTimeFormat('es-PE', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'America/Lima',
+});
 const fotoDe = (f: Fila) => {
   const imagen = (f.imagen ?? f.logo ?? f.foto ?? f.lider_foto) as { url?: string } | null;
   return imagen?.url?.match(/^(https?:|\/)/) ? imagen.url : null;
@@ -26,11 +30,7 @@ const fotoDe = (f: Fila) => {
 ---
 
 <Panel title={c.nombre}>
-  <a href="/cms" class="enlace-suave">
-    <ArrowLeft class="size-4" aria-hidden="true" />
-    Contenido
-  </a>
-  <div class="mt-2 flex flex-wrap items-center justify-between gap-4">
+  <div class="flex flex-wrap items-center justify-between gap-4">
     <h1 class="text-titulo font-semibold tracking-[-0.02em]">{c.nombre}</h1>
     <a href={`/cms/${tabla}/nuevo`} class="boton">
       <Plus class="size-4" aria-hidden="true" />
@@ -78,6 +78,11 @@ const fotoDe = (f: Fila) => {
                 <span class="block truncate font-medium">{String(f[c.titulo])}</span>
                 {fecha && <span class="block text-sm text-white/60">{fecha.anio}</span>}
               </span>
+              {typeof f.actualizado_en === 'string' && (
+                <span class="hidden w-40 shrink-0 text-sm text-white/60 md:block">
+                  Editado el {formato.format(new Date(f.actualizado_en))}
+                </span>
+              )}
               <span
                 class:list={[
                   'etiqueta-estado',

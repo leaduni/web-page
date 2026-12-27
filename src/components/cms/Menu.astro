@@ -1,0 +1,64 @@
+---
+/** Navegación del panel: barra lateral en escritorio y menú desplegable en celular. */
+import Eye from '@lucide/astro/icons/eye';
+import LayoutDashboard from '@lucide/astro/icons/layout-dashboard';
+import LogOut from '@lucide/astro/icons/log-out';
+import Icono from './Icono.astro';
+import { colecciones } from '../../cms/panel';
+import { nombresDocumento } from '../../cms/etiquetas';
+
+const { miembro } = Astro.locals;
+const ruta = Astro.url.pathname.replace(/\/+$/, '');
+const actual = (href: string) =>
+  ruta === href || (href !== '/cms' && ruta.startsWith(`${href}/`)) ? 'page' : undefined;
+
+const grupos = [
+  {
+    titulo: 'Contenido',
+    enlaces: Object.entries(colecciones).map(([clave, c]) => ({
+      clave,
+      nombre: c.nombre,
+      href: `/cms/${clave}`,
+    })),
+  },
+  {
+    titulo: 'Páginas y ajustes',
+    enlaces: Object.entries(nombresDocumento).map(([clave, nombre]) => ({
+      clave,
+      nombre,
+      href: `/cms/documentos/${clave}`,
+    })),
+  },
+];
+---
+
+<nav aria-label="Panel" class="flex h-full flex-col gap-1 p-3">
+  <a href="/cms" class="menu-enlace" aria-current={actual('/cms')}>
+    <LayoutDashboard class="size-5" stroke-width={1.75} aria-hidden="true" />
+    Inicio
+  </a>
+  {grupos.map((g) => (
+    <>
+      <p class="mt-4 px-3 pb-1 text-xs font-semibold text-white/55">{g.titulo}</p>
+      {g.enlaces.map((e) => (
+        <a href={e.href} class="menu-enlace" aria-current={actual(e.href)}>
+          <Icono seccion={e.clave} class="size-5 shrink-0" />
+          {e.nombre}
+        </a>
+      ))}
+    </>
+  ))}
+  <div class="mt-auto border-t border-white/10 pt-3">
+    <a href="/cms/vista" class="menu-enlace">
+      <Eye class="size-5" stroke-width={1.75} aria-hidden="true" />
+      Vista previa
+    </a>
+    <form method="post" action="/cms/salir">
+      <button class="menu-enlace w-full" title="Cerrar sesión">
+        <LogOut class="size-5 shrink-0" stroke-width={1.75} aria-hidden="true" />
+        <span class="min-w-0 flex-1 truncate text-left">{miembro?.nombre || miembro?.correo}</span>
+        <span class="sr-only">Cerrar sesión</span>
+      </button>
+    </form>
+  </div>
+</nav>
