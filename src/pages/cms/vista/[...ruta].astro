@@ -1,0 +1,51 @@
+---
+/** Cualquier página pública con los borradores incluidos: /cms/vista/<ruta>. */
+import Layout from '../../../layouts/Layout.astro';
+import Portada from '../../../components/home/Portada.astro';
+import Aliados from '../../aliados.astro';
+import Contacto from '../../contacto.astro';
+import Evento from '../../eventos/[slug].astro';
+import Eventos from '../../eventos/index.astro';
+import Nosotros from '../../nosotros.astro';
+import Pilar from '../../pilares/[slug].astro';
+import Pilares from '../../pilares/index.astro';
+import Unete from '../../unete.astro';
+import { coleccion } from '../../../cms/fuente';
+
+export const prerender = false;
+
+const ruta = (Astro.params.ruta ?? '').replace(/\/$/, '');
+const paginas = {
+  nosotros: Nosotros,
+  unete: Unete,
+  aliados: Aliados,
+  contacto: Contacto,
+  eventos: Eventos,
+  pilares: Pilares,
+};
+const Pagina = Object.hasOwn(paginas, ruta) ? paginas[ruta as keyof typeof paginas] : null;
+
+const [seccion, slug, sobra] = ruta.split('/');
+const pilares =
+  slug && !sobra
+    ? (await coleccion(Astro.locals, 'pilares')).sort((a, b) => a.orden - b.orden)
+    : [];
+const evento =
+  seccion === 'eventos' && slug
+    ? (await coleccion(Astro.locals, 'eventos')).find((e) => e.slug === slug)
+    : undefined;
+const i = seccion === 'pilares' ? pilares.findIndex((p) => p.slug === slug) : -1;
+
+if (ruta && !Pagina && !evento && i < 0) {
+  return new Response('No encontrado', { status: 404 });
+}
+---
+
+{!ruta && (
+  <Layout pagina="inicio">
+    <Portada />
+  </Layout>
+)}
+{Pagina && <Pagina />}
+{evento && <Evento evento={evento} pilar={pilares.find((p) => p.slug === evento.pilar)} />}
+{i >= 0 && <Pilar pilar={pilares[i]} siguiente={pilares[(i + 1) % pilares.length]} />}

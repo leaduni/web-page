@@ -4,7 +4,7 @@
  * En escritorio cada año queda fijo y avanza en horizontal al bajar; sin JavaScript o con
  * movimiento reducido es una fila que se desliza. En celular la línea baja por la izquierda.
  */
-import { getCollection } from 'astro:content';
+import { coleccion } from '../cms/fuente';
 import { formatearFecha } from '../data/eventos';
 import { formatearFechaLarga, yaPaso } from '../utils/fechas';
 import Button from './ui/Button.astro';
@@ -16,9 +16,8 @@ const ONDA = 42;
 const PASO = 250;
 const ANCHO_ANIO = 420;
 
-const pilares = new Map((await getCollection('pilares')).map(({ data }) => [data.slug, data]));
-const eventos = (await getCollection('eventos'))
-  .map(({ data }) => data)
+const pilares = new Map((await coleccion(Astro.locals, 'pilares')).map((p) => [p.slug, p]));
+const eventos = (await coleccion(Astro.locals, 'eventos'))
   .filter((e) => yaPaso(e))
   .sort((a, b) => a.fecha.localeCompare(b.fecha));
 

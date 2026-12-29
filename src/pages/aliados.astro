@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { coleccion, documento } from '../cms/fuente';
 import Layout from '../layouts/Layout.astro';
 import Bloque from '../components/Bloque.astro';
 import Cartelera from '../components/eventos/Cartelera.astro';
@@ -10,20 +10,18 @@ import IconoPilar from '../components/ui/IconoPilar.astro';
 import ImagenCms from '../components/ui/ImagenCms.astro';
 import Portada from '../components/ui/Portada.astro';
 import Section from '../components/ui/Section.astro';
-import { obtenerDocumento, porFechaDesc, textoPublicable } from '../cms/contenido';
+import { textoPublicable } from '../cms/contenido';
 import { yaPaso } from '../utils/fechas';
 
-const { descripcion, pagina_aliados: pagina } = await obtenerDocumento('configuracion');
+const { descripcion, pagina_aliados: pagina } = await documento(Astro.locals, 'configuracion');
 const beneficios = (pagina?.beneficios ?? []).filter(({ titulo }) => textoPublicable(titulo));
 
-const porOrden = (a: { data: { orden: number } }, b: { data: { orden: number } }) =>
-  a.data.orden - b.data.orden;
-const pilares = (await getCollection('pilares')).sort(porOrden);
-const recientes = (await getCollection('eventos', ({ data }) => yaPaso(data)))
-  .sort(porFechaDesc)
-  .slice(0, 3)
-  .map(({ data }) => data);
-const aliados = (await getCollection('aliados')).sort(porOrden);
+const pilares = (await coleccion(Astro.locals, 'pilares')).sort((a, b) => a.orden - b.orden);
+const recientes = (await coleccion(Astro.locals, 'eventos'))
+  .filter((e) => yaPaso(e))
+  .sort((a, b) => b.fecha.localeCompare(a.fecha))
+  .slice(0, 3);
+const aliados = (await coleccion(Astro.locals, 'aliados')).sort((a, b) => a.orden - b.orden);
 ---
 
 <Layout title="Aliados" pagina="aliados">
@@ -59,7 +57,7 @@ const aliados = (await getCollection('aliados')).sort(porOrden);
       fondo="morado"
     >
       <ul class="areas border-t border-white/20">
-        {pilares.map(({ data: pilar }) => (
+        {pilares.map((pilar) => (
           <li style={`--pilar:${pilar.color}`}>
             <a href={`/pilares/${pilar.slug}`}>
               <IconoPilar icono={pilar.icono} class="size-9 md:size-11" />
@@ -81,14 +79,14 @@ const aliados = (await getCollection('aliados')).sort(porOrden);
       <Button slot="accion" href="/eventos" variante="texto">
         Ver todos los eventos
       </Button>
-      <Cartelera eventos={recientes} pilares={pilares.map(({ data }) => data)} />
+      <Cartelera eventos={recientes} pilares={pilares} />
     </Section>
   )}
 
   {aliados.length > 0 && (
     <Section id="nuestros-aliados" titulo="Nuestros aliados">
       <ul class="flex flex-wrap items-center gap-x-14 gap-y-10">
-        {aliados.map(({ data: { nombre, logo, url } }) => (
+        {aliados.map(({ nombre, logo, url }) => (
           <li>
             {url ? (
               <a href={url} target="_blank" rel="noopener noreferrer" class="block">

@@ -19,12 +19,19 @@ Base de datos, inicio de sesión e imágenes del CMS (WEB-6). Un solo proyecto e
 
 ## Preparar un proyecto
 
-1. **Authentication > Sign In / Providers:** desactiva "Allow new users to sign up". Es obligatorio: todo usuario nuevo entra como editor, así que con el registro abierto cualquiera podría editar la web.
-2. **SQL Editor:** ejecuta las migraciones de `migrations/` en orden y después `seed.sql`, una sola vez cada uno. Si Supabase avisa que las tablas no tienen RLS, es un falso aviso: la migración la activa dentro de un bucle.
-3. **Authentication > Users > Invite user:** invita al equipo. Todos entran como editor. Para hacer admin a los devs:
-   ```sql
-   update public.perfiles set rol = 'admin' where correo in ('...', '...');
-   ```
+1. **SQL Editor:** ejecuta las migraciones de `migrations/` en orden y después `seed.sql`, una sola vez cada uno. Si Supabase avisa que las tablas no tienen RLS, es un falso aviso: la migración la activa dentro de un bucle.
+2. **Entrar con Google:** en Google Cloud Console crea un cliente OAuth web con la URI de redirección `https://<ref>.supabase.co/auth/v1/callback`. Pega el Client ID y el Secret en **Authentication > Sign In / Providers > Google**, y añade `<web>/cms/login` en **Authentication > URL Configuration > Redirect URLs**.
+3. **Authentication > Sign In / Providers:** activa "Allow new users to sign up" y deja activado "Confirm email". **Hazlo solo después de la migración `correos_autorizados`**: sin ella, cualquiera que se registre entra como editor.
+
+## Dar y quitar acceso
+
+Entra quien esté en la tabla `correos_autorizados` y use **Continuar con Google** con ese correo. Se gestiona en **Table Editor** o con SQL, con el correo en minúsculas:
+
+```sql
+insert into public.correos_autorizados (correo, rol) values ('persona@gmail.com', 'editor'); -- o 'admin'
+delete from public.correos_autorizados where correo = 'persona@gmail.com'; -- quita el acceso
+```
+
 4. Pon `PUBLIC_SUPABASE_URL` y `PUBLIC_SUPABASE_KEY` (Publishable key) en tu `.env` o en Netlify. Sin ellas, la publicación en Netlify falla.
 
 Para cambiar el esquema, agrega una migración nueva (no edites una ya aplicada) y ejecútala.

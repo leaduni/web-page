@@ -77,8 +77,47 @@
     @apply mt-1;
   }
 
+  .menu-enlace {
+    @apply flex min-h-10 cursor-pointer items-center gap-3 rounded-xl px-3 text-sm text-white/75 transition-colors duration-200 hover:bg-white/8 hover:text-white;
+  }
+  .menu-enlace[aria-current='page'] {
+    @apply bg-white/12 font-semibold text-white;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .tarjeta {
+    @apply block h-full p-4 transition-colors duration-200 hover:border-white/30;
+  }
+  .bloque-titulo {
+    @apply border-b border-white/8 px-5 py-3 font-semibold;
+  }
+
+  /* Formularios: campos en una tarjeta y barra de guardado abajo. */
+  .editor {
+    @apply mt-6 grid gap-6;
+  }
+  .campos {
+    @apply grid content-start items-start gap-5 lg:grid-cols-2;
+  }
+  .campos > :has(textarea),
+  .campos > fieldset,
+  .campos > legend,
+  .campos > p {
+    @apply lg:col-span-2;
+  }
+
+  /* Una casilla junto a un campo se alinea con su caja, no con su rótulo. */
+  .campos > div:has(> label > input[type='checkbox']) {
+    @apply lg:self-end;
+  }
+  .campos > div > label:has(> input[type='checkbox']) {
+    @apply min-h-12;
+  }
+
   .aviso {
-    @apply mt-5 flex items-start gap-3 rounded-xl border px-4 py-3 text-sm;
+    @apply mt-5 flex items-start justify-center gap-3 rounded-xl border px-4 py-3 text-center text-sm;
   }
   .aviso-ok {
     @apply border-emerald-300/30 bg-emerald-400/10 text-emerald-100;
@@ -106,6 +145,6 @@
   }
 
   .barra-guardar {
-    @apply bg-noche/92 sticky bottom-0 z-10 -mx-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-5 py-3 backdrop-blur;
+    @apply bg-noche/92 sticky bottom-0 z-10 -mx-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-5 py-3 backdrop-blur lg:-mx-8 lg:px-8;
   }
 }

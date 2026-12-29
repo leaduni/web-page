@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { coleccion, documento } from '../cms/fuente';
 import { Image } from 'astro:assets';
 import Trophy from '@lucide/astro/icons/trophy';
 import foto from '../assets/fotos/equipo-microsoft-2.jpeg';
@@ -10,16 +10,14 @@ import RedLead from '../components/RedLead.astro';
 import Cifras from '../components/Cifras.astro';
 import SiguienteParada from '../components/SiguienteParada.astro';
 import ImagenCms from '../components/ui/ImagenCms.astro';
-import { obtenerDocumento, textoPublicable } from '../cms/contenido';
+import { textoPublicable } from '../cms/contenido';
 
 const [configuracion, inicio, nosotros] = await Promise.all([
-  obtenerDocumento('configuracion'),
-  obtenerDocumento('inicio'),
-  obtenerDocumento('nosotros'),
+  documento(Astro.locals, 'configuracion'),
+  documento(Astro.locals, 'inicio'),
+  documento(Astro.locals, 'nosotros'),
 ]);
-const logros = (await getCollection('logros'))
-  .map(({ data }) => data)
-  .sort((a, b) => a.orden - b.orden);
+const logros = (await coleccion(Astro.locals, 'logros')).sort((a, b) => a.orden - b.orden);
 
 const bloques = [
   { id: 'historia', titulo: 'Historia', texto: textoPublicable(nosotros.historia) },

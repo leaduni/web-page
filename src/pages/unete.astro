@@ -1,16 +1,17 @@
 ---
+import { documento } from '../cms/fuente';
 import Layout from '../layouts/Layout.astro';
 import Pase from '../components/Pase.astro';
 import PreguntasFrecuentes from '../components/PreguntasFrecuentes.astro';
 import VenA from '../components/VenA.astro';
 import Button from '../components/ui/Button.astro';
-import { obtenerDocumento, textoPublicable } from '../cms/contenido';
+import { textoPublicable } from '../cms/contenido';
 import { formatearFechaLarga } from '../utils/fechas';
 
 const [configuracion, unete, convocatoria] = await Promise.all([
-  obtenerDocumento('configuracion'),
-  obtenerDocumento('unete'),
-  obtenerDocumento('convocatoria'),
+  documento(Astro.locals, 'configuracion'),
+  documento(Astro.locals, 'unete'),
+  documento(Astro.locals, 'convocatoria'),
 ]);
 const { comunidad } = unete;
 const { redes } = configuracion;

@@ -2,16 +2,16 @@
 import '../styles/global.css';
 import '../styles/panel.css';
 import { Image } from 'astro:assets';
-import Eye from '@lucide/astro/icons/eye';
-import LogOut from '@lucide/astro/icons/log-out';
+import MenuIcono from '@lucide/astro/icons/menu';
+import Menu from '../components/cms/Menu.astro';
+import Esqueleto from '../components/cms/Esqueleto.astro';
 import icono from '../assets/icono-lead.png';
 
 interface Props {
   title: string;
-  ancho?: 'normal' | 'amplio';
 }
 
-const { title, ancho = 'normal' } = Astro.props;
+const { title } = Astro.props;
 const { miembro } = Astro.locals;
 ---
 
@@ -25,33 +25,38 @@ const { miembro } = Astro.locals;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title} · Panel LEAD UNI</title>
   </head>
-  <body class="min-h-dvh">
+  <body class:list={['min-h-dvh', miembro && 'lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]']}>
     {miembro && (
-      <header class="border-b border-white/10 bg-morado/60">
-        <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-3">
+      <>
+        <aside class="bg-morado/60 sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-white/10 lg:flex">
+          <a href="/cms" class="flex items-center gap-3 px-6 pt-5 pb-2">
+            <Image src={icono} alt="" width={64} class="h-auto w-9" loading="eager" />
+            <span class="font-semibold tracking-[0.04em]">Panel LEAD UNI</span>
+          </a>
+          <div class="flex-1">
+            <Menu />
+          </div>
+        </aside>
+        <header class="bg-morado sticky top-0 z-20 flex items-center justify-between border-b border-white/10 px-5 py-2 lg:hidden">
           <a href="/cms" class="flex min-h-11 items-center gap-3">
             <Image src={icono} alt="" width={64} class="h-auto w-9" loading="eager" />
-            <span class="font-semibold tracking-[0.04em]">
-              Panel<span class="hidden sm:inline"> LEAD UNI</span>
-            </span>
+            <span class="font-semibold">Panel</span>
           </a>
-          <form method="post" action="/cms/salir" class="flex items-center gap-2 sm:gap-4">
-            <a href="/cms/vista" class="boton-suave">
-              <Eye class="size-4" aria-hidden="true" />
-              Vista previa
-            </a>
-            <span class="hidden max-w-48 truncate text-sm text-white/70 md:inline">
-              {miembro.nombre || miembro.correo}
-            </span>
-            <button class="enlace-suave" aria-label="Cerrar sesión" title="Cerrar sesión">
-              <LogOut class="size-5" aria-hidden="true" />
-            </button>
-          </form>
-        </div>
-      </header>
+          <details>
+            <summary class="boton-suave list-none">
+              <MenuIcono class="size-4" aria-hidden="true" />
+              Menú
+            </summary>
+            <div class="bg-morado absolute inset-x-0 top-full max-h-[75dvh] overflow-y-auto border-b border-white/10">
+              <Menu />
+            </div>
+          </details>
+        </header>
+      </>
     )}
-    <main class:list={['mx-auto w-full px-5 py-8', ancho === 'amplio' ? 'max-w-5xl' : 'max-w-2xl']}>
+    <main class="mx-auto w-full max-w-[100rem] min-w-0 px-5 py-8 lg:px-8">
       <slot />
     </main>
+    {miembro && <Esqueleto />}
   </body>
 </html>

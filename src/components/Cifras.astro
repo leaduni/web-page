@@ -1,9 +1,9 @@
 ---
 /** Cifras del CMS. Sin cifras, no muestra nada. */
-import { obtenerDocumento } from '../cms/contenido';
+import { documento } from '../cms/fuente';
 import Section from './ui/Section.astro';
 
-const { items } = await obtenerDocumento('cifras');
+const { items } = await documento(Astro.locals, 'cifras');
 ---
 
 {items.length > 0 && (

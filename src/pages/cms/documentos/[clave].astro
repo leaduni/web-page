@@ -1,5 +1,4 @@
 ---
-import ArrowLeft from '@lucide/astro/icons/arrow-left';
 import Check from '@lucide/astro/icons/check';
 import Panel from '../../../layouts/Panel.astro';
 import Campo from '../../../components/cms/Campo.astro';
@@ -59,11 +58,7 @@ const titulo = nombresDocumento[clave];
 ---
 
 <Panel title={titulo}>
-  <a href="/cms" class="enlace-suave">
-    <ArrowLeft class="size-4" aria-hidden="true" />
-    Contenido
-  </a>
-  <h1 class="mt-2 text-titulo font-semibold tracking-[-0.02em]">{titulo}</h1>
+  <h1 class="text-titulo font-semibold tracking-[-0.02em]">{titulo}</h1>
   {Astro.url.searchParams.has('ok') && (
     <p role="status" class="aviso aviso-ok">
       <Check class="size-5 shrink-0" aria-hidden="true" />
@@ -75,8 +70,10 @@ const titulo = nombresDocumento[clave];
       {fallo || 'Revisa los campos marcados. Si elegiste una foto, vuelve a elegirla.'}
     </p>
   )}
-  <form method="post" enctype="multipart/form-data" class="mt-6 space-y-6">
-    <Campo esquema={esquema} ruta="" etiqueta="" valor={valores} errores={errores} />
+  <form method="post" enctype="multipart/form-data" class="editor">
+    <div class="superficie p-5">
+      <Campo esquema={esquema} ruta="" etiqueta="" valor={valores} errores={errores} />
+    </div>
     <div class="barra-guardar justify-end">
       <button class="boton min-h-12 px-6 sm:px-10">Guardar</button>
     </div>

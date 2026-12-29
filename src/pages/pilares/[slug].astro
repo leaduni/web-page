@@ -3,7 +3,7 @@ import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import { getCollection } from 'astro:content';
 import ArrowLeft from '@lucide/astro/icons/arrow-left';
 import ArrowRight from '@lucide/astro/icons/arrow-right';
-import { porFechaDesc } from '../../cms/contenido';
+import { coleccion } from '../../cms/fuente';
 import Cartelera from '../../components/eventos/Cartelera.astro';
 import IconoPilar from '../../components/ui/IconoPilar.astro';
 import ImagenCms from '../../components/ui/ImagenCms.astro';
@@ -21,9 +21,9 @@ export const getStaticPaths = (async () => {
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { pilar, siguiente } = Astro.props;
-const eventos = (await getCollection('eventos', ({ data }) => data.pilar === pilar.slug))
-  .sort(porFechaDesc)
-  .map(({ data }) => data);
+const eventos = (await coleccion(Astro.locals, 'eventos'))
+  .filter((e) => e.pilar === pilar.slug)
+  .sort((a, b) => b.fecha.localeCompare(a.fecha));
 ---
 
 <Layout title={pilar.nombre} description={pilar.descripcion}>

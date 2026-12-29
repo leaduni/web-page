@@ -7,7 +7,7 @@ import Cartelera from '../../components/eventos/Cartelera.astro';
 import IconoPilar from '../../components/ui/IconoPilar.astro';
 import ImagenCms from '../../components/ui/ImagenCms.astro';
 import Layout from '../../layouts/Layout.astro';
-import { porFechaDesc } from '../../cms/contenido';
+import { coleccion } from '../../cms/fuente';
 import { formatearFecha } from '../../data/eventos';
 import { enlaceGoogle } from '../../utils/calendario';
 import { finDeEvento, formatearFechaLarga, yaPaso } from '../../utils/fechas';
@@ -26,11 +26,11 @@ const { evento, pilar } = Astro.props;
 
 const realizado = yaPaso(evento);
 const { dia, mes, anio } = formatearFecha(evento.fecha);
-const pilares = (await getCollection('pilares')).map(({ data }) => data);
+const pilares = await coleccion(Astro.locals, 'pilares');
 // Otros eventos: primero los del mismo pilar, luego los más recientes.
-const otros = (await getCollection('eventos', ({ data }) => data.slug !== evento.slug))
-  .sort(porFechaDesc)
-  .map(({ data }) => data)
+const otros = (await coleccion(Astro.locals, 'eventos'))
+  .filter((e) => e.slug !== evento.slug)
+  .sort((a, b) => b.fecha.localeCompare(a.fecha))
   .sort((a, b) => Number(b.pilar === evento.pilar) - Number(a.pilar === evento.pilar))
   .slice(0, 3);
 const google = enlaceGoogle(

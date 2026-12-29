@@ -1,0 +1,90 @@
+---
+// Siluetas que se muestran mientras carga la siguiente página del panel.
+const hueso = 'rounded-lg bg-white/10';
+const vistas = ['inicio', 'lista', 'formulario'] as const;
+---
+
+{vistas.map((vista) => (
+  <template data-esqueleto={vista}>
+    <div role="status" class="animate-pulse motion-reduce:animate-none">
+      <span class="sr-only">Cargando…</span>
+      <div aria-hidden="true">
+        <div class="flex items-center justify-between gap-4">
+          <div class={`${hueso} h-11 w-52`} />
+          {vista !== 'formulario' && <div class={`${hueso} h-11 w-32 rounded-full`} />}
+        </div>
+        {vista === 'inicio' && (
+          <div class="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 2xl:grid-cols-6">
+            {Array.from({ length: 6 }, () => (
+              <div class="superficie h-28" />
+            ))}
+          </div>
+        )}
+        {vista === 'formulario' ? (
+          <div class="editor">
+            <div class="superficie campos p-5">
+              {Array.from({ length: 8 }, () => (
+                <div>
+                  <div class={`${hueso} h-4 w-24`} />
+                  <div class={`${hueso} mt-3 h-12 w-full rounded-xl`} />
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div class:list={['mt-6 grid gap-6', vista === 'inicio' && 'xl:grid-cols-[3fr_2fr]']}>
+            {Array.from({ length: vista === 'inicio' ? 2 : 1 }, () => (
+              <div class="superficie self-start">
+                <ul class="filas">
+                  {Array.from({ length: 6 }, () => (
+                    <li class="flex items-center gap-4 px-4 py-3">
+                      <div class={`${hueso} size-11 shrink-0`} />
+                      <div class={`${hueso} h-4 w-2/5`} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  </template>
+))}
+
+<script>
+  const principal = document.querySelector('main')!;
+  let espera = 0;
+
+  const restaurar = () => {
+    clearTimeout(espera);
+    principal.querySelector(':scope > [role="status"][data-cargando]')?.remove();
+    for (const hijo of principal.children) hijo.classList.remove('hidden');
+  };
+  // Al volver con "atrás", el navegador puede recuperar la página con la silueta puesta.
+  window.addEventListener('pageshow', restaurar);
+
+  document.addEventListener('click', (evento) => {
+    const enlace = (evento.target as Element).closest('a[href]');
+    if (!(enlace instanceof HTMLAnchorElement) || enlace.target || enlace.download) return;
+    if (evento.defaultPrevented || evento.button !== 0) return;
+    if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
+
+    const partes = enlace.pathname.split('/').filter(Boolean);
+    // La vista previa es la web pública, no una pantalla del panel.
+    if (enlace.origin !== location.origin || partes[0] !== 'cms' || partes[1] === 'vista') return;
+
+    const vista = partes.length === 1 ? 'inicio' : partes.length === 2 ? 'lista' : 'formulario';
+    const molde = document.querySelector<HTMLTemplateElement>(`[data-esqueleto="${vista}"]`)!;
+
+    restaurar();
+    // Si la página responde enseguida, no hace falta mostrar nada.
+    espera = window.setTimeout(() => {
+      for (const hijo of principal.children) hijo.classList.add('hidden');
+      const silueta = molde.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      silueta.dataset.cargando = '';
+      principal.append(silueta);
+      window.scrollTo(0, 0);
+    }, 150);
+  });
+</script>
