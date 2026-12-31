@@ -1,6 +1,6 @@
 import type { z } from 'astro/zod';
 import * as esquemas from './esquemas';
-import { desenvolver, leer, validar } from './formulario';
+import { describirImagenes, desenvolver, leer, validar } from './formulario';
 
 type Tipo =
   | 'texto'
@@ -20,9 +20,11 @@ export interface Campo {
   etiqueta: string;
   tipo?: Tipo;
   ayuda?: string;
+  /** Empieza una fila propia, que comparte con los campos cortos que siguen. */
+  enFila?: boolean;
 }
 
-interface Coleccion {
+export interface Coleccion {
   nombre: string;
   singular: string;
   /** Campo que identifica cada fila en la lista y del que sale el slug. */
@@ -59,13 +61,11 @@ export const colecciones = {
       { nombre: 'solo_mes', etiqueta: 'Mostrar solo el mes', tipo: 'casilla' },
       { nombre: 'pilar', etiqueta: 'Pilar', tipo: 'pilar' },
       { nombre: 'lugar', etiqueta: 'Lugar' },
+      { nombre: 'imagen', etiqueta: 'Foto de portada', tipo: 'imagen' },
       { nombre: 'resumen', etiqueta: 'Resumen', tipo: 'parrafo' },
       { nombre: 'descripcion', etiqueta: 'Descripción', tipo: 'parrafo' },
-      { nombre: 'imagen', etiqueta: 'Foto', tipo: 'imagen' },
-      { nombre: 'luma_url', etiqueta: 'Enlace de Luma', tipo: 'url' },
-      { nombre: 'asistentes', etiqueta: 'Asistentes (después del evento)', tipo: 'numero' },
-      { nombre: 'resumen_posterior', etiqueta: 'Cómo nos fue', tipo: 'parrafo' },
-      { nombre: 'ponentes', etiqueta: 'Ponentes', tipo: 'lista' },
+      { nombre: 'asistentes', etiqueta: 'Asistentes', tipo: 'numero' },
+      // Sin luma_url, resumen_posterior ni ponentes: por ahora no se usan en el panel.
       { nombre: 'galeria', etiqueta: 'Galería', tipo: 'lista' },
     ],
   },
@@ -78,12 +78,12 @@ export const colecciones = {
     campos: [
       { nombre: 'nombre', etiqueta: 'Nombre' },
       slug,
+      { nombre: 'imagen', etiqueta: 'Foto de portada', tipo: 'imagen' },
       { nombre: 'descripcion', etiqueta: 'Descripción corta', tipo: 'parrafo' },
       { nombre: 'descripcion_larga', etiqueta: 'Descripción larga', tipo: 'parrafo' },
-      { nombre: 'icono', etiqueta: 'Ícono', tipo: 'opciones' },
-      { nombre: 'color', etiqueta: 'Color', tipo: 'color' },
+      { nombre: 'icono', etiqueta: 'Ícono', tipo: 'opciones', enFila: true },
       { nombre: 'lider_nombre', etiqueta: 'Nombre de quien lidera' },
-      { nombre: 'lider_foto', etiqueta: 'Foto de quien lidera', tipo: 'imagen' },
+      { nombre: 'color', etiqueta: 'Color', tipo: 'color' },
       orden,
     ],
   },
@@ -183,6 +183,9 @@ export function leerFormulario(c: Coleccion, datos: FormData, actual: Fila | nul
   if (c.campos.some((x) => x.nombre === 'slug') && !valores.slug) {
     valores.slug = aSlug(texto(c.titulo)) || null;
   }
+
+  const nombre = texto(c.titulo);
+  describirImagenes(valores, nombre && `Foto de ${nombre}`);
 
   const { datos: validos, errores } = validar(c.esquema, {
     ...valores,

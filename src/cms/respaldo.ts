@@ -1,6 +1,6 @@
 // Contenido para construir sin Supabase. Debe coincidir con supabase/seed.sql.
 import { eventos as eventosLocales } from '../data/eventos';
-import { pilares as pilaresLocales } from '../data/pilares';
+import { fotosPilar, pilares as pilaresLocales } from '../data/pilares';
 import { aliados as aliadosLocales, testimonios as testimoniosLocales } from '../data/comunidad';
 import { sitio } from '../data/sitio';
 import type { ClaveDocumento } from './esquemas';
@@ -17,8 +17,10 @@ export const respaldo: Record<string, Fila[]> = {
     slug: p.slug,
     nombre: p.nombre,
     descripcion: p.descripcion,
+    descripcion_larga: p.descripcionLarga ?? null,
     icono: p.icono,
     color: p.color,
+    imagen: fotosPilar[p.slug] ? { url: fotosPilar[p.slug].url, alt: `Foto de ${p.nombre}` } : null,
   })),
 
   eventos: eventosLocales.map((e) => ({
@@ -33,7 +35,7 @@ export const respaldo: Record<string, Fila[]> = {
     resumen: e.resumen,
     luma_url: e.luma ?? null,
     imagen: e.fotos?.[0] ? { url: urlDe(e.fotos[0].src), alt: e.fotos[0].alt } : null,
-    galeria: (e.fotos ?? []).map((f) => ({ url: urlDe(f.src), alt: f.alt })),
+    galeria: (e.fotos ?? []).slice(1).map((f) => ({ url: urlDe(f.src), alt: f.alt })),
   })),
 
   aliados: aliadosLocales.map((a, i) => ({
@@ -58,6 +60,14 @@ export const respaldo: Record<string, Fila[]> = {
 
   // Hechos ya publicados en src/data/eventos.ts.
   logros: [
+    {
+      id: 'bicampeonato-lead-games',
+      estado: 'publicado',
+      orden: 0,
+      titulo: 'Bicampeones de los LEAD Games',
+      anio: 2026,
+      descripcion: 'LEAD UNI ganó la copa de los LEAD Games por segunda vez.',
+    },
     {
       id: 'chapter-of-the-year',
       estado: 'publicado',
@@ -96,12 +106,12 @@ export const documentosRespaldo: Record<ClaveDocumento, Record<string, unknown>>
     quienes_somos: {
       titulo: 'Quiénes somos',
       texto:
-        'Somos el capítulo de LEAD en la Universidad Nacional de Ingeniería. Desde 2025 formamos líderes con eventos, proyectos y comunidad en 8 pilares.',
+        'Somos el capítulo de LEAD en la Universidad Nacional de Ingeniería. Desde 2025 formamos líderes con eventos, proyectos y comunidad en 7 pilares.',
       sello: 'Chapter of the Year · LEAD Gala 2025',
       boton: { texto: 'Conoce nuestra historia', url: '/nosotros' },
     },
     pilares: {
-      titulo: 'Nuestros 8 pilares',
+      titulo: 'Nuestros 7 pilares',
       texto: 'Cada pilar es un camino para crecer en LEAD UNI. Elige el que más te mueve.',
     },
     eventos: { titulo: 'Lo que hemos vivido' },
@@ -126,6 +136,5 @@ export const documentosRespaldo: Record<ClaveDocumento, Record<string, unknown>>
     texto: 'Pendiente: texto de la página Únete.',
     comunidad: { texto: 'Pendiente: cómo unirse a la comunidad abierta.' },
   },
-  convocatoria: { abierta: false, requisitos: [] },
   seo: { paginas: {} },
 };

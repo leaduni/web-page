@@ -1,0 +1,46 @@
+---
+/**
+ * Envuelve una foto de portada: mientras carga se ve el fondo (o `previa`, una miniatura borrosa
+ * incrustada en la página) y la foto aparece encima cuando ya está completa. Sin JavaScript, o si ya estaba en caché, la foto se ve directamente.
+ */
+interface Props {
+  class?: string;
+  /** Miniatura en `data:` de unos 40 px de ancho. */
+  previa?: string;
+  /** El mismo object-position de la foto, para que la miniatura coincida. */
+  posicion?: string;
+}
+const { class: clase, previa, posicion = '50% 50%' } = Astro.props;
+const estilo = previa && `background:url(${previa}) ${posicion} / cover no-repeat`;
+---
+
+<div class:list={['revelar', clase]} style={estilo}>
+  <slot />
+</div>
+<script is:inline>
+  (() => {
+    const marco = document.currentScript.previousElementSibling;
+    const foto = marco.querySelector('img');
+    if (!foto || foto.complete) return;
+    marco.dataset.cargando = '';
+    const mostrar = () => delete marco.dataset.cargando;
+    // `decode` espera a que esté lista para pintarse, así no aparece a medias.
+    foto.addEventListener('load', () => foto.decode().then(mostrar, mostrar), { once: true });
+    foto.addEventListener('error', mostrar, { once: true });
+  })();
+</script>
+
+<style>
+  .revelar :global(img) {
+    transition: opacity 0.45s ease-out;
+  }
+  .revelar[data-cargando] :global(img) {
+    opacity: 0;
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .revelar :global(img) {
+      transition: none;
+    }
+  }
+</style>

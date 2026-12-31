@@ -2,14 +2,15 @@
 import { coleccion, documento } from '../cms/fuente';
 import { Image } from 'astro:assets';
 import Trophy from '@lucide/astro/icons/trophy';
-import foto from '../assets/fotos/equipo-microsoft-2.jpeg';
+import foto from '../assets/fotos/portada-nosotros.jpg';
 import Layout from '../layouts/Layout.astro';
 import Bloque from '../components/Bloque.astro';
 import Recorrido from '../components/Recorrido.astro';
 import RedLead from '../components/RedLead.astro';
 import Cifras from '../components/Cifras.astro';
-import SiguienteParada from '../components/SiguienteParada.astro';
+import CierreNosotros from '../components/CierreNosotros.astro';
 import ImagenCms from '../components/ui/ImagenCms.astro';
+import Revelar from '../components/ui/Revelar.astro';
 import { textoPublicable } from '../cms/contenido';
 
 const [configuracion, inicio, nosotros] = await Promise.all([
@@ -25,32 +26,37 @@ const bloques = [
   { id: 'vision', titulo: 'Visión', texto: textoPublicable(nosotros.vision) },
 ].filter(({ texto }) => texto);
 const redLead = textoPublicable(nosotros.red_lead) ?? 'LEAD UNI es parte de la red LEAD.';
+// Miniatura de la foto (40 px): se ve borrosa al instante mientras llega la buena.
+const previa =
+  'data:image/webp;base64,UklGRuYAAABXRUJQVlA4INoAAACQBgCdASooABUAPr1GnkunI6KhurmYAOAXiUAU6PAQZ0oxhV5m3hlOVoQQnbHDrUu8JFX6RQ7ZE8ej+V8sAP70Uu6tUdKug960FNh/Q9uZzAcoQkl0gYjBL+5WeoxTAAqcRAbIRAOqIDQDaY/83fuuN0cWTORE7ZYy40S/hBIxrOKkAPVP5P1qqN8s1dPqyNz3dcnQWLJiRx3C98thduG2Q+qOI44pwvjRxaFJIF3+B0L081pvEtVd7MgUBAeguD4D2v6iEUIDgibNO/2L2nzdVH+gmA1hpAAAAA==';
 ---
 
 <Layout title="Nosotros" pagina="nosotros">
-  <header class="relative isolate">
-    <div class="marco relative overflow-hidden">
-      <Image
-        src={foto}
-        alt="Integrantes de LEAD UNI detrás del letrero de Microsoft"
-        widths={[640, 1000, 1400, 1920]}
-        sizes="100vw"
-        quality={70}
-        priority
-        class="foto size-full object-cover object-[50%_42%]"
-      />
+  <header class="portada relative isolate flex items-center">
+    <div class="absolute inset-0 -z-10 overflow-hidden">
+      <Revelar class="size-full" previa={previa} posicion="50% 35%">
+        <Image
+          src={foto}
+          alt="Grupo de Proyecto Mundo Real, evento de LEAD UNI, sonriendo en el escenario"
+          widths={[640, 1000, 1400, 1920, 2880]}
+          sizes="max(100vw, 90rem)"
+          quality={60}
+          priority
+          class="size-full object-cover object-[50%_35%]"
+        />
+      </Revelar>
       <span class="velo absolute inset-0" aria-hidden="true"></span>
     </div>
-    <div class="relative mx-auto -mt-[0.55em] max-w-7xl px-6 text-center text-[clamp(2.9rem,12.5vw,10rem)] lg:px-10">
-      <h1 class="leading-[0.88] font-extrabold tracking-[-0.04em] uppercase">Nosotros</h1>
-    </div>
-    {textoPublicable(inicio.quienes_somos.texto) && (
-      <p class="mx-auto max-w-7xl px-6 pt-8 pb-seccion text-center md:pt-10 lg:px-10">
-        <span class="mx-auto block max-w-4xl font-display text-[clamp(1.35rem,1.1rem+1.1vw,2.25rem)] leading-[1.35] tracking-[-0.01em] text-balance wrap-anywhere">
+    <div class="mx-auto w-full max-w-7xl px-6 py-24 text-center lg:px-10">
+      <h1 class="text-[clamp(2.9rem,12.5vw,10rem)] leading-[0.88] font-extrabold tracking-[-0.04em] uppercase">
+        Nosotros
+      </h1>
+      {textoPublicable(inicio.quienes_somos.texto) && (
+        <p class="mx-auto mt-8 max-w-4xl font-display text-[clamp(1.35rem,1.1rem+1.1vw,2.25rem)] leading-[1.35] tracking-[-0.01em] text-balance wrap-anywhere md:mt-10">
           {inicio.quienes_somos.texto}
-        </span>
-      </p>
-    )}
+        </p>
+      )}
+    </div>
   </header>
 
   {bloques.map(({ id, titulo, texto }) => (
@@ -79,24 +85,24 @@ const redLead = textoPublicable(nosotros.red_lead) ?? 'LEAD UNI es parte de la r
       <h2 id="logros-titulo" class="sr-only">
         Logros
       </h2>
-      <ul class="logros grid gap-5">
+      <ul class="logros grid gap-4">
         {logros.map(({ titulo, anio, descripcion, imagen }, i) => (
           <li class:list={['logro', i % 2 === 0 ? 'principal' : 'bg-white text-noche']}>
             {i === 0 && <Trophy class="trofeo" aria-hidden="true" />}
             {anio && <p class="font-display text-subtitulo font-semibold">{anio}</p>}
-            <div class="mt-auto pt-24">
-              <h3 class="max-w-[12ch] text-[clamp(1.9rem,11.5cqi,4.75rem)] leading-[0.92] font-semibold tracking-[-0.03em] wrap-anywhere uppercase">
+            <div class="mt-auto pt-8">
+              <h3 class="max-w-[16ch] text-[clamp(1.5rem,8cqi,2rem)] leading-none font-semibold tracking-[-0.03em] wrap-anywhere uppercase">
                 {titulo}
               </h3>
               {textoPublicable(descripcion) && (
-                <p class="mt-6 max-w-md text-destacado wrap-anywhere">{descripcion}</p>
+                <p class="mt-3 max-w-md wrap-anywhere">{descripcion}</p>
               )}
               {imagen && (
                 <ImagenCms
                   imagen={imagen}
                   widths={[400, 800, 1200]}
-                  sizes="(min-width: 1024px) 50vw, 100vw"
-                  class="mt-8 aspect-[16/10] w-full rounded-2xl object-cover"
+                  sizes="(min-width: 1024px) 33vw, 100vw"
+                  class="mt-5 aspect-[16/10] w-full rounded-2xl object-cover"
                 />
               )}
             </div>
@@ -110,31 +116,22 @@ const redLead = textoPublicable(nosotros.red_lead) ?? 'LEAD UNI es parte de la r
 
   <RedLead texto={redLead} url={configuracion.lead_peru_url} />
 
-  <SiguienteParada />
+  <CierreNosotros />
 </Layout>
 
 <style>
-  .marco {
-    height: clamp(24rem, 72svh, 46rem);
-    /* Tono de la foto mientras carga, para que no aparezca de golpe sobre el fondo oscuro. */
-    background: linear-gradient(#8d8b97, #6f6c7a 55%, #4a4658);
+  .portada {
+    min-height: min(calc(100svh - 4.5rem), 54rem);
+    margin-bottom: var(--spacing-seccion);
   }
+  /* La foto queda de fondo: oscura para que el texto se lea, y fundida con la página abajo. */
   .velo {
-    background: linear-gradient(
-      to top,
-      var(--color-noche) 3%,
-      rgb(10 9 43 / 0.35) 45%,
-      transparent
-    );
+    background: linear-gradient(to top, var(--color-noche), transparent 35%), rgb(10 9 43 / 0.66);
   }
 
-  @media (width >= 64rem) {
-    .logros {
-      grid-template-columns: 1.35fr 1fr;
-    }
-    .logros:has(> :only-child) {
-      grid-template-columns: 1fr;
-    }
+  /* Tarjetas compactas: las que quepan por fila, según cuántos logros haya. */
+  .logros {
+    grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
   }
   .logro {
     container-type: inline-size;
@@ -144,8 +141,8 @@ const redLead = textoPublicable(nosotros.red_lead) ?? 'LEAD UNI es parte de la r
     flex-direction: column;
     overflow: hidden;
     border-radius: 1.75rem;
-    padding: clamp(1.75rem, 4vw, 3.5rem);
-    min-height: 30rem;
+    padding: 1.75rem;
+    min-height: 14rem;
   }
   .principal {
     background: linear-gradient(120deg, #d3243c, #b8245f 50%, #9c1a82);
@@ -153,23 +150,13 @@ const redLead = textoPublicable(nosotros.red_lead) ?? 'LEAD UNI es parte de la r
   .trofeo {
     position: absolute;
     z-index: -1;
-    top: 1.25rem;
-    right: -2.5rem;
-    width: clamp(9rem, 38cqi, 17rem);
+    top: 1rem;
+    right: -1rem;
+    width: 6.5rem;
     height: auto;
-    stroke-width: 1;
-    color: rgb(255 255 255 / 0.3);
+    stroke-width: 1.25;
+    color: #fff;
+    opacity: 0.3;
     rotate: 12deg;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .foto {
-      animation: asentar 1.8s var(--ease-out-expo) both;
-    }
-    @keyframes asentar {
-      from {
-        scale: 1.12;
-      }
-    }
   }
 </style>

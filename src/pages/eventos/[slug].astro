@@ -6,9 +6,10 @@ import Button from '../../components/ui/Button.astro';
 import Cartelera from '../../components/eventos/Cartelera.astro';
 import IconoPilar from '../../components/ui/IconoPilar.astro';
 import ImagenCms from '../../components/ui/ImagenCms.astro';
+import Revelar from '../../components/ui/Revelar.astro';
 import Layout from '../../layouts/Layout.astro';
 import { coleccion } from '../../cms/fuente';
-import { formatearFecha } from '../../data/eventos';
+import { encuadreDe, formatearFecha } from '../../data/eventos';
 import { enlaceGoogle } from '../../utils/calendario';
 import { finDeEvento, formatearFechaLarga, yaPaso } from '../../utils/fechas';
 
@@ -37,6 +38,9 @@ const google = enlaceGoogle(
   evento,
   Astro.site && new URL(`/eventos/${evento.slug}/`, Astro.site).href,
 );
+// El título se achica lo justo para que su palabra más larga entre en el celular sin partirse.
+const palabra = Math.min(20, Math.max(...evento.titulo.split(/\s+/).map((p) => p.length)));
+const encuadre = evento.imagen && encuadreDe(evento.imagen.url);
 // La foto principal ya se muestra arriba.
 const galeria = evento.galeria.filter((foto) => foto.url !== evento.imagen?.url);
 const hayPosterior = Boolean(
@@ -53,13 +57,17 @@ const hayPosterior = Boolean(
     <header class="cartel relative isolate overflow-hidden">
       {evento.imagen ? (
         <>
-          <ImagenCms
-            imagen={evento.imagen}
-            widths={[640, 1000, 1400, 1920]}
-            sizes="100vw"
-            loading="eager"
-            class="absolute inset-0 -z-20 size-full object-cover"
-          />
+          <div class="foto absolute inset-0 -z-20" style={encuadre && `--encuadre:${encuadre}`}>
+            <Revelar class="size-full">
+              <ImagenCms
+                imagen={evento.imagen}
+                widths={[640, 1000, 1400, 1920]}
+                sizes="(min-width: 768px) 100vw, 160vw"
+                loading="eager"
+                class="size-full object-cover"
+              />
+            </Revelar>
+          </div>
           <span class="velo absolute inset-0 -z-10" aria-hidden="true"></span>
         </>
       ) : (
@@ -79,7 +87,10 @@ const hayPosterior = Boolean(
             {evento.solo_mes ? anio : `${mes} ${anio}`}
           </span>
         </p>
-        <h1 class="mt-auto max-w-[18ch] pt-12 text-seccion font-extrabold tracking-[-0.03em] wrap-anywhere uppercase">
+        <h1
+          class="mt-auto max-w-[18ch] pt-12 text-seccion font-extrabold tracking-[-0.03em] wrap-anywhere uppercase"
+          style={`font-size:min(var(--text-seccion), calc((100vw - 3rem) / ${(palabra * 0.68).toFixed(2)}))`}
+        >
           {evento.titulo}
         </h1>
         <p class="mt-6 max-w-2xl text-destacado wrap-anywhere">{evento.resumen}</p>
@@ -253,6 +264,9 @@ const hayPosterior = Boolean(
       ),
       linear-gradient(165deg, color-mix(in oklab, var(--pilar) 50%, #1d0d47), #12082f);
   }
+  .foto :global(img) {
+    object-position: var(--encuadre, 50% 50%);
+  }
   .velo {
     background:
       linear-gradient(to top, var(--color-noche) 2%, rgb(10 9 43 / 0.72) 40%, transparent 85%),
@@ -265,7 +279,8 @@ const hayPosterior = Boolean(
     bottom: -5rem;
     width: clamp(18rem, 48vw, 44rem);
     height: auto;
-    color: rgb(255 255 255 / 0.13);
+    color: #fff;
+    opacity: 0.13;
   }
 
   .volver {

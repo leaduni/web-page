@@ -36,7 +36,7 @@ const { dia, mes, anio } = formatearFecha(evento.fecha);
         imagen={evento.imagen}
         alt=""
         widths={[500, 900, 1300]}
-        sizes="(min-width: 1024px) 620px, 92vw"
+        sizes="(min-width: 1024px) 620px, max(35rem, 92vw)"
         class="absolute inset-0 -z-20 size-full object-cover transition duration-700 ease-out-expo group-hover:scale-105 motion-reduce:transition-none"
       />
       <span
@@ -50,7 +50,7 @@ const { dia, mes, anio } = formatearFecha(evento.fecha);
       icono={pilar.icono}
       class:list={[
         'absolute top-[16%] -right-12 -z-10 size-56 stroke-[1.1] transition duration-700 ease-out-expo group-hover:-translate-x-4 group-hover:-rotate-6 motion-reduce:transition-none',
-        claro ? 'text-[color:var(--pilar)] opacity-20' : 'text-white/14',
+        claro ? 'text-[color:var(--pilar)] opacity-20' : 'text-white opacity-14',
       ]}
     />
   )}

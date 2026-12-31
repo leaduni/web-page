@@ -1,0 +1,105 @@
+---
+/** Columna con todo lo de una sección. Al lado se abre la ficha de lo que se elige. */
+import Plus from '@lucide/astro/icons/plus';
+import Icono from './Icono.astro';
+import IconoPilar from '../ui/IconoPilar.astro';
+import { miniatura } from '../../cms/imagenes';
+import { colecciones, type Fila, type Tabla } from '../../cms/panel';
+import { formatearFecha } from '../../data/eventos';
+import type { Pilar } from '../../cms/esquemas';
+
+interface Props {
+  tabla: Tabla;
+  /** id de la ficha abierta, o "nuevo". Sin él, en celular la lista ocupa la pantalla. */
+  abierta?: string;
+}
+
+const { tabla, abierta } = Astro.props;
+const c = colecciones[tabla];
+const { data, error } = await Astro.locals.supabase
+  .from(tabla)
+  .select('*')
+  .order(c.orden.campo, { ascending: c.orden.ascendente });
+const filas = await Promise.all(
+  ((data ?? []) as Fila[]).map(async (f) => {
+    const fecha = typeof f.fecha === 'string' ? formatearFecha(f.fecha) : null;
+    return {
+      id: String(f.id),
+      titulo: String(f[c.titulo]),
+      fecha: fecha && `${f.solo_mes ? '' : `${Number(fecha.dia)} `}${fecha.mes} ${fecha.anio}`,
+      publicado: f.estado === 'publicado',
+      foto: tabla === 'pilares' ? null : await miniatura(f.imagen ?? f.logo ?? f.foto, 88),
+      // Los pilares se reconocen por su ícono y su color, igual que en la web.
+      pilar: tabla === 'pilares' ? (f as Pick<Pilar, 'icono' | 'color'>) : null,
+    };
+  }),
+);
+// Los borradores van arriba, para revisarlos o borrarlos; cada grupo conserva su orden.
+filas.sort((a, b) => Number(a.publicado) - Number(b.publicado));
+---
+
+<section class:list={['columna-lista', abierta && 'max-lg:hidden']} aria-label={c.nombre}>
+  <div class="columna-cabecera">
+    <h2 class="flex items-baseline justify-between gap-3 text-xl font-semibold">
+      {c.nombre}
+      {filas.length > 0 && (
+        <span class="text-sm font-normal text-white/60">
+          {filas.length}
+          <span class="sr-only">en total</span>
+        </span>
+      )}
+    </h2>
+    <a
+      href={`/cms/${tabla}/nuevo`}
+      class="boton mt-4 w-full"
+      aria-current={abierta === 'nuevo' ? 'page' : undefined}
+    >
+      <Plus class="size-4" aria-hidden="true" />
+      Crear {c.singular}
+    </a>
+  </div>
+  {error ? (
+    <p role="alert" class="aviso aviso-error mx-4">
+      No se pudo cargar la lista. Recarga la página.
+    </p>
+  ) : filas.length === 0 ? (
+    <p class="px-5 py-8 text-center text-sm text-white/70">Todavía no hay nada.</p>
+  ) : (
+    <ul class="filas">
+      {filas.map((f) => (
+        <li>
+          <a
+            href={`/cms/${tabla}/${f.id}`}
+            class="fila"
+            aria-current={f.id === abierta ? 'page' : undefined}
+          >
+            <span class="fila-marca" style={f.pilar && `background:${f.pilar.color}`}>
+              {f.foto ? (
+                <img src={f.foto} alt="" loading="lazy" class="size-full object-cover" />
+              ) : f.pilar ? (
+                <IconoPilar icono={f.pilar.icono} class="size-6 text-white" />
+              ) : (
+                <Icono seccion={tabla} class="size-5" />
+              )}
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="line-clamp-2 leading-snug font-medium wrap-anywhere">{f.titulo}</span>
+              <span class="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-white/65">
+                {f.fecha && <span>{f.fecha}</span>}
+                <span
+                  class:list={['fila-estado', f.publicado ? 'text-emerald-200' : 'text-amber-200']}
+                >
+                  {f.publicado ? 'Publicado' : 'Borrador'}
+                </span>
+              </span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+</section>
+
+<script>
+  import '../../cms/lista-cliente';
+</script>

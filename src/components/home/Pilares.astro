@@ -9,17 +9,18 @@ const pilares = (await coleccion(Astro.locals, 'pilares')).sort((a, b) => a.orde
 ---
 
 <!--
-  Índice tipográfico de los 8 pilares: cada fila lleva el nombre en la voz de la portada.
+  Índice tipográfico de los 7 pilares: cada fila lleva el nombre en la voz de la portada.
   Al pasar el mouse (o con el foco del teclado) la fila se llena con el color del pilar.
 -->
 <section id="pilares" aria-labelledby="pilares-titulo" class="bg-morado py-seccion">
   <div class="mx-auto max-w-7xl px-6 lg:px-10">
-    <header class="aparecer mb-12 grid gap-6 md:mb-16 md:grid-cols-2 md:items-end md:gap-12">
+    <!-- En escritorio repite las columnas de la lista: el texto cae sobre las descripciones. -->
+    <header class="aparecer mb-12 grid gap-6 md:mb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)_2rem] lg:items-end lg:gap-x-8 lg:pr-6">
       <h2 id="pilares-titulo" class="text-seccion font-semibold tracking-[-0.02em] uppercase">
         {seccion.titulo}
       </h2>
-      <div class="md:pb-2">
-        <p class="max-w-md text-destacado text-white/75">{seccion.texto}</p>
+      <div class="lg:pb-2">
+        <p class="max-w-md text-destacado text-balance text-white/75">{seccion.texto}</p>
         <div class="mt-6">
           <Button href="/pilares" variante="texto">
             Ver todos los pilares
@@ -33,7 +34,7 @@ const pilares = (await coleccion(Astro.locals, 'pilares')).sort((a, b) => a.orde
         <li class="aparecer" style={`--pilar:${pilar.color}`}>
           <a
             href={`/pilares/${pilar.slug}`}
-            class="pilar group relative isolate grid grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-x-5 gap-y-2 overflow-hidden border-b border-white/15 px-1 py-6 md:grid-cols-[3rem_minmax(0,1fr)_minmax(0,22rem)_2rem] md:gap-x-8 md:px-6 md:py-7"
+            class="pilar group relative isolate grid grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-x-5 gap-y-2 overflow-hidden border-b border-white/15 px-1 py-6 lg:grid-cols-[3rem_minmax(0,1fr)_minmax(0,22rem)_2rem] md:gap-x-8 md:px-6 md:py-7"
           >
             <span class="relleno absolute inset-0 -z-10" aria-hidden="true" />
             <IconoPilar
@@ -43,11 +44,11 @@ const pilares = (await coleccion(Astro.locals, 'pilares')).sort((a, b) => a.orde
             <h3 class="font-display text-[clamp(1.6rem,1.1rem+2.3vw,3.4rem)] leading-none font-semibold tracking-[-0.015em] uppercase">
               {pilar.nombre}
             </h3>
-            <p class="col-start-2 text-[0.95rem] text-white/70 transition-colors duration-300 group-hover:text-white group-focus-visible:text-white md:col-start-auto">
+            <p class="col-start-2 text-[0.95rem] text-white/70 transition-colors duration-300 group-hover:text-white group-focus-visible:text-white lg:col-start-auto">
               {pilar.descripcion}
             </p>
             <ArrowUpRight
-              class="hidden size-7 text-white/40 transition duration-300 ease-out-expo group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-white group-focus-visible:text-white md:block"
+              class="hidden size-7 text-white/40 transition duration-300 ease-out-expo group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-white group-focus-visible:text-white lg:block"
               aria-hidden="true"
             />
           </a>

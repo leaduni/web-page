@@ -25,7 +25,7 @@ Ya no estarán la GALA 2025, el organigrama, Noticias ni AI Recap. Las noticias 
 
 1. Portada con el nombre, una frase sobre LEAD UNI y el botón "Únete"
 2. Quiénes somos, en pocas líneas
-3. Los 8 pilares
+3. Los 7 pilares
 4. Próximos eventos
 5. Galería de eventos recientes
 6. Aliados
@@ -37,24 +37,24 @@ Ya no estarán la GALA 2025, el organigrama, Noticias ni AI Recap. Las noticias 
 | Página   | Contenido                                                                                                          |
 | -------- | ------------------------------------------------------------------------------------------------------------------ |
 | Nosotros | Historia, misión, valores, la red LEAD, cifras y logros                                                            |
-| Pilares  | Los 8 pilares y una página por cada uno con sus eventos                                                            |
+| Pilares  | Los 7 pilares y una página por cada uno con sus eventos                                                            |
 | Eventos  | Próximos y pasados, con filtro por pilar. Cada evento tiene su página con registro y, al terminar, fotos y resumen |
 | Únete    | Unirse a la comunidad o postular al equipo, con requisitos y preguntas frecuentes                                  |
 | Contacto | Formulario, correo y redes                                                                                         |
 
 ## 2. Funcionalidades
 
-| Funcionalidad             | Descripción                                                                   |
-| ------------------------- | ----------------------------------------------------------------------------- |
-| CMS                       | Textos, imágenes, enlaces, eventos, pilares y aliados editables sin programar |
-| Eventos                   | Registro por Luma antes del evento; fotos, asistentes y resumen después       |
-| Pilares                   | Página por pilar con sus eventos                                              |
-| Únete                     | Comunidad abierta y convocatoria al equipo, que se abre o cierra desde el CMS |
-| Contacto                  | Formulario que confirma si el mensaje llegó                                   |
-| Vista previa al compartir | Imagen y título propios de cada página en WhatsApp y LinkedIn                 |
-| Analítica                 | Visitas, clics en "Únete" y registros a eventos                               |
-| Página para aliados       | Información para empresas y dossier descargable                               |
-| Añadir al calendario      | Guardar un evento en Google Calendar u Outlook                                |
+| Funcionalidad             | Descripción                                                                       |
+| ------------------------- | --------------------------------------------------------------------------------- |
+| CMS                       | Textos, imágenes, enlaces, eventos, pilares y aliados editables sin programar     |
+| Eventos                   | Registro por Luma antes del evento; fotos, asistentes y resumen después           |
+| Pilares                   | Página por pilar con sus eventos                                                  |
+| Únete                     | Comunidad abierta y convocatoria de cada pilar, que se abre o cierra desde el CMS |
+| Contacto                  | Formulario que confirma si el mensaje llegó                                       |
+| Vista previa al compartir | Imagen y título propios de cada página en WhatsApp y LinkedIn                     |
+| Analítica                 | Visitas, clics en "Únete" y registros a eventos                                   |
+| Página para aliados       | Información para empresas y dossier descargable                                   |
+| Añadir al calendario      | Guardar un evento en Google Calendar u Outlook                                    |
 
 ## 3. Arquitectura
 
@@ -130,7 +130,7 @@ Se encarga de las secciones de Eventos y Pilares.
 
 - Página de Eventos con próximos y pasados, y filtro por pilar
 - Página de cada evento: antes, con información y registro por Luma; después, con fotos, asistentes y resumen
-- Página de Pilares con los 8 pilares
+- Página de Pilares con los 7 pilares
 - Página de cada pilar con su descripción, líder y eventos
 - Opción "Añadir al calendario" en cada evento
 
@@ -139,7 +139,7 @@ Se encarga de las secciones de Eventos y Pilares.
 Se encarga de las páginas institucionales y de que la web se encuentre y se mida.
 
 - Página Nosotros: historia, misión, valores, la red LEAD, cifras y logros
-- Página Únete: comunidad abierta, convocatoria al equipo (abierta o cerrada desde el CMS), requisitos y preguntas frecuentes
+- Página Únete: comunidad abierta, convocatoria por pilar con formulario (abierta o cerrada desde el CMS) y preguntas frecuentes
 - Página de Contacto con formulario que confirma el envío
 - Página para aliados con información y dossier descargable
 - Vista previa al compartir en WhatsApp y LinkedIn, y posicionamiento en Google

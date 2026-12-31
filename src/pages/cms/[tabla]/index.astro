@@ -1,10 +1,9 @@
 ---
 import Check from '@lucide/astro/icons/check';
-import Plus from '@lucide/astro/icons/plus';
 import Panel from '../../../layouts/Panel.astro';
 import Icono from '../../../components/cms/Icono.astro';
-import { formatearFecha } from '../../../data/eventos';
-import { colecciones, esTabla, type Fila } from '../../../cms/panel';
+import ListaColeccion from '../../../components/cms/ListaColeccion.astro';
+import { colecciones, esTabla } from '../../../cms/panel';
 
 export const prerender = false;
 
@@ -12,91 +11,26 @@ const { tabla } = Astro.params;
 if (!esTabla(tabla)) return new Response('No encontrado', { status: 404 });
 
 const c = colecciones[tabla];
-const { data, error } = await Astro.locals.supabase
-  .from(tabla)
-  .select('*')
-  .order(c.orden.campo, { ascending: c.orden.ascendente });
-const filas = (data ?? []) as Fila[];
-const aviso = Astro.url.searchParams.get('ok');
-const formato = new Intl.DateTimeFormat('es-PE', {
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'America/Lima',
-});
-const fotoDe = (f: Fila) => {
-  const imagen = (f.imagen ?? f.logo ?? f.foto ?? f.lider_foto) as { url?: string } | null;
-  return imagen?.url?.match(/^(https?:|\/)/) ? imagen.url : null;
-};
+// Al volver aquí desde una ficha, la lista ya está en pantalla.
+const soloFicha = Astro.request.headers.has('x-solo-ficha');
+const borrado = Astro.url.searchParams.get('ok') === 'borrado';
 ---
 
-<Panel title={c.nombre}>
-  <div class="flex flex-wrap items-center justify-between gap-4">
-    <h1 class="text-titulo font-semibold tracking-[-0.02em]">{c.nombre}</h1>
-    <a href={`/cms/${tabla}/nuevo`} class="boton">
-      <Plus class="size-4" aria-hidden="true" />
-      Crear
-    </a>
-  </div>
-  {aviso && (
-    <p role="status" class="aviso aviso-ok">
-      <Check class="size-5 shrink-0" aria-hidden="true" />
-      {aviso === 'borrado' ? 'Borrado.' : 'Guardado.'}
-    </p>
-  )}
-  {error && (
-    <p role="alert" class="aviso aviso-error">
-      No se pudo cargar la lista. Recarga la página.
-    </p>
-  )}
-  {!error && filas.length === 0 && (
-    <div class="mt-6 rounded-2xl border border-dashed border-white/20 px-6 py-12 text-center">
-      <Icono seccion={tabla} class="mx-auto size-8 text-white/50" />
-      <p class="mt-3 text-white/70">Todavía no hay nada.</p>
+<Panel title={c.nombre} columnas>
+  {!soloFicha && <ListaColeccion tabla={tabla} />}
+  <div class:list={['columna-ficha', !borrado && 'max-lg:hidden']} data-ficha>
+    <h1 class="sr-only">{c.nombre}</h1>
+    {borrado && (
+      <p role="status" class="aviso aviso-ok mt-0">
+        <Check class="size-5 shrink-0" aria-hidden="true" />
+        Borrado.
+      </p>
+    )}
+    <div class="grid min-h-[70dvh] place-content-center justify-items-center gap-4 text-center max-lg:hidden">
+      <Icono seccion={tabla} class="size-9 text-white/50" />
+      <p class="max-w-xs text-white/75">
+        Elige algo de la lista, o crea uno nuevo, para editarlo aquí.
+      </p>
     </div>
-  )}
-  {filas.length > 0 && (
-    <ul class="superficie filas mt-6">
-      {filas.map((f) => {
-        const foto = fotoDe(f);
-        const fecha = typeof f.fecha === 'string' ? formatearFecha(f.fecha) : null;
-        return (
-          <li>
-            <a href={`/cms/${tabla}/${f.id}`} class="fila">
-              <span class="fila-marca">
-                {foto ? (
-                  <img src={foto} alt="" loading="lazy" class="size-full object-cover" />
-                ) : fecha ? (
-                  <span class="text-center leading-none">
-                    <span class="block text-base font-semibold">{fecha.dia}</span>
-                    <span class="block text-[0.65rem] text-white/60 uppercase">{fecha.mes}</span>
-                  </span>
-                ) : (
-                  <Icono seccion={tabla} class="size-5" />
-                )}
-              </span>
-              <span class="min-w-0 flex-1">
-                <span class="block truncate font-medium">{String(f[c.titulo])}</span>
-                {fecha && <span class="block text-sm text-white/60">{fecha.anio}</span>}
-              </span>
-              {typeof f.actualizado_en === 'string' && (
-                <span class="hidden w-40 shrink-0 text-sm text-white/60 md:block">
-                  Editado el {formato.format(new Date(f.actualizado_en))}
-                </span>
-              )}
-              <span
-                class:list={[
-                  'etiqueta-estado',
-                  f.estado === 'publicado'
-                    ? 'bg-emerald-400/12 text-emerald-200'
-                    : 'bg-amber-300/12 text-amber-200',
-                ]}
-              >
-                {f.estado === 'publicado' ? 'Publicado' : 'Borrador'}
-              </span>
-            </a>
-          </li>
-        );
-      })}
-    </ul>
-  )}
+  </div>
 </Panel>

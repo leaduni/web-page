@@ -42,14 +42,17 @@ const filas = secciones.flatMap((s) => s.filas);
 const borradores = filas.filter((f) => f.borrador);
 const recientes = [
   ...filas,
-  ...(documentos ?? []).map((d) => ({
-    nombre: nombresDocumento[d.clave as keyof typeof nombresDocumento] ?? d.clave,
-    seccion: d.clave,
-    tipo: 'Páginas y ajustes',
-    href: `/cms/documentos/${d.clave}`,
-    borrador: false,
-    editado: d.actualizado_en,
-  })),
+  // La base puede guardar documentos que el panel ya no usa.
+  ...(documentos ?? [])
+    .filter((d) => Object.hasOwn(nombresDocumento, d.clave))
+    .map((d) => ({
+      nombre: nombresDocumento[d.clave as keyof typeof nombresDocumento],
+      seccion: d.clave,
+      tipo: 'Páginas y ajustes',
+      href: `/cms/documentos/${d.clave}`,
+      borrador: false,
+      editado: d.actualizado_en,
+    })),
 ]
   .sort((a, b) => b.editado.localeCompare(a.editado))
   .slice(0, 8);

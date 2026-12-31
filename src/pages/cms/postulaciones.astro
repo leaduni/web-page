@@ -1,0 +1,192 @@
+---
+/** Lo que llega desde el formulario de /convocatoria/<pilar>. */
+import Check from '@lucide/astro/icons/check';
+import ChevronDown from '@lucide/astro/icons/chevron-down';
+import Trash from '@lucide/astro/icons/trash';
+import Panel from '../../layouts/Panel.astro';
+
+export const prerender = false;
+
+const { supabase, miembro } = Astro.locals;
+const filtro = Astro.url.searchParams.get('pilar') ?? '';
+let fallo = '';
+
+if (Astro.request.method === 'POST') {
+  const datos = await Astro.request.formData();
+  const id = String(datos.get('id') ?? '');
+  const borrar = datos.get('accion') === 'borrar';
+  const { data } = borrar
+    ? await supabase.from('postulaciones').delete().eq('id', id).select('id')
+    : await supabase
+        .from('postulaciones')
+        .update({ revisada: datos.get('accion') === 'revisar' })
+        .eq('id', id)
+        .select('id');
+  if (data?.length) {
+    const destino = new URLSearchParams(filtro ? { pilar: filtro } : {});
+    if (borrar) destino.set('ok', 'borrada');
+    return Astro.redirect(`/cms/postulaciones?${destino}`);
+  }
+  fallo = borrar
+    ? 'No se pudo borrar. Solo admin puede borrar.'
+    : 'No se pudo guardar. Intenta de nuevo.';
+}
+
+const [{ data, error }, { data: pilares }] = await Promise.all([
+  supabase.from('postulaciones').select('*').order('creado_en', { ascending: false }),
+  supabase.from('pilares').select('slug, nombre').order('orden'),
+]);
+const todas = data ?? [];
+const nombres = new Map((pilares ?? []).map((p) => [p.slug, p.nombre]));
+const filtros = [
+  { slug: '', nombre: 'Todas', cuantas: todas.length },
+  ...(pilares ?? []).map((p) => ({
+    ...p,
+    cuantas: todas.filter((x) => x.pilar === p.slug).length,
+  })),
+].filter((f) => !f.slug || f.cuantas > 0 || f.slug === filtro);
+// Las nuevas van arriba; cada grupo, de la más reciente a la más antigua.
+const lista = todas
+  .filter((p) => !filtro || p.pilar === filtro)
+  .sort((a, b) => Number(a.revisada) - Number(b.revisada));
+
+const formato = new Intl.DateTimeFormat('es-PE', {
+  day: 'numeric',
+  month: 'short',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZone: 'America/Lima',
+});
+// Un celular peruano de 9 dígitos necesita el código del país para abrir WhatsApp.
+const enWhatsapp = (n: string) =>
+  `https://wa.me/${/^9\d{8}$/.test(n) ? `51${n}` : n.replace('+', '')}`;
+---
+
+<Panel title="Postulaciones">
+  <h1 class="text-titulo font-semibold tracking-[-0.02em]">Postulaciones</h1>
+  {Astro.url.searchParams.get('ok') === 'borrada' && !fallo && (
+    <p role="status" class="aviso aviso-ok">
+      <Check class="size-5 shrink-0" aria-hidden="true" />
+      Borrada.
+    </p>
+  )}
+  {(fallo || error) && (
+    <p role="alert" class="aviso aviso-error">
+      {fallo ||
+        'No se pudieron cargar. Si es la primera vez, falta ejecutar la migración convocatoria_pilares en Supabase.'}
+    </p>
+  )}
+  {!error && (
+    <>
+      {filtros.length > 1 && (
+        <nav aria-label="Filtrar por pilar" class="mt-6 flex flex-wrap gap-2">
+          {filtros.map((f) => (
+            <a
+              href={f.slug ? `/cms/postulaciones?pilar=${f.slug}` : '/cms/postulaciones'}
+              class="boton-suave aria-[current=page]:border-white aria-[current=page]:bg-white aria-[current=page]:text-noche"
+              aria-current={f.slug === filtro ? 'page' : undefined}
+            >
+              {f.nombre}
+              <span class="tabular-nums opacity-70">{f.cuantas}</span>
+            </a>
+          ))}
+        </nav>
+      )}
+      {lista.length === 0 ? (
+        <p class="mt-6 max-w-prose text-white/75">
+          Todavía no hay postulaciones. Llegarán aquí cuando abras una convocatoria y publiques.
+        </p>
+      ) : (
+        <ul class="superficie filas mt-6">
+          {lista.map((p) => (
+            <li>
+              <details class="group">
+                <summary class="fila cursor-pointer list-none">
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-medium wrap-anywhere">{p.nombre}</span>
+                    <span class="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-white/65">
+                      <span>{nombres.get(p.pilar) ?? p.pilar}</span>
+                      <span>{formato.format(new Date(p.creado_en))}</span>
+                    </span>
+                  </span>
+                  <span
+                    class:list={[
+                      'fila-estado shrink-0 text-xs',
+                      p.revisada ? 'text-white/65' : 'text-amber-200',
+                    ]}
+                  >
+                    {p.revisada ? 'Revisada' : 'Nueva'}
+                  </span>
+                  <ChevronDown
+                    class="size-5 shrink-0 text-white/60 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <div class="px-4 pt-2 pb-5">
+                  <dl class="datos">
+                    <div>
+                      <dt>Correo</dt>
+                      <dd>
+                        <a href={`mailto:${p.correo}`}>{p.correo}</a>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>WhatsApp</dt>
+                      <dd>
+                        <a href={enWhatsapp(p.whatsapp)} target="_blank" rel="noopener noreferrer">
+                          {p.whatsapp}
+                          <span class="sr-only">(se abre en otra pestaña)</span>
+                        </a>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Carrera y ciclo</dt>
+                      <dd>
+                        {p.carrera}, {/^\d+$/.test(p.ciclo) ? `ciclo ${p.ciclo}` : p.ciclo}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Código UNI</dt>
+                      <dd>{p.codigo}</dd>
+                    </div>
+                    <div class="col-span-full">
+                      <dt>¿Por qué quiere unirse?</dt>
+                      <dd class="max-w-prose whitespace-pre-line" set:text={p.motivo} />
+                    </div>
+                  </dl>
+                  <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+                    <form method="post">
+                      <input type="hidden" name="id" value={p.id} />
+                      <input
+                        type="hidden"
+                        name="accion"
+                        value={p.revisada ? 'pendiente' : 'revisar'}
+                      />
+                      <button class="boton-suave">
+                        {p.revisada ? 'Marcar como nueva' : 'Marcar como revisada'}
+                      </button>
+                    </form>
+                    {miembro?.rol === 'admin' && (
+                      <form method="post" data-borrar>
+                        <input type="hidden" name="id" value={p.id} />
+                        <input type="hidden" name="accion" value="borrar" />
+                        <button class="enlace-suave hover:text-lead">
+                          <Trash class="size-4" aria-hidden="true" />
+                          Borrar
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                </div>
+              </details>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )}
+</Panel>
+
+<script>
+  import '../../cms/panel-cliente';
+</script>

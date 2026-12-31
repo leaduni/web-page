@@ -3,6 +3,7 @@
 import Layout from '../../../layouts/Layout.astro';
 import Portada from '../../../components/home/Portada.astro';
 import Aliados from '../../aliados.astro';
+import Convocatoria from '../../convocatoria/[slug].astro';
 import Contacto from '../../contacto.astro';
 import Evento from '../../eventos/[slug].astro';
 import Eventos from '../../eventos/index.astro';
@@ -34,9 +35,10 @@ const evento =
   seccion === 'eventos' && slug
     ? (await coleccion(Astro.locals, 'eventos')).find((e) => e.slug === slug)
     : undefined;
-const i = seccion === 'pilares' ? pilares.findIndex((p) => p.slug === slug) : -1;
+const pilar = pilares.find((p) => p.slug === slug);
+const Vista = { pilares: Pilar, convocatoria: Convocatoria }[seccion];
 
-if (ruta && !Pagina && !evento && i < 0) {
+if (ruta && !Pagina && !evento && !(pilar && Vista)) {
   return new Response('No encontrado', { status: 404 });
 }
 ---
@@ -48,4 +50,4 @@ if (ruta && !Pagina && !evento && i < 0) {
 )}
 {Pagina && <Pagina />}
 {evento && <Evento evento={evento} pilar={pilares.find((p) => p.slug === evento.pilar)} />}
-{i >= 0 && <Pilar pilar={pilares[i]} siguiente={pilares[(i + 1) % pilares.length]} />}
+{pilar && Vista && <Vista pilar={pilar} />}

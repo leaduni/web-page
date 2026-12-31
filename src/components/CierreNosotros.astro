@@ -1,0 +1,55 @@
+---
+/** Cierre de Nosotros: el equipo a todo el ancho, con un mensaje para quien lee. */
+import { Image } from 'astro:assets';
+import foto from '../assets/fotos/cierre-nosotros.jpg';
+import Revelar from './ui/Revelar.astro';
+// Miniatura de la foto (40 px): se ve borrosa al instante mientras llega la buena.
+const previa =
+  'data:image/webp;base64,UklGRiQBAABXRUJQVlA4IBgBAADQBgCdASooABYAPtFQo0uoJCMhsBVdUQAaCWQAsRvU2ewCj7Bg3fGkRlDLZkHFFbGA4qOWkXIY+oM9HzqquAAA/RlQh86HYLV1KU+Uv00J609lxGcqlOJzNNBiR00O6XO6/Npm4TR6IjadN+bO1ZJCkrwZ6kv7CSIZjGwc5YbhppdLwoIaB5xydfEIB0dFkYT5H62z7IuPNIeM7eBTyfn7tCZGnya1NeiyeIG8qmfZhVmuIvzRsbBzu8ngaSR+ko2v4UcCBW5DEtWbPuNuQhfjs3OpfgEJyw3hwfEdCtA9GPUT/EZBAX1qHO1TWRSRcSyDH8yFA1EzeCS3L0sQAzc+YUkKKeN9Spp+9HP8qq4tDDssOfxualgA';
+---
+
+<section aria-labelledby="cierre-titulo" class="cierre relative isolate flex items-end">
+  <div class="absolute inset-0 -z-10 overflow-hidden">
+    <Revelar class="size-full" previa={previa} posicion="50% 20%">
+      <Image
+        src={foto}
+        alt="Integrantes de LEAD UNI con polos de la organización hacen la L con la mano"
+        widths={[640, 1000, 1400, 1920, 2700]}
+        sizes="max(100vw, 90rem)"
+        quality={60}
+        class="size-full object-cover object-[50%_20%]"
+      />
+    </Revelar>
+    <span class="velo absolute inset-0" aria-hidden="true"></span>
+  </div>
+  <div class="mx-auto flex w-full max-w-7xl flex-col gap-5 px-6 pb-12 md:pb-16 lg:flex-row lg:items-end lg:justify-between lg:gap-16 lg:px-10">
+    <h2
+      id="cierre-titulo"
+      class="max-w-[14ch] text-seccion font-semibold tracking-[-0.02em] text-balance uppercase"
+    >
+      LEAD UNI la hacemos entre todos
+    </h2>
+    <p class="max-w-sm text-destacado text-pretty text-white/90 lg:pb-1">
+      Somos estudiantes como tú.{' '}
+      <a
+        href="/unete"
+        class="font-semibold text-white underline decoration-white/60 underline-offset-6 hover:decoration-white"
+      >
+        Súmate
+      </a>{' '}
+      y sé parte de lo que viene.
+    </p>
+  </div>
+</section>
+
+<style>
+  .cierre {
+    min-height: clamp(36rem, 90svh, 54rem);
+  }
+  /* La foto nace del fondo por arriba y se funde con el pie por abajo. */
+  .velo {
+    background:
+      linear-gradient(var(--color-noche), transparent 22%),
+      linear-gradient(to top, var(--color-noche) 4%, rgb(10 9 43 / 0.78) 28%, transparent 62%);
+  }
+</style>
