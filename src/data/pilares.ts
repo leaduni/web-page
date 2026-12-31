@@ -1,7 +1,6 @@
 /**
- * Los 8 pilares de LEAD UNI.
- * Descripciones tomadas de la web anterior; la de Marketing es nueva y debe confirmarse
- * con la directiva (WEB-3). Cuando exista el CMS, vendrán de ahí.
+ * Los 7 pilares de LEAD UNI.
+ * Descripciones tomadas del documento "Pilares de LEAD" que entregó LEAD UNI.
  */
 export type IconoPilar =
   'compass' | 'laptop' | 'briefcase' | 'handshake' | 'star' | 'rocket' | 'puzzle' | 'megaphone';
@@ -10,6 +9,7 @@ export interface Pilar {
   slug: string;
   nombre: string;
   descripcion: string;
+  descripcionLarga?: string;
   icono: IconoPilar;
   /** Color de acento del pilar: gama rosada de LEAD, del rosado al fucsia de la marca. */
   color: string;
@@ -19,63 +19,157 @@ export const pilares: Pilar[] = [
   {
     slug: 'liderazgo',
     nombre: 'Liderazgo',
-    descripcion:
-      'Formamos líderes con valores y habilidades para dirigir equipos e iniciativas con visión y propósito.',
+    descripcion: 'Impulsamos el crecimiento de los estudiantes como líderes.',
+    descripcionLarga:
+      'Lo hacemos con actividades que fortalecen la toma de decisiones, el pensamiento crítico y el trabajo en equipo.',
     icono: 'compass',
     color: '#E0307A',
   },
   {
     slug: 'excelencia-academica',
     nombre: 'Excelencia Académica',
-    descripcion:
-      'Impulsamos el alto rendimiento académico y el desarrollo continuo de habilidades técnicas.',
+    descripcion: 'Fortalecemos el desempeño académico y fomentamos la pasión por el aprendizaje.',
+    descripcionLarga:
+      'Apoyamos a los estudiantes con programas de mentoría, recursos educativos, espacios de estudio y bootcamps.',
     icono: 'laptop',
     color: '#DB2D80',
   },
   {
     slug: 'desarrollo-profesional',
     nombre: 'Desarrollo Profesional',
-    descripcion: 'Facilitamos oportunidades de crecimiento y conexiones profesionales valiosas.',
+    descripcion: 'Preparamos a los estudiantes para el mundo laboral.',
+    descripcionLarga:
+      'Lo hacemos con ferias de empleo, sesiones de marca personal, entrevistas simuladas y talleres de elevator pitch.',
     icono: 'briefcase',
     color: '#D62C86',
   },
   {
     slug: 'impacto-social',
-    nombre: 'Impacto Social',
-    descripcion:
-      'Generamos cambios positivos en nuestra comunidad a través de proyectos significativos.',
+    nombre: 'Impacto Comunitario',
+    descripcion: 'Fomentamos el compromiso social, la empatía y el liderazgo con propósito.',
+    descripcionLarga:
+      'Realizamos actividades de voluntariado y asistimos a comunidades vulnerables.',
     icono: 'handshake',
     color: '#D12A8C',
   },
   {
     slug: 'impulso-femenino',
     nombre: 'Impulso Femenino',
-    descripcion: 'Empoderamos y promovemos el liderazgo femenino en el campo de la tecnología.',
+    descripcion: 'Promovemos el empoderamiento de mujeres en STEM.',
+    descripcionLarga:
+      'Generamos espacios de inspiración y mentoría, y fortalecemos las redes de apoyo.',
     icono: 'star',
     color: '#CC2892',
   },
   {
     slug: 'lead-academia',
     nombre: 'LEAD Academia',
-    descripcion: 'Desarrollamos programas educativos innovadores para potenciar el aprendizaje.',
+    descripcion: 'Acercamos la educación STEM a las nuevas generaciones desde temprana edad.',
+    descripcionLarga:
+      'Despertamos su curiosidad y su interés con visitas universitarias, talleres y programas.',
     icono: 'rocket',
     color: '#C82697',
   },
   {
     slug: 'desarrollo-del-capitulo',
     nombre: 'Desarrollo del Capítulo',
-    descripcion: 'Fortalecemos y expandimos nuestro capítulo para maximizar nuestro impacto.',
+    descripcion: 'Fomentamos la conexión entre los miembros del capítulo.',
+    descripcionLarga:
+      'Creamos un ambiente inclusivo y colaborativo que promueve la participación, el apoyo mutuo y el trabajo en equipo.',
     icono: 'puzzle',
     color: '#C4239C',
-  },
-  {
-    slug: 'marketing',
-    nombre: 'Marketing',
-    // Pendiente de confirmar: no existía descripción en la web anterior.
-    descripcion: 'Contamos lo que hace LEAD UNI y llevamos cada iniciativa a más estudiantes.',
-    icono: 'megaphone',
-    color: '#C020A0',
   },
 ];
 
 export const pilarPorSlug = (slug: string) => pilares.find((p) => p.slug === slug);
+
+/**
+ * Foto de la portada de cada pilar (`posicion` es el object-position). Liderazgo, Excelencia
+ * Académica y LEAD Academia aún no tienen fotos de eventos propios: usan una actividad afín.
+ */
+export const fotosPilar: Record<string, { url: string; posicion: string }> = {
+  liderazgo: { url: '/src/assets/fotos/lead-mun-uni-2026-1.jpg', posicion: '50% 45%' },
+  'excelencia-academica': {
+    url: '/src/assets/fotos/el-mejor-programador-3.jpg',
+    posicion: '50% 62%',
+  },
+  'desarrollo-profesional': { url: '/src/assets/fotos/visita-ism-2.jpg', posicion: '50% 45%' },
+  'impacto-social': { url: '/src/assets/fotos/hogar-adulto-mayor-1.jpg', posicion: '50% 30%' },
+  'impulso-femenino': { url: '/src/assets/fotos/leadher-2026-2.jpg', posicion: '50% 100%' },
+  'lead-academia': { url: '/src/assets/fotos/mentes-en-vivo-1.jpg', posicion: '50% 50%' },
+  'desarrollo-del-capitulo': {
+    url: '/src/assets/fotos/lead-games-2026-2.jpg',
+    posicion: '50% 100%',
+  },
+};
+
+/**
+ * "Qué hacemos" en la página de cada pilar. Los nombres salen del documento "Pilares de LEAD";
+ * las frases son una explicación breve, pendiente de que LEAD UNI las confirme.
+ */
+export const actividadesPilar: Record<string, { nombre: string; texto: string }[]> = {
+  liderazgo: [
+    {
+      nombre: 'Toma de decisiones',
+      texto: 'Analizar opciones, elegir y hacerse cargo del resultado.',
+    },
+    {
+      nombre: 'Pensamiento crítico',
+      texto: 'Cuestionar ideas y sostener las propias con argumentos.',
+    },
+    { nombre: 'Trabajo en equipo', texto: 'Escuchar, coordinar y sacar adelante metas en común.' },
+  ],
+  'excelencia-academica': [
+    { nombre: 'Mentoría', texto: 'Acompañamiento para avanzar en los estudios y resolver dudas.' },
+    { nombre: 'Recursos educativos', texto: 'Material para reforzar lo que se ve en clase.' },
+    { nombre: 'Espacios de estudio', texto: 'Encuentros para estudiar en grupo y apoyarse.' },
+    { nombre: 'Bootcamps', texto: 'Formación intensiva para aprender haciendo.' },
+  ],
+  'desarrollo-profesional': [
+    { nombre: 'Ferias de empleo', texto: 'Un primer contacto con empresas y sus oportunidades.' },
+    { nombre: 'Marca personal', texto: 'Sesiones para mostrar bien quién eres y qué sabes hacer.' },
+    {
+      nombre: 'Entrevistas simuladas',
+      texto: 'Práctica para llegar con confianza a la entrevista real.',
+    },
+    {
+      nombre: 'Elevator pitch',
+      texto: 'Talleres para presentarte de forma clara y en poco tiempo.',
+    },
+  ],
+  'impacto-social': [
+    {
+      nombre: 'Voluntariado',
+      texto: 'Actividades para poner nuestro tiempo al servicio de otras personas.',
+    },
+    { nombre: 'Apoyo a comunidades', texto: 'Asistencia a comunidades en situación vulnerable.' },
+    { nombre: 'Liderazgo con propósito', texto: 'Aprender a liderar desde la empatía.' },
+  ],
+  'impulso-femenino': [
+    { nombre: 'Inspiración', texto: 'Espacios para conocer la trayectoria de mujeres en STEM.' },
+    { nombre: 'Mentoría', texto: 'Orientación para crecer en lo académico y lo profesional.' },
+    { nombre: 'Redes de apoyo', texto: 'Vínculos entre mujeres que se acompañan en su camino.' },
+  ],
+  'lead-academia': [
+    {
+      nombre: 'Visitas universitarias',
+      texto: 'Una oportunidad para conocer la universidad por dentro.',
+    },
+    {
+      nombre: 'Talleres',
+      texto: 'Actividades prácticas para acercarse a la ciencia y la tecnología.',
+    },
+    {
+      nombre: 'Programas STEM',
+      texto: 'Iniciativas que despiertan la curiosidad desde temprana edad.',
+    },
+  ],
+  'desarrollo-del-capitulo': [
+    {
+      nombre: 'Participación',
+      texto: 'Un ambiente inclusivo donde cada integrante puede aportar.',
+    },
+    { nombre: 'Apoyo mutuo', texto: 'Conexión entre integrantes para crecer en compañía.' },
+    { nombre: 'Trabajo en equipo', texto: 'Colaboración entre pilares para lograr metas comunes.' },
+  ],
+};

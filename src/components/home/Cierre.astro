@@ -5,37 +5,59 @@ import Button from '../ui/Button.astro';
 const { cierre } = await documento(Astro.locals, 'inicio');
 const palabras = cierre.titulo.split(' ');
 const ultima = palabras.pop()!;
-const primera = palabras.shift();
-const medio = palabras.join(' ');
-// "¿Pregunta? Texto del enlace": lo que sigue a la pregunta es el enlace.
-const nota = cierre.nota?.match(/^(.*\?)\s*(.+)$/);
-const pregunta = nota?.[1];
-const enlace = nota?.[2] ?? cierre.nota;
+const inicio = palabras.join(' ');
 ---
 
 <!--
-  Gran final tipográfico: la frase en tres líneas gigantes que nacen en contorno y se
-  rellenan de izquierda a derecha al hacer scroll; "liderar" se llena en rosado LEAD.
-  Sin soporte de animaciones por scroll, o con "reducir movimiento", el texto se ve sólido.
+  Gran final: el mensaje y su acción a la izquierda y, a la
+  derecha, el lazo de LEAD (el de Pilares) hasta el borde de la pantalla, que se dibuja con el scroll mientras el título se rellena.
+  El lazo solo sale en escritorio; en celular y tablet quedan el mensaje y los botones.
+  Sin soporte de animaciones por scroll, o con "reducir movimiento", todo se ve completo.
 -->
 <section
   id="elige-tu-camino"
   aria-labelledby="cierre-titulo"
-  class="cierre pt-[calc(var(--spacing-seccion)*0.2)] pb-[calc(var(--spacing-seccion)*0.7)]"
+  class="cierre relative isolate overflow-hidden"
 >
-  <div class="mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-2 lg:items-center lg:gap-0 lg:px-10">
+  <svg
+    class="lazo pointer-events-none absolute top-0 right-0 -z-10 hidden h-full w-1/2 lg:block"
+    viewBox="440 0 460 420"
+    preserveAspectRatio="xMaxYMid meet"
+    fill="none"
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient
+        id="cinta-cierre"
+        x1="440"
+        x2="900"
+        y1="0"
+        y2="0"
+        gradientUnits="userSpaceOnUse"
+      >
+        <stop offset="0" stop-color="#F72F48"></stop>
+        <stop offset="0.5" stop-color="#E02C78"></stop>
+        <stop offset="1" stop-color="#C020A0"></stop>
+      </linearGradient>
+    </defs>
+    <path
+      class="trazo"
+      d="M 446 -240 C 449 -180 460 -120 470 -60 C 500 150 590 345 700 280 C 800 215 770 95 705 130 C 625 180 720 415 960 260"
+      pathLength="1"
+      stroke="url(#cinta-cierre)"
+      stroke-width="54"
+      stroke-linecap="round"
+    ></path>
+  </svg>
+
+  <div class="mx-auto flex max-w-7xl flex-col justify-center px-6 pt-10 pb-20 lg:min-h-[42rem] lg:px-10 lg:py-20">
     <h2
       id="cierre-titulo"
-      class="text-[clamp(3.4rem,0.4rem+14.5vw,8rem)] leading-[0.86] font-semibold tracking-[-0.035em] uppercase lg:pr-16 lg:text-[clamp(5rem,2rem+5vw,7.5rem)]"
+      class="text-[clamp(2.5rem,13.6vw,6.5rem)] leading-[0.92] font-semibold tracking-[-0.035em] uppercase lg:max-w-[55%] lg:text-[clamp(3.5rem,6.3vw,6.75rem)]"
     >
-      {primera && (
-        <span class="linea block w-fit" data-texto={primera}>
-          {primera}
-        </span>
-      )}
-      {medio && (
-        <span class="linea block w-fit sm:ml-[0.6em]" data-texto={medio}>
-          {medio}
+      {inicio && (
+        <span class="linea block w-fit" data-texto={inicio}>
+          {inicio}
         </span>
       )}
       <span class="linea linea-rosa block w-fit text-[#E0307A]" data-texto={ultima}>
@@ -43,36 +65,32 @@ const enlace = nota?.[2] ?? cierre.nota;
       </span>
     </h2>
 
-    <div class="border-t border-white/15 pt-8 lg:border-t-0 lg:border-l lg:py-4 lg:pl-16">
-      <p class="text-destacado text-white/75 lg:text-[clamp(1.35rem,0.9rem+0.75vw,1.75rem)] lg:leading-snug">
-        {cierre.texto}
-      </p>
-      <div class="mt-8 flex flex-col gap-4 sm:flex-row lg:flex-col xl:flex-row">
-        <Button href={cierre.boton_principal.url} class="w-full sm:w-auto">
-          {cierre.boton_principal.texto}
+    <p class="mt-6 max-w-[30rem] text-destacado text-balance text-white/80 lg:mt-8 lg:max-w-[45%]">
+      {cierre.texto}
+    </p>
+    <div class="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8 lg:mt-10">
+      <Button href={cierre.boton_principal.url} class="w-full sm:w-auto">
+        {cierre.boton_principal.texto}
+      </Button>
+      {cierre.boton_secundario && (
+        <Button href={cierre.boton_secundario.url} variante="texto" class="self-center">
+          {cierre.boton_secundario.texto}
         </Button>
-        {cierre.boton_secundario && (
-          <Button href={cierre.boton_secundario.url} variante="secundario" class="w-full sm:w-auto">
-            {cierre.boton_secundario.texto}
-          </Button>
-        )}
-      </div>
-      {cierre.nota && (
-        <p class="mt-6 text-sm text-white/60">
-          {pregunta}{' '}
-          <a
-            href="/unete#equipo"
-            class="inline-block font-semibold text-white underline decoration-white/40 underline-offset-4 transition hover:decoration-[#E0307A]"
-          >
-            {enlace}
-          </a>
-        </p>
       )}
     </div>
   </div>
 </section>
 
 <style>
+  .cierre {
+    /* Luz morada detrás del lazo; se apaga antes de los bordes para no marcar un bloque. */
+    background: radial-gradient(48% 50% at 78% 50%, rgb(58 21 115 / 0.75), transparent);
+  }
+  /* El inicio del lazo se desvanece: no se corta contra el carrusel ni cruza los botones. */
+  .lazo {
+    mask-image: linear-gradient(transparent, #000 30%);
+  }
+
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       /* Se mide con la sección: termina al verse entera, sin depender del alto del footer. */
@@ -85,11 +103,8 @@ const enlace = nota?.[2] ?? cierre.nota;
         color: transparent;
         -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.28);
       }
-      .linea:nth-child(2) {
-        --desde: 52%;
-      }
       .linea-rosa {
-        --desde: 70%;
+        --desde: 55%;
         -webkit-text-stroke-color: rgb(224 48 122 / 0.45);
       }
       /* Copia sólida encima que se descubre de izquierda a derecha. */
@@ -108,6 +123,21 @@ const enlace = nota?.[2] ?? cierre.nota;
         color: #e0307a;
       }
 
+      .trazo {
+        stroke-dasharray: 1;
+        animation: dibujar linear both;
+        animation-timeline: --cierre;
+        animation-range: entry 35% entry 100%;
+      }
+
+      @keyframes dibujar {
+        from {
+          stroke-dashoffset: 1;
+        }
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
       @keyframes llenar {
         to {
           clip-path: inset(-0.25em -0.1em -0.25em -0.1em);

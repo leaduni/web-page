@@ -1,4 +1,5 @@
 import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
 import type { Imagen } from './esquemas';
 
 const locales = import.meta.glob<{ default: ImageMetadata }>(
@@ -22,4 +23,17 @@ export function resolverImagen({ url }: Pick<Imagen, 'url'>): FuenteImagen {
   }
   const optimizable = /^https:\/\/[^/]+\.supabase\.co\//.test(url) && !/\.svg$/i.test(ruta);
   return { tipo: optimizable ? 'remota' : 'directa', src: url };
+}
+
+/** Dirección de una foto en pequeño para el panel; null si no hay foto o ya no existe. */
+export async function miniatura(imagen: unknown, width: number): Promise<string | null> {
+  const url = (imagen as { url?: string } | null | undefined)?.url;
+  if (!url?.match(/^(https?:|\/)/)) return null;
+  try {
+    const fuente = resolverImagen({ url });
+    if (fuente.tipo !== 'local') return fuente.src;
+    return (await getImage({ src: fuente.src, width, format: 'webp' })).src;
+  } catch {
+    return null;
+  }
 }

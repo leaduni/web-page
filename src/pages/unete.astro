@@ -1,37 +1,28 @@
 ---
-import { documento } from '../cms/fuente';
+import ArrowDown from '@lucide/astro/icons/arrow-down';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import { coleccion, documento } from '../cms/fuente';
 import Layout from '../layouts/Layout.astro';
+import ApartadoAliados from '../components/ApartadoAliados.astro';
 import Pase from '../components/Pase.astro';
 import PreguntasFrecuentes from '../components/PreguntasFrecuentes.astro';
 import VenA from '../components/VenA.astro';
 import Button from '../components/ui/Button.astro';
+import IconoPilar from '../components/ui/IconoPilar.astro';
 import { textoPublicable } from '../cms/contenido';
-import { formatearFechaLarga } from '../utils/fechas';
+import { convocatoriaAbierta, formatearFechaLarga } from '../utils/fechas';
 
-const [configuracion, unete, convocatoria] = await Promise.all([
+const [configuracion, unete] = await Promise.all([
   documento(Astro.locals, 'configuracion'),
   documento(Astro.locals, 'unete'),
-  documento(Astro.locals, 'convocatoria'),
 ]);
 const { comunidad } = unete;
 const { redes } = configuracion;
 const textoComunidad = textoPublicable(comunidad.texto);
 
-const textoConvocatoria = textoPublicable(convocatoria.texto);
-const requisitos = convocatoria.requisitos.filter((r) => textoPublicable(r));
-// El CMS admite fechas AAAA-MM-DD o texto libre ("Marzo de 2027").
-const fechas = [
-  { etiqueta: 'Inicio', valor: textoPublicable(convocatoria.inicio) },
-  { etiqueta: 'Cierre', valor: textoPublicable(convocatoria.cierre) },
-].flatMap(({ etiqueta, valor }) =>
-  valor
-    ? [{ etiqueta, valor: /^\d{4}-\d{2}-\d{2}$/.test(valor) ? formatearFechaLarga(valor) : valor }]
-    : [],
-);
-// El detalle solo se muestra si aporta algo más que el enlace al formulario.
-const hayDetalle =
-  convocatoria.abierta && Boolean(textoConvocatoria || fechas.length || requisitos.length);
-const destino = hayDetalle ? '#convocatoria' : (convocatoria.formulario_url ?? undefined);
+const convocatorias = (await coleccion(Astro.locals, 'pilares'))
+  .filter((p) => convocatoriaAbierta(p))
+  .sort((a, b) => a.orden - b.orden);
 ---
 
 <Layout title="Únete" pagina="unete">
@@ -40,66 +31,65 @@ const destino = hayDetalle ? '#convocatoria' : (convocatoria.formulario_url ?? u
     texto={textoPublicable(unete.texto) ?? 'Hay dos formas de ser parte.'}
     comunidad={{ url: comunidad.url, texto: textoComunidad }}
     redes={redes}
-    convocatoria={{ abierta: convocatoria.abierta, destino }}
-  />
+    convocatoria={convocatorias.length > 0 ? '#convocatoria' : undefined}
+  >
+    <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+      <Button href="#aliados" variante="secundario">
+        Sé aliado
+        <ArrowDown class="size-4" aria-hidden="true" />
+      </Button>
+      <p class="text-base text-white/80">Si representas a una organización.</p>
+    </div>
+  </Pase>
 
-  {hayDetalle && (
+  {convocatorias.length > 0 && (
     <section
       id="convocatoria"
       aria-labelledby="convocatoria-titulo"
-      class="mx-auto max-w-7xl scroll-mt-6 px-6 lg:px-10"
+      class="mx-auto max-w-7xl scroll-mt-6 px-6 pb-16 lg:px-10"
     >
-      <div class="grid gap-12 rounded-[1.75rem] border border-white/15 bg-morado p-7 sm:p-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16 lg:p-14">
-        <div class="min-w-0">
-          <h2
-            id="convocatoria-titulo"
-            class="text-titulo font-semibold tracking-[-0.02em] wrap-anywhere uppercase"
-          >
-            {textoPublicable(convocatoria.titulo) ?? 'La convocatoria'}
-          </h2>
-          {textoConvocatoria && (
-            <p
-              class="mt-6 text-destacado wrap-anywhere whitespace-pre-line text-white/85"
-              set:text={textoConvocatoria}
-            />
-          )}
-          <div class="mt-9">
-            {convocatoria.formulario_url ? (
-              <Button href={convocatoria.formulario_url} externo>
-                Postular
-              </Button>
-            ) : (
-              <Button deshabilitado>Formulario próximamente</Button>
-            )}
-          </div>
-        </div>
-        <div class="min-w-0 space-y-9">
-          {fechas.length > 0 && (
-            <dl class="flex flex-wrap gap-x-12 gap-y-4">
-              {fechas.map(({ etiqueta, valor }) => (
-                <div>
-                  <dt class="text-base text-white/80">{etiqueta}</dt>
-                  <dd class="text-destacado font-semibold">{valor}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          {requisitos.length > 0 && (
-            <div>
-              <h3 class="text-subtitulo font-semibold">Requisitos</h3>
-              <ul class="mt-4 list-disc space-y-2 pl-6 wrap-anywhere marker:text-lead">
-                {requisitos.map((requisito) => (
-                  <li>{requisito}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-      </div>
+      <h2
+        id="convocatoria-titulo"
+        class="text-seccion font-semibold tracking-[-0.02em] text-balance uppercase"
+      >
+        Convocatorias abiertas
+      </h2>
+      <ul class="mt-10 border-b border-white/20">
+        {convocatorias.map((p) => (
+          <li class="border-t border-white/20">
+            <a
+              href={`/convocatoria/${p.slug}`}
+              class="group flex items-center gap-5 py-6 sm:gap-7 sm:py-7"
+            >
+              <span
+                class="grid size-14 shrink-0 place-items-center rounded-2xl sm:size-16"
+                style={`background:${p.color}`}
+              >
+                <IconoPilar icono={p.icono} class="size-7 text-white sm:size-8" />
+              </span>
+              <span class="min-w-0 flex-1 wrap-anywhere">
+                <span class="block text-subtitulo font-semibold">{p.nombre}</span>
+                <span class="mt-1 block text-white/80">
+                  {p.convocatoria_cierre
+                    ? `Hasta el ${formatearFechaLarga(p.convocatoria_cierre)}`
+                    : p.descripcion}
+                </span>
+              </span>
+              <span class="font-display font-semibold max-sm:sr-only">Postular</span>
+              <ArrowRight
+                class="size-6 shrink-0 transition-transform duration-300 ease-out-expo group-hover:translate-x-1 motion-reduce:transition-none"
+                aria-hidden="true"
+              />
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
   )}
 
   <VenA />
+
+  <ApartadoAliados />
 
   <PreguntasFrecuentes secciones={['unete', 'general']} />
 </Layout>

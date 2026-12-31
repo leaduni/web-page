@@ -34,6 +34,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
   else if (context.locals.miembro && enLogin) respuesta = context.redirect('/cms');
   else respuesta = await next();
 
+  // Astro envía la página por partes: se vería el menú solo mientras responde la base. Al mandarla
+  // completa, el navegador mantiene la pantalla anterior hasta tener la nueva.
+  if (respuesta.headers.get('Content-Type')?.startsWith('text/html')) {
+    respuesta = new Response(await respuesta.text(), respuesta);
+  }
+
   cabeceras.forEach((valor, nombre) => respuesta.headers.set(nombre, valor));
   return respuesta;
 });

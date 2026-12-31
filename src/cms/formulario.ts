@@ -42,7 +42,8 @@ export function leer(esquema: unknown, datos: FormData, ruta: string): unknown {
     const archivo = datos.get(ruta);
     const hayNueva = archivo instanceof File && archivo.size > 0;
     const url = hayNueva ? `nueva:${ruta}` : datos.has(sub('quitar')) ? '' : texto(sub('url'));
-    return url ? { url, alt: texto(sub('alt')) } : undefined;
+    // La descripción guardada es de la foto anterior: con una nueva, se vuelve a generar.
+    return url ? { url, alt: hayNueva ? '' : texto(sub('alt')) } : undefined;
   }
   if (nodo.shape) {
     const objeto = Object.fromEntries(
@@ -70,6 +71,19 @@ export function leer(esquema: unknown, datos: FormData, ruta: string): unknown {
   if (nodo.def.type === 'boolean') return datos.has(ruta);
   if (nodo.def.type === 'number') return texto(ruta) ? Number(texto(ruta)) : undefined;
   return texto(ruta) || undefined;
+}
+
+/**
+ * El panel no pide describir las fotos: a las que no tienen descripción les pone una con el nombre
+ * de lo que muestran, para los lectores de pantalla.
+ */
+export function describirImagenes(valor: unknown, descripcion: string): void {
+  if (Array.isArray(valor)) return valor.forEach((v) => describirImagenes(v, descripcion));
+  if (!valor || typeof valor !== 'object') return;
+  const objeto = valor as Record<string, unknown>;
+  if ('url' in objeto && 'alt' in objeto) objeto.alt ||= (descripcion || 'LEAD UNI').slice(0, 200);
+  const propia = typeof objeto.nombre === 'string' ? `Foto de ${objeto.nombre}` : descripcion;
+  for (const v of Object.values(objeto)) describirImagenes(v, propia);
 }
 
 const mensaje: z.core.$ZodErrorMap = (i) => {

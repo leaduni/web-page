@@ -3,7 +3,7 @@ import { documento } from '../../cms/fuente';
 import { Image } from 'astro:assets';
 import Trophy from '@lucide/astro/icons/trophy';
 import Button from '../ui/Button.astro';
-import fotoLocal from '../../assets/fotos/equipo-microsoft-1.jpeg';
+import fotoLocal from '../../assets/fotos/portada-quienes-somos.jpg';
 import ImagenCms from '../ui/ImagenCms.astro';
 
 const { quienes_somos: s } = await documento(Astro.locals, 'inicio');
@@ -14,8 +14,9 @@ const destacado = oraciones?.[1] ?? s.texto;
 const detalle = oraciones?.[2];
 const claseFoto =
   'foto-equipo aspect-[4/5] w-full object-cover sm:aspect-[16/10] lg:aspect-[21/10]';
-const anchos = [640, 1000, 1400, 1800];
-const tamanos = '(min-width: 1408px) 1328px, 96vw';
+const anchos = [640, 1000, 1400, 1800, 2700];
+// En celular la foto se recorta en vertical, así que se pinta más ancha que la pantalla.
+const tamanos = '(min-width: 1408px) 1328px, (min-width: 640px) 96vw, 190vw';
 ---
 
 <!--
@@ -32,14 +33,14 @@ const tamanos = '(min-width: 1408px) 1328px, 96vw';
         ) : (
           <Image
             src={fotoLocal}
-            alt="Equipo de LEAD UNI con polos de la organización frente al letrero de Microsoft"
+            alt="Equipo de LEAD UNI con la copa de los LEAD Games 2026"
             widths={anchos}
             sizes={tamanos}
-            class={claseFoto}
+            class:list={[claseFoto, 'object-[50%_45%]']}
           />
         )}
         <span
-          class="absolute inset-0 bg-[linear-gradient(to_top,var(--color-noche)_0%,rgb(10_9_43/0.55)_35%,transparent_65%),linear-gradient(to_right,rgb(10_9_43/0.7),transparent_55%)]"
+          class="absolute inset-0 bg-[linear-gradient(to_top,var(--color-noche)_0%,rgb(10_9_43/0.55)_35%,transparent_65%),linear-gradient(to_right,rgb(10_9_43/0.3),transparent_55%)]"
           aria-hidden="true"
         ></span>
 
@@ -92,12 +93,12 @@ const tamanos = '(min-width: 1408px) 1328px, 96vw';
       )}
     </div>
 
-    <div class="mt-12 grid gap-8 px-6 sm:px-10 md:mt-16 lg:grid-cols-2 lg:items-start lg:gap-0 lg:px-14">
-      <p class="font-display text-[clamp(1.6rem,1.1rem+1.6vw,2.6rem)] leading-[1.2] font-normal text-white lg:pr-16">
+    <div class="mt-12 grid gap-8 px-6 sm:px-10 md:mt-16 lg:grid-cols-2 lg:gap-0 lg:px-14">
+      <p class="font-display text-[clamp(1.6rem,1.1rem+1.6vw,2.6rem)] leading-[1.2] font-normal text-balance text-white lg:self-center lg:pr-16">
         {destacado}
       </p>
-      <div class="border-t border-white/15 pt-8 lg:border-t-0 lg:border-l lg:py-2 lg:pl-16">
-        <p class="max-w-md text-destacado text-white/70">{detalle}</p>
+      <div class="border-t border-white/15 pt-8 lg:flex lg:flex-col lg:justify-center lg:border-t-0 lg:border-l lg:py-2 lg:pl-16">
+        <p class="max-w-xl text-destacado text-balance text-white/70">{detalle}</p>
         <div class="mt-8">
           {s.boton && (
             <Button href={s.boton.url} variante="secundario">

@@ -8,6 +8,23 @@
 }
 
 @layer components {
+  .contenedor {
+    @apply @container mx-auto w-full max-w-[100rem] px-5 py-8 lg:px-8;
+  }
+  /* Menú, lista y ficha, una al lado de la otra. En escritorio cada una se desplaza por su
+     cuenta y la página no se mueve. */
+  .columnas {
+    @apply lg:grid lg:h-dvh lg:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)];
+  }
+  .columna-lista {
+    @apply bg-morado/30 border-white/10 lg:relative lg:overflow-y-auto lg:overscroll-contain lg:border-r;
+  }
+  .columna-cabecera {
+    @apply bg-noche z-10 border-b border-white/10 px-5 py-5 lg:sticky lg:top-0;
+  }
+  .columna-ficha {
+    @apply @container relative min-w-0 px-5 py-8 lg:overflow-y-auto lg:overscroll-contain lg:px-8 lg:pb-0;
+  }
   .superficie {
     @apply bg-morado/55 overflow-hidden rounded-2xl border border-white/10;
   }
@@ -16,6 +33,20 @@
   }
   .fila {
     @apply flex min-h-16 items-center gap-4 px-4 py-3 transition-colors duration-200 hover:bg-white/6 focus-visible:-outline-offset-2;
+  }
+  /* Solo se nota si la ficha siguiente tarda. */
+  .columna-ficha[aria-busy='true'] {
+    @apply opacity-50 transition-opacity delay-300 duration-200;
+  }
+  .fila[aria-current='page'] {
+    @apply bg-white/12;
+  }
+  .fila-estado {
+    @apply inline-flex items-center gap-1.5;
+  }
+  .fila-estado::before {
+    content: '';
+    @apply size-1.5 rounded-full bg-current;
   }
   .fila-marca {
     @apply grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-white/8 text-white/80;
@@ -34,7 +65,7 @@
     @apply mr-3 cursor-pointer rounded-full border-0 bg-white/12 px-4 py-1.5 font-semibold text-white;
   }
   input[type='color'].campo {
-    @apply h-12 w-28 cursor-pointer p-1.5;
+    @apply h-12 w-20 cursor-pointer p-1.5;
   }
   input[type='checkbox'] {
     @apply size-5 shrink-0 cursor-pointer;
@@ -62,6 +93,66 @@
   }
   .elemento {
     @apply bg-noche/70 rounded-xl border border-white/10 p-4;
+  }
+
+  /* Una foto con sus botones debajo. En la ficha ocupa media fila, junto a otros campos. */
+  .par {
+    @apply grid gap-5 @2xl:col-span-2 @2xl:grid-cols-2;
+  }
+  .par > .campo-imagen {
+    @apply self-start;
+  }
+  /* El texto más largo se estira para que la columna termine a la altura de la foto. */
+  .par > div,
+  .crece,
+  .crece > label {
+    @apply flex! flex-col;
+  }
+  .crece,
+  .crece > label,
+  .crece textarea {
+    @apply grow;
+  }
+  .crece textarea {
+    @apply min-h-36;
+  }
+  /* Campos cortos en una fila; el color y el orden ocupan solo lo que necesitan. */
+  .fila-campos {
+    @apply flex flex-wrap items-start gap-5 @2xl:col-span-2;
+  }
+  .fila-campos > div {
+    @apply min-w-0 grow basis-full @2xl:basis-0;
+  }
+  /* La ayuda no cabe bajo un campo tan corto; queda para lectores de pantalla. */
+  .fila-campos > div > p:not(.text-lead) {
+    @apply sr-only;
+  }
+  .fila-campos > div:has([type='color'], [name='orden']) {
+    @apply w-20 flex-none;
+  }
+  input[name='orden'].campo {
+    @apply w-20;
+  }
+  .campos > .campo-imagen {
+    @apply @2xl:col-span-1;
+  }
+  .galeria {
+    @apply grid grid-cols-2 gap-3 @lg:grid-cols-3 @3xl:grid-cols-4 @5xl:grid-cols-5;
+  }
+  .galeria .elemento {
+    @apply p-2;
+  }
+  .galeria .previa {
+    @apply aspect-[3/2];
+  }
+  .anadir-foto {
+    @apply grid min-h-32 cursor-pointer place-items-center rounded-xl border-2 border-dashed border-white/25 text-white/70 transition-colors duration-200 hover:border-white/60 hover:bg-white/5 hover:text-white;
+  }
+  .previa {
+    @apply bg-noche relative grid aspect-[5/3] place-items-center overflow-hidden rounded-xl border border-white/10 text-white/40;
+  }
+  .previa img {
+    @apply bg-noche absolute inset-0 size-full object-cover;
   }
 
   .fila-simple {
@@ -99,21 +190,58 @@
     @apply mt-6 grid gap-6;
   }
   .campos {
-    @apply grid content-start items-start gap-5 lg:grid-cols-2;
+    @apply grid content-start items-start gap-5 @2xl:grid-cols-2;
   }
   .campos > :has(textarea),
   .campos > fieldset,
   .campos > legend,
   .campos > p {
-    @apply lg:col-span-2;
+    @apply @2xl:col-span-2;
   }
 
   /* Una casilla junto a un campo se alinea con su caja, no con su rótulo. */
   .campos > div:has(> label > input[type='checkbox']) {
-    @apply lg:self-end;
+    @apply @2xl:self-end;
   }
   .campos > div > label:has(> input[type='checkbox']) {
     @apply min-h-12;
+  }
+
+  /* Convocatorias: al abrir una, aparecen su texto y su fecha. */
+  .convocatoria-fila {
+    @apply px-4 py-3;
+  }
+  .convocatoria-detalle {
+    @apply mt-3 grid gap-5 pb-3 @2xl:grid-cols-[minmax(0,1fr)_14rem] @2xl:pl-15;
+  }
+  .convocatoria-fila:not(:has(.interruptor:checked)) :is(.convocatoria-detalle, .si-abierta),
+  .convocatoria-fila:has(.interruptor:checked) .si-cerrada {
+    @apply hidden;
+  }
+  .interruptor {
+    @apply relative h-7! w-12! appearance-none rounded-full bg-white/20 transition-colors duration-200;
+  }
+  .interruptor::after {
+    content: '';
+    @apply absolute top-1 left-1 size-5 rounded-full bg-white transition-transform duration-200 motion-reduce:transition-none;
+  }
+  .interruptor:checked {
+    @apply bg-lead-boton;
+  }
+  .interruptor:checked::after {
+    @apply translate-x-5;
+  }
+  .datos {
+    @apply grid gap-x-8 gap-y-4 @2xl:grid-cols-2 @5xl:grid-cols-4;
+  }
+  .datos dt {
+    @apply text-sm text-white/65;
+  }
+  .datos dd {
+    @apply mt-0.5 wrap-anywhere;
+  }
+  .datos a {
+    @apply underline decoration-white/40 underline-offset-4 hover:decoration-white;
   }
 
   .aviso {
@@ -147,4 +275,9 @@
   .barra-guardar {
     @apply bg-noche/92 sticky bottom-0 z-10 -mx-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-5 py-3 backdrop-blur lg:-mx-8 lg:px-8;
   }
+}
+
+/* Lo que tapa la silueta de carga. */
+[data-oculto] {
+  display: none !important;
 }

@@ -1,5 +1,5 @@
 // También se usa en el navegador: no importar aquí astro:content ni imágenes.
-import type { Evento } from '../cms/esquemas';
+import type { Evento, Pilar } from '../cms/esquemas';
 
 type FechaEvento = Pick<Evento, 'fecha' | 'solo_mes'>;
 
@@ -34,3 +34,13 @@ export function formatearFechaLarga(iso: string, soloMes = false): string {
     year: 'numeric',
   });
 }
+
+/** AAAA-MM-DD de hoy en Lima. */
+export const hoyEnLima = (ahora = new Date()) =>
+  new Date(ahora.getTime() - 5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+/** Abierta en el panel y sin haber pasado su último día. La base aplica la misma regla. */
+export const convocatoriaAbierta = (
+  p: Pick<Pilar, 'convocatoria_abierta' | 'convocatoria_cierre'>,
+  hoy = hoyEnLima(),
+) => p.convocatoria_abierta && (!p.convocatoria_cierre || p.convocatoria_cierre >= hoy);

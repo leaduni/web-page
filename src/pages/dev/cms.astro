@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import ImagenCms from '../../components/ui/ImagenCms.astro';
-import { hayConexion } from '../../cms/cargador';
+import { hayConexion } from '../../cms/publica';
 import { obtenerDocumento, porFechaDesc } from '../../cms/contenido';
 
 const [pilares, eventos, aliados, logros, testimonios, preguntas] = await Promise.all([

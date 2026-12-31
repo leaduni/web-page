@@ -1,0 +1,172 @@
+---
+/** Abre o cierra la convocatoria de cada pilar. */
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Check from '@lucide/astro/icons/check';
+import Panel from '../../layouts/Panel.astro';
+import IconoPilar from '../../components/ui/IconoPilar.astro';
+import { pilar as esquema } from '../../cms/esquemas';
+import { validar } from '../../cms/formulario';
+import { hoyEnLima } from '../../utils/fechas';
+
+export const prerender = false;
+
+const { supabase } = Astro.locals;
+const { data, error: falloCarga } = await supabase
+  .from('pilares')
+  .select('*')
+  .eq('estado', 'publicado')
+  .order('orden');
+const pilares = data ?? [];
+// Sin la columna, la migración todavía no se ejecutó en Supabase.
+const sinPreparar = pilares.length > 0 && !('convocatoria_abierta' in pilares[0]);
+
+const forma = esquema.pick({
+  convocatoria_abierta: true,
+  convocatoria_texto: true,
+  convocatoria_cierre: true,
+});
+const errores: Record<string, string> = {};
+let fallo = '';
+
+if (Astro.request.method === 'POST' && !sinPreparar && !falloCarga) {
+  const datos = await Astro.request.formData();
+  const texto = (n: string) =>
+    String(datos.get(n) ?? '')
+      .replace(/\r\n/g, '\n')
+      .trim() || null;
+  const cambios = [];
+  for (const p of pilares) {
+    // Un pilar publicado mientras esta pantalla estaba abierta no viene en el formulario.
+    if (!datos.has(`${p.id}.texto`)) continue;
+    const nuevo = {
+      convocatoria_abierta: datos.has(`${p.id}.abierta`),
+      convocatoria_texto: texto(`${p.id}.texto`),
+      convocatoria_cierre: texto(`${p.id}.cierre`),
+    };
+    const igual = Object.entries(nuevo).every(([k, v]) => (p[k as keyof typeof p] ?? null) === v);
+    Object.assign(p, nuevo);
+    if (igual) continue;
+    const mal = Object.values(validar(forma, nuevo).errores)[0];
+    if (mal) errores[p.id] = mal;
+    else if (nuevo.convocatoria_abierta && (nuevo.convocatoria_cierre ?? '9999') < hoyEnLima()) {
+      errores[p.id] = 'La fecha de cierre ya pasó. Cámbiala o déjala vacía.';
+    }
+    cambios.push({ id: p.id, nuevo });
+  }
+  if (Object.keys(errores).length === 0) {
+    const guardados = await Promise.all(
+      cambios.map(({ id, nuevo }) =>
+        supabase.from('pilares').update(nuevo).eq('id', id).select('id'),
+      ),
+    );
+    if (guardados.every((g) => g.data?.length)) return Astro.redirect('/cms/convocatorias?ok=1');
+    fallo = 'No se pudo guardar todo. Intenta de nuevo.';
+  }
+}
+const hayError = Boolean(fallo) || Object.keys(errores).length > 0;
+---
+
+<Panel title="Convocatorias">
+  <h1 class="text-titulo font-semibold tracking-[-0.02em]">Convocatorias</h1>
+  {Astro.url.searchParams.has('ok') && !hayError && (
+    <p role="status" class="aviso aviso-ok">
+      <Check class="size-5 shrink-0" aria-hidden="true" />
+      <span>
+        Guardado. Para que se vea en la web, pulsa <strong>Publicar</strong> en{' '}
+        <a href="/cms" class="underline underline-offset-4">
+          Inicio
+        </a>
+        .
+      </span>
+    </p>
+  )}
+  {hayError && (
+    <p role="alert" class="aviso aviso-error">
+      {fallo || 'Revisa los pilares marcados.'}
+    </p>
+  )}
+  {falloCarga ? (
+    <p role="alert" class="aviso aviso-error">
+      No se pudo cargar. Recarga la página.
+    </p>
+  ) : sinPreparar ? (
+    <p role="alert" class="aviso aviso-error">
+      Falta preparar la base: ejecuta la migración convocatoria_pilares en Supabase.
+    </p>
+  ) : pilares.length === 0 ? (
+    <p class="mt-6 text-white/75">Publica un pilar para abrir su convocatoria.</p>
+  ) : (
+    <form method="post" class="editor" data-sin-guardar={hayError || undefined}>
+      <ul class="superficie filas">
+        {pilares.map((p) => (
+          <li class="convocatoria-fila">
+            <div class="flex min-w-0 items-center gap-4">
+              <span class="fila-marca" style={`background:${p.color}`}>
+                <IconoPilar
+                  icono={p.icono as Parameters<typeof IconoPilar>[0]['icono']}
+                  class="size-6 text-white"
+                />
+              </span>
+              <label class="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center justify-between gap-4">
+                <span class="min-w-0 font-medium wrap-anywhere">{p.nombre}</span>
+                <span class="flex shrink-0 items-center gap-3">
+                  <span class="text-sm text-white/70" aria-hidden="true">
+                    <span class="si-abierta">Abierta</span>
+                    <span class="si-cerrada">Cerrada</span>
+                  </span>
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    class="interruptor"
+                    name={`${p.id}.abierta`}
+                    checked={p.convocatoria_abierta}
+                  />
+                </span>
+              </label>
+            </div>
+            <div class="convocatoria-detalle">
+              <label>
+                Qué buscan (opcional)
+                <textarea
+                  class="campo"
+                  name={`${p.id}.texto`}
+                  rows="3"
+                  maxlength="600"
+                  set:text={p.convocatoria_texto ?? ''}
+                />
+              </label>
+              <div>
+                <label>
+                  Último día (opcional)
+                  <input
+                    class="campo"
+                    type="date"
+                    name={`${p.id}.cierre`}
+                    value={p.convocatoria_cierre ?? ''}
+                  />
+                </label>
+                <a
+                  href={`/cms/vista/convocatoria/${p.slug}`}
+                  target="_blank"
+                  class="enlace-suave mt-2"
+                >
+                  Ver la página
+                  <ArrowUpRight class="size-4" aria-hidden="true" />
+                  <span class="sr-only">(se abre en otra pestaña)</span>
+                </a>
+              </div>
+            </div>
+            {errores[p.id] && <p class="mt-3 text-sm text-lead">{errores[p.id]}</p>}
+          </li>
+        ))}
+      </ul>
+      <div class="barra-guardar justify-end">
+        <button class="boton min-h-12 px-6 sm:px-10">Guardar</button>
+      </div>
+    </form>
+  )}
+</Panel>
+
+<script>
+  import '../../cms/panel-cliente';
+</script>

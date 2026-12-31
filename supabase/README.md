@@ -4,18 +4,22 @@ Base de datos, inicio de sesión e imágenes del CMS (WEB-6). Un solo proyecto e
 
 - `migrations/`: tablas, roles, reglas de acceso (RLS) y la carpeta `imagenes`.
 - `seed.sql`: contenido inicial, tomado de `src/data/`.
+- `contenido-2026.sql`: eventos con fotos y pilares reales. Se ejecuta después de publicar el código que incluye las fotos.
+- `logros-2025.sql`: los dos logros de 2025 que faltaban en el anterior.
 - `plantillas.sql`: contenido de ejemplo en borrador, mientras llega el real.
 - `../src/cms/esquemas.ts`: campos y límites de largo, compartidos con Astro y el panel.
 - `../src/cms/database.types.ts`: tipos generados (`npm run db:types`).
 
 ## Permisos
 
-| Acción                         | Público | Editor | Admin |
-| ------------------------------ | ------- | ------ | ----- |
-| Leer lo publicado              | Sí      | Sí     | Sí    |
-| Leer borradores                | No      | Sí     | Sí    |
-| Crear y editar, subir imágenes | No      | Sí     | Sí    |
-| Borrar, ver y cambiar roles    | No      | No     | Sí    |
+| Acción                         | Público              | Editor | Admin |
+| ------------------------------ | -------------------- | ------ | ----- |
+| Leer lo publicado              | Sí                   | Sí     | Sí    |
+| Leer borradores                | No                   | Sí     | Sí    |
+| Crear y editar, subir imágenes | No                   | Sí     | Sí    |
+| Borrar, ver y cambiar roles    | No                   | No     | Sí    |
+| Enviar una postulación         | Solo si está abierta | Sí     | Sí    |
+| Leer postulaciones y marcarlas | No                   | Sí     | Sí    |
 
 ## Preparar un proyecto
 

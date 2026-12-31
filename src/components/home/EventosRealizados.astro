@@ -93,9 +93,11 @@ const lista = (await coleccion(Astro.locals, 'eventos'))
             >
               {foto && (
                 <>
+                  {/* La foto suele ser horizontal y llena el alto del afiche: se pinta a casi el
+                      doble del ancho de la tarjeta (clamp(16rem, 24vw, 21rem)) y se recorta. */}
                   <ImagenCms
                     imagen={foto}
-                    sizes="(min-width: 768px) 360px, 80vw"
+                    sizes="clamp(30rem, 45vw, 40rem)"
                     class="absolute inset-0 -z-20 size-full object-cover transition duration-700 ease-out-expo group-hover:scale-105"
                   />
                   <span
@@ -109,7 +111,7 @@ const lista = (await coleccion(Astro.locals, 'eventos'))
                   icono={pilar.icono}
                   class:list={[
                     'absolute -right-10 -bottom-10 -z-10 size-56 stroke-[1.1]',
-                    claro ? 'text-[color:var(--pilar)] opacity-15' : 'text-white/12',
+                    claro ? 'text-[color:var(--pilar)] opacity-15' : 'text-white opacity-12',
                   ]}
                 />
               )}
@@ -414,22 +416,29 @@ const lista = (await coleccion(Astro.locals, 'eventos'))
     transform: scaleX(0.04);
   }
 
-  /* Los afiches entran al carrusel creciendo desde la derecha. */
+  /* Los afiches crecen al entrar por la derecha y se achican igual al salir por la izquierda. */
   @supports (animation-timeline: view(inline)) {
     @media (prefers-reduced-motion: no-preference) {
       .afiche-item {
-        animation: entrar linear both;
+        animation: recorrer linear both;
         animation-timeline: view(inline);
-        animation-range: entry 0% entry 80%;
       }
-      @keyframes entrar {
-        from {
+      @keyframes recorrer {
+        entry 0% {
           opacity: 0.35;
           scale: 0.9;
         }
-        to {
+        entry 80% {
           opacity: 1;
           scale: 1;
+        }
+        exit 20% {
+          opacity: 1;
+          scale: 1;
+        }
+        exit 100% {
+          opacity: 0.35;
+          scale: 0.9;
         }
       }
     }

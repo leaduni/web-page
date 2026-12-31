@@ -9,9 +9,11 @@ import icono from '../assets/icono-lead.png';
 
 interface Props {
   title: string;
+  /** Lista y ficha lado a lado, de borde a borde (en celular, una a la vez). */
+  columnas?: boolean;
 }
 
-const { title } = Astro.props;
+const { title, columnas = false } = Astro.props;
 const { miembro } = Astro.locals;
 ---
 
@@ -54,8 +56,10 @@ const { miembro } = Astro.locals;
         </header>
       </>
     )}
-    <main class="mx-auto w-full max-w-[100rem] min-w-0 px-5 py-8 lg:px-8">
-      <slot />
+    <main class="min-w-0">
+      <div class={columnas ? 'columnas' : 'contenedor'}>
+        <slot />
+      </div>
     </main>
     {miembro && <Esqueleto />}
   </body>

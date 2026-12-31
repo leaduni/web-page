@@ -8,9 +8,9 @@ Repositorio de la nueva web de LEAD UNI. El sitio se está reconstruyendo desde 
 
 | Página   | Contenido                                                                                                          |
 | -------- | ------------------------------------------------------------------------------------------------------------------ |
-| Inicio   | Portada, quiénes somos, los 8 pilares, próximos eventos, galería, aliados, testimonios y cierre                    |
+| Inicio   | Portada, quiénes somos, los 7 pilares, próximos eventos, galería, aliados, testimonios y cierre                    |
 | Nosotros | Historia, misión, valores, la red LEAD, cifras y logros                                                            |
-| Pilares  | Los 8 pilares y una página por cada uno con sus eventos                                                            |
+| Pilares  | Los 7 pilares y una página por cada uno con sus eventos                                                            |
 | Eventos  | Próximos y pasados, con filtro por pilar; cada evento tiene su página con registro y, al terminar, fotos y resumen |
 | Únete    | Unirse a la comunidad o postular al equipo, con requisitos y preguntas frecuentes                                  |
 | Contacto | Formulario, correo y redes                                                                                         |

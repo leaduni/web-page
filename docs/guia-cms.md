@@ -8,19 +8,27 @@ El panel está en la dirección de la web seguida de `/cms`. Se entra con **Cont
 2. **Vista previa** (en el menú lateral; en celular, dentro de **Menú**) muestra la web con los cambios guardados, incluidos los borradores. Puedes recorrer todas sus páginas.
 3. **Publicar** (en el inicio del panel) lleva a la web todo lo que esté en estado **Publicado**. Tarda unos 2 minutos.
 
-Un registro en estado **Borrador** no sale en la web. Las páginas y ajustes (convocatoria, cifras y demás) no tienen borrador: se publican con el siguiente **Publicar**.
+Un registro en estado **Borrador** no sale en la web. Las páginas y ajustes (textos, buscadores y demás) no tienen borrador: se publican con el siguiente **Publicar**.
 
 ![Inicio del panel](guia/inicio.png)
 
+## Moverse por el panel
+
+En **Eventos**, **Pilares** y las demás secciones de contenido, la lista queda junto al menú y lo que elijas se abre a su lado. Así puedes pasar de uno a otro sin volver atrás. En celular se ve primero la lista y luego la ficha.
+
+Los borradores salen siempre arriba de la lista, para revisarlos o borrarlos.
+
+Si cambias de ficha sin guardar, el panel te avisa antes de perder los cambios.
+
 ## Crear un evento
 
-1. Entra en **Eventos** y pulsa **Crear**.
+1. Entra en **Eventos** y pulsa **Crear evento**.
 
    ![Lista de eventos](guia/lista.png)
 
 2. Completa como mínimo **Título**, **Fecha** y **Resumen**.
 3. Si solo sabes el mes, marca **Mostrar solo el mes**.
-4. Añade la foto y describe lo que se ve en ella. Acepta JPG, PNG, WebP o AVIF de hasta 4 MB.
+4. Añade la **Foto de portada**; las demás van en **Galería**. Acepta JPG, PNG, WebP o AVIF de hasta 4 MB.
 5. Deja el estado en **Borrador** y pulsa **Guardar**.
 6. Cuando esté listo, cambia el estado a **Publicado**, guarda y pulsa **Publicar**.
 
@@ -30,36 +38,32 @@ La portada muestra los 10 eventos más recientes que ya ocurrieron. Los próximo
 
 ## Completar el resumen de un evento
 
-Después del evento, ábrelo desde **Eventos** y rellena **Asistentes**, **Cómo nos fue**, **Ponentes** y **Galería**. En ponentes y galería, pulsa **Añadir** por cada persona o foto.
+Abre el evento desde **Eventos** y rellena **Descripción**, **Asistentes** y **Galería**. En la galería, pulsa el recuadro **+** por cada foto. La portada no va en la galería.
 
 ![Resumen del evento](guia/resumen.png)
 
 Si las fotos pesan demasiado juntas, guarda con unas pocas y añade el resto después.
 
-## Abrir o cerrar la convocatoria
+## Abrir o cerrar la convocatoria de un pilar
 
-1. Entra en **Convocatoria**.
-2. Para abrirla, marca **Convocatoria abierta** y completa fechas, enlace del formulario y requisitos. Para cerrarla, desmárcala.
-3. Guarda y publica.
+1. Entra en **Convocatorias**. Salen los pilares publicados.
+2. Activa el interruptor del pilar. Si quieres, escribe qué buscan y el último día para postular (ese día todavía se puede). Para cerrarla, desactívalo.
+3. Guarda y pulsa **Publicar** en **Inicio**.
 
-![Convocatoria](guia/convocatoria.png)
+![Convocatorias](guia/convocatoria.png)
 
-Mientras está abierta, sus datos se ven en la página **Únete**.
+Cada pilar tiene su página: `/convocatoria/` y la dirección web del pilar, por ejemplo `/convocatoria/liderazgo`. Las abiertas salen también en **Únete** y con un botón en la página del pilar. Al cerrar una, deja de recibir postulaciones apenas guardas, aunque el botón siga a la vista hasta publicar.
 
-## Cambiar las cifras
+## Revisar las postulaciones
 
-1. Entra en **Cifras**.
-2. Pulsa **Añadir** y escribe el valor y la etiqueta. Se admiten hasta 8.
-3. Guarda y publica.
+En **Postulaciones** están las respuestas del formulario, con las nuevas arriba. Abre una para ver sus datos y escribirle por correo o WhatsApp, y márcala como revisada. Solo un admin puede borrarlas. No llega ningún aviso: hay que entrar a mirar.
 
-![Cifras](guia/cifras.png)
-
-Las cifras se ven en las páginas **Nosotros** y **Aliados**.
+Son datos personales: no los compartas fuera del equipo y borra los que ya no se necesiten.
 
 ## Cambiar los aliados
 
-1. Entra en **Aliados** y pulsa **Crear**, o elige uno para editarlo.
-2. Completa el nombre, sube el logo y describe la imagen.
+1. Entra en **Aliados** y pulsa **Crear aliado**, o elige uno para editarlo.
+2. Completa el nombre y sube el logo.
 3. **Orden**: el número menor sale primero.
 4. Deja el estado en **Publicado**, guarda y publica.
 

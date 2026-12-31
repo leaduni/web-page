@@ -215,12 +215,16 @@ export type Database = {
           actualizado_en: string;
           actualizado_por: string | null;
           color: string;
+          convocatoria_abierta: boolean;
+          convocatoria_cierre: string | null;
+          convocatoria_texto: string | null;
           creado_en: string;
           descripcion: string;
           descripcion_larga: string | null;
           estado: Database['public']['Enums']['estado_contenido'];
           icono: string;
           id: string;
+          imagen: Json | null;
           lider_foto: Json | null;
           lider_nombre: string | null;
           nombre: string;
@@ -232,12 +236,16 @@ export type Database = {
           actualizado_en?: string;
           actualizado_por?: string | null;
           color: string;
+          convocatoria_abierta?: boolean;
+          convocatoria_cierre?: string | null;
+          convocatoria_texto?: string | null;
           creado_en?: string;
           descripcion: string;
           descripcion_larga?: string | null;
           estado?: Database['public']['Enums']['estado_contenido'];
           icono: string;
           id?: string;
+          imagen?: Json | null;
           lider_foto?: Json | null;
           lider_nombre?: string | null;
           nombre: string;
@@ -248,12 +256,16 @@ export type Database = {
           actualizado_en?: string;
           actualizado_por?: string | null;
           color?: string;
+          convocatoria_abierta?: boolean;
+          convocatoria_cierre?: string | null;
+          convocatoria_texto?: string | null;
           creado_en?: string;
           descripcion?: string;
           descripcion_larga?: string | null;
           estado?: Database['public']['Enums']['estado_contenido'];
           icono?: string;
           id?: string;
+          imagen?: Json | null;
           lider_foto?: Json | null;
           lider_nombre?: string | null;
           nombre?: string;
@@ -261,6 +273,57 @@ export type Database = {
           slug?: string;
         };
         Relationships: [];
+      };
+      postulaciones: {
+        Row: {
+          carrera: string;
+          ciclo: string;
+          codigo: string;
+          correo: string;
+          creado_en: string;
+          id: string;
+          motivo: string;
+          nombre: string;
+          pilar: string;
+          revisada: boolean;
+          whatsapp: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          carrera: string;
+          ciclo: string;
+          codigo: string;
+          correo: string;
+          creado_en?: string;
+          id?: string;
+          motivo: string;
+          nombre: string;
+          pilar: string;
+          revisada?: boolean;
+          whatsapp: string;
+        };
+        Update: {
+          carrera?: string;
+          ciclo?: string;
+          codigo?: string;
+          correo?: string;
+          creado_en?: string;
+          id?: string;
+          motivo?: string;
+          nombre?: string;
+          pilar?: string;
+          revisada?: boolean;
+          whatsapp?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'postulaciones_pilar_fkey';
+            columns: ['pilar'];
+            isOneToOne: false;
+            referencedRelation: 'pilares';
+            referencedColumns: ['slug'];
+          },
+        ];
       };
       preguntas: {
         Row: {

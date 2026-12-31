@@ -1,27 +1,21 @@
 import type { Loader } from 'astro/loaders';
+import { clavesDocumento, type ClaveDocumento } from './esquemas';
+import { cabecerasPublicas, direccionTabla, hayConexion } from './publica';
 import { documentosRespaldo, respaldo } from './respaldo';
 
 type Fila = Record<string, unknown>;
-
-const url = import.meta.env.PUBLIC_SUPABASE_URL;
-const clave = import.meta.env.PUBLIC_SUPABASE_KEY;
-export const hayConexion = Boolean(url && clave);
 
 // El proyecto no incluye los tipos de Node.
 const entorno =
   (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
 
 async function consultar(tabla: string, orden: string): Promise<Fila[]> {
-  const direccion = new URL(`/rest/v1/${tabla}`, url);
+  const direccion = direccionTabla(tabla);
   direccion.searchParams.set('select', '*');
   direccion.searchParams.set('estado', 'eq.publicado');
   direccion.searchParams.set('order', orden);
 
-  const headers: Record<string, string> = { apikey: clave! };
-  // La clave "anon" antigua es un JWT y también va como Authorization.
-  if (!clave!.startsWith('sb_publishable_')) headers.Authorization = `Bearer ${clave}`;
-
-  const respuesta = await fetch(direccion, { headers });
+  const respuesta = await fetch(direccion, { headers: cabecerasPublicas() });
   if (!respuesta.ok) {
     throw new Error(
       `Supabase respondió ${respuesta.status} en "${tabla}": ${await respuesta.text()}`,
@@ -71,7 +65,10 @@ export const documentosCms = () =>
     'documentos',
     async () =>
       hayConexion
-        ? consultar('documentos', 'clave.asc')
+        ? // La base puede guardar documentos que esta versión ya no usa.
+          (await consultar('documentos', 'clave.asc')).filter((d) =>
+            clavesDocumento.includes(d.clave as ClaveDocumento),
+          )
         : Object.entries(documentosRespaldo).map(([clave, contenido]) => ({ clave, contenido })),
     (fila) => [String(fila.clave), { clave: fila.clave, contenido: fila.contenido }],
   );

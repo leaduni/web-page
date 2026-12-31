@@ -1,5 +1,4 @@
 const etiquetas: Record<string, string> = {
-  abierta: 'Convocatoria abierta',
   aliados: 'Aliados',
   beneficios: 'Beneficios',
   boton: 'Botón',
@@ -41,7 +40,6 @@ const etiquetas: Record<string, string> = {
   quienes_somos: 'Quiénes somos',
   red_lead: 'Red LEAD',
   redes: 'Redes sociales',
-  requisitos: 'Requisitos',
   sello: 'Sello',
   testimonios: 'Testimonios',
   texto: 'Texto',
@@ -59,12 +57,23 @@ export function etiquetaDe(clave: string, tipo: string) {
   return etiquetas[clave] ?? clave;
 }
 
+/** Documentos que se editan en el panel. Sin `cifras`: por ahora no se usan. */
 export const nombresDocumento = {
   configuracion: 'Configuración del sitio',
   inicio: 'Página de inicio',
-  cifras: 'Cifras',
   nosotros: 'Nosotros',
   unete: 'Únete',
-  convocatoria: 'Convocatoria',
   seo: 'Buscadores (SEO)',
 } as const;
+
+/** Íconos de los pilares, como se leen en el panel. */
+export const nombresIcono: Record<string, string> = {
+  compass: 'Brújula',
+  laptop: 'Laptop',
+  briefcase: 'Maletín',
+  handshake: 'Apretón de manos',
+  star: 'Estrella',
+  rocket: 'Cohete',
+  puzzle: 'Rompecabezas',
+  megaphone: 'Megáfono',
+};

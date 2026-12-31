@@ -43,8 +43,12 @@ export const pilar = z.object({
   descripcion_larga: textoOpcional(3000),
   icono: z.enum(iconosPilar),
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Color en formato #RRGGBB'),
+  imagen: imagen.nullish(),
   lider_nombre: textoOpcional(80),
   lider_foto: imagen.nullish(),
+  convocatoria_abierta: z.boolean().default(false),
+  convocatoria_texto: textoOpcional(600),
+  convocatoria_cierre: z.string().nullish(),
 });
 export type Pilar = z.infer<typeof pilar>;
 
@@ -199,16 +203,32 @@ export const unete = z.object({
 });
 export type Unete = z.infer<typeof unete>;
 
-export const convocatoria = z.object({
-  abierta: z.boolean(),
-  titulo: textoOpcional(80),
-  texto: textoOpcional(600),
-  inicio: z.string().nullish(),
-  cierre: z.string().nullish(),
-  formulario_url: enlace.nullish(),
-  requisitos: z.array(texto(200)).default([]),
+export const ciclos = [...Array.from({ length: 10 }, (_, i) => `${i + 1}`), 'Egresado'] as const;
+
+/** Formulario de /convocatoria/<pilar>. Los mensajes los lee quien postula. */
+const respuesta = (max: number, falta: string) =>
+  z
+    .string(falta)
+    .trim()
+    .min(1, falta)
+    .max(max, `Hay una respuesta demasiado larga: el máximo es ${max} caracteres.`);
+export const postulacion = z.object({
+  pilar: slug,
+  nombre: respuesta(100, 'Escribe tu nombre.'),
+  correo: respuesta(200, 'Escribe tu correo.').pipe(z.email('Revisa tu correo.')),
+  whatsapp: z
+    .string('Escribe tu WhatsApp.')
+    .transform((t) => t.replace(/[\s().-]/g, ''))
+    .pipe(z.string().regex(/^\+?\d{9,15}$/, 'Revisa tu WhatsApp: debe tener al menos 9 dígitos.')),
+  codigo: z
+    .string('Escribe tu código UNI.')
+    .transform((t) => t.replace(/[\s-]/g, '').toUpperCase())
+    .pipe(z.string().regex(/^[0-9A-Z]{6,12}$/, 'Revisa tu código UNI.')),
+  carrera: respuesta(80, 'Escribe tu carrera.'),
+  ciclo: z.enum(ciclos, 'Elige tu ciclo.'),
+  motivo: respuesta(1000, 'Cuéntanos por qué quieres unirte.'),
+  acepta: z.literal('on', 'Falta aceptar el uso de tus datos.'),
 });
-export type Convocatoria = z.infer<typeof convocatoria>;
 
 const seoPagina = z.object({
   titulo: textoOpcional(60),
@@ -236,7 +256,6 @@ export const documentos = {
   cifras,
   nosotros,
   unete,
-  convocatoria,
   seo,
 } as const;
 export type ClaveDocumento = keyof typeof documentos;

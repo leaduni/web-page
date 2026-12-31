@@ -1,9 +1,8 @@
 ---
 import { coleccion, documento } from '../../cms/fuente';
 import { Image } from 'astro:assets';
-import foto from '../../assets/fotos/equipo-microsoft-1.jpeg';
+import foto from '../../assets/fotos/lead-games-2026-1.jpg';
 import MosaicoPilares from '../../components/MosaicoPilares.astro';
-import Button from '../../components/ui/Button.astro';
 import Layout from '../../layouts/Layout.astro';
 
 const { pilares: textos } = await documento(Astro.locals, 'inicio');
@@ -22,14 +21,14 @@ const piezas = (await coleccion(Astro.locals, 'pilares'))
     aria-labelledby="equipo-titulo"
     class="mx-auto max-w-[104rem] px-4 pt-4 pb-16 sm:px-6 lg:pt-5"
   >
-    <div class="equipo relative isolate flex flex-col justify-end gap-8 overflow-hidden rounded-[1.75rem] p-7 sm:p-10 xl:flex-row xl:items-end xl:justify-between xl:p-14">
+    <div class="equipo relative isolate flex flex-col justify-end gap-5 overflow-hidden rounded-[1.75rem] p-7 sm:p-10 xl:flex-row xl:items-end xl:justify-between xl:gap-10 xl:p-14">
       <Image
         src={foto}
-        alt="Integrantes de LEAD UNI en Microsoft"
+        alt="Equipo de LEAD UNI con la copa de los LEAD Games 2026"
         widths={[640, 1000, 1400, 1920]}
-        sizes="(min-width: 1664px) 1616px, 100vw"
+        sizes="(min-width: 1664px) 1616px, max(100vw, 62rem)"
         quality={70}
-        class="absolute inset-0 -z-20 size-full object-cover object-[50%_40%]"
+        class="absolute inset-0 -z-20 size-full object-cover object-[50%_56%]"
       />
       <span
         class="absolute inset-0 -z-10 bg-linear-to-t from-noche/90 via-noche/65 via-40% to-transparent"
@@ -43,12 +42,9 @@ const piezas = (await coleccion(Astro.locals, 'pilares'))
         <br />
         un solo equipo
       </h2>
-      <div class="flex shrink-0 flex-col gap-4 sm:flex-row">
-        <Button href="/unete">Únete</Button>
-        <Button href="/eventos" variante="secundario">
-          Ver eventos
-        </Button>
-      </div>
+      <p class="max-w-md text-destacado text-pretty text-white/90 xl:max-w-sm xl:pb-1">
+        Cada pilar tiene su enfoque, y todos trabajamos por lo mismo: formar líderes en la UNI.
+      </p>
     </div>
   </section>
 </Layout>

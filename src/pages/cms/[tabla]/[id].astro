@@ -1,16 +1,11 @@
 ---
 import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import Check from '@lucide/astro/icons/check';
 import Trash from '@lucide/astro/icons/trash';
 import Panel from '../../../layouts/Panel.astro';
-import Campo from '../../../components/cms/Campo.astro';
-import {
-  colecciones,
-  esTabla,
-  largoMaximo,
-  leerFormulario,
-  opcionesDe,
-  type Fila,
-} from '../../../cms/panel';
+import CampoFicha from '../../../components/cms/CampoFicha.astro';
+import ListaColeccion from '../../../components/cms/ListaColeccion.astro';
+import { colecciones, esTabla, leerFormulario, type Campo, type Fila } from '../../../cms/panel';
 import { revisarImagenes, subirImagenes } from '../../../cms/formulario';
 
 export const prerender = false;
@@ -19,15 +14,31 @@ const { tabla, id } = Astro.params;
 if (!esTabla(tabla) || !id) return new Response('No encontrado', { status: 404 });
 
 const c = colecciones[tabla];
-const forma: Record<string, unknown> = c.esquema.shape;
 const { supabase, miembro } = Astro.locals;
 const nuevo = id === 'nuevo';
+// Al cambiar de ficha, la lista ya está en pantalla y no hace falta volver a pedirla.
+const soloFicha = Astro.request.headers.has('x-solo-ficha');
+
+// Se piden a la vez que la ficha, para no sumar esperas.
+const pedidoPilares = c.campos.some((x) => x.tipo === 'pilar')
+  ? supabase
+      .from('pilares')
+      .select('slug, nombre')
+      .order('orden')
+      .then(({ data }) => data ?? [])
+  : [];
 
 let actual: Fila | null = null;
 if (!nuevo) {
   const { data } = await supabase.from(tabla).select('*').eq('id', id).maybeSingle();
   if (!data) return new Response('No encontrado', { status: 404 });
   actual = data as Fila;
+}
+
+// La portada va aparte: los eventos cargados al inicio también la traían dentro de la galería.
+if (Array.isArray(actual?.galeria)) {
+  const portada = (actual.imagen as { url?: string } | null)?.url;
+  actual.galeria = actual.galeria.filter((foto) => foto?.url !== portada);
 }
 
 let valores: Fila = actual ?? { estado: 'borrador', orden: 0 };
@@ -39,9 +50,12 @@ if (Astro.request.method === 'POST') {
 
   if (datos.get('accion') === 'borrar') {
     // Las reglas de la base solo dejan borrar a admin; sin filas devueltas no se borró nada.
-    const { data } = await supabase.from(tabla).delete().eq('id', id).select('id');
+    const { data, error } = await supabase.from(tabla).delete().eq('id', id).select('id');
     if (data?.length) return Astro.redirect(`/cms/${tabla}?ok=borrado`);
-    fallo = 'No se pudo borrar. Solo admin puede borrar.';
+    fallo =
+      error?.code === '23503'
+        ? 'No se puede borrar: hay otros registros que lo usan. Déjalo en borrador.'
+        : 'No se pudo borrar. Solo admin puede borrar.';
   } else {
     const leido = leerFormulario(c, datos, actual);
     ({ valores, errores } = leido);
@@ -54,7 +68,7 @@ if (Astro.request.method === 'POST') {
         const { data, error } = nuevo
           ? await consulta.insert(fila).select('id')
           : await consulta.update(fila).eq('id', id).select('id');
-        if (data?.length) return Astro.redirect(`/cms/${tabla}?ok=guardado`);
+        if (data?.length) return Astro.redirect(`/cms/${tabla}/${data[0].id}?ok=guardado`);
         fallo =
           error?.code === '23505'
             ? 'Ya existe otro con la misma dirección web. Cambia el campo "Dirección web".'
@@ -66,138 +80,125 @@ if (Astro.request.method === 'POST') {
   }
 }
 
-const pilares = c.campos.some((x) => x.tipo === 'pilar')
-  ? ((await supabase.from('pilares').select('slug, nombre').order('orden')).data ?? [])
-  : [];
+const pilares = await pedidoPilares;
 
-const tipos = {
-  numero: 'number',
-  fecha: 'date',
-  url: 'url',
-  color: 'color',
-} as const;
-const texto = (n: string) => (valores[n] == null ? '' : String(valores[n]));
-const titulo = nuevo ? `Crear ${c.singular}` : `Editar ${c.singular}`;
+const comunes = { coleccion: c, valores, errores, pilares };
+// Una imagen ocupa media ficha, con los campos que la siguen al lado. `enFila` abre una fila.
+const bloques: { campo: Campo; resto: Campo[] }[] = [];
+for (const campo of c.campos as Campo[]) {
+  const anterior = bloques.at(-1);
+  const agrupa = anterior?.campo.tipo === 'imagen' || anterior?.campo.enFila;
+  if (agrupa && !campo.enFila && campo.tipo !== 'imagen' && campo.tipo !== 'lista') {
+    anterior!.resto.push(campo);
+  } else bloques.push({ campo, resto: [] });
+}
+const titulo = nuevo ? `Crear ${c.singular}` : String(actual![c.titulo]);
+const hayError = Boolean(fallo) || Object.keys(errores).length > 0;
+const editado =
+  typeof actual?.actualizado_en === 'string' &&
+  new Date(actual.actualizado_en).toLocaleDateString('es-PE', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'America/Lima',
+  });
 ---
 
-<Panel title={titulo}>
-  <a href={`/cms/${tabla}`} class="enlace-suave">
-    <ArrowLeft class="size-4" aria-hidden="true" />
-    {c.nombre}
-  </a>
-  <h1 class="mt-2 text-titulo font-semibold tracking-[-0.02em]">{titulo}</h1>
+<Panel title={titulo} columnas>
+  {!soloFicha && <ListaColeccion tabla={tabla} abierta={id} />}
+  <div class="columna-ficha" data-ficha>
+    <a href={`/cms/${tabla}`} class="enlace-suave mb-2 lg:hidden">
+      <ArrowLeft class="size-4" aria-hidden="true" />
+      {c.nombre}
+    </a>
+    <h1 class="text-subtitulo leading-tight font-semibold text-balance wrap-anywhere">{titulo}</h1>
+    {editado && <p class="mt-1 text-sm text-white/65">Editado el {editado}</p>}
 
-  {(fallo || Object.keys(errores).length > 0) && (
-    <p role="alert" class="aviso aviso-error">
-      {fallo || 'Revisa los campos marcados. Si elegiste una foto, vuelve a elegirla.'}
-    </p>
-  )}
+    {Astro.url.searchParams.get('ok') === 'guardado' && !hayError && (
+      <p role="status" class="aviso aviso-ok">
+        <Check class="size-5 shrink-0" aria-hidden="true" />
+        Guardado.
+      </p>
+    )}
+    {hayError && (
+      <p role="alert" class="aviso aviso-error">
+        {fallo || 'Revisa los campos marcados. Si elegiste una foto, vuelve a elegirla.'}
+      </p>
+    )}
 
-  <form method="post" enctype="multipart/form-data" class="editor">
-    <div class="superficie campos p-5">
-      {c.campos.map(({ nombre, etiqueta, tipo = 'texto', ayuda }) =>
-        tipo === 'imagen' || tipo === 'lista' ? (
-          <Campo
-            esquema={forma[nombre]}
-            ruta={nombre}
-            etiqueta={etiqueta}
-            valor={valores[nombre]}
-            errores={errores}
-          />
-        ) : (
-          <div>
-            {tipo === 'casilla' ? (
-              <label class="flex items-center gap-3">
-                <input type="checkbox" name={nombre} checked={valores[nombre] === true} />
-                {etiqueta}
-              </label>
-            ) : (
-              <label class="block">
-                {etiqueta}
-                {tipo === 'parrafo' ? (
-                  <textarea
-                    class="campo"
-                    name={nombre}
-                    rows="4"
-                    maxlength={largoMaximo(c, nombre)}
-                    set:text={texto(nombre)}
+    <form
+      method="post"
+      enctype="multipart/form-data"
+      class="editor"
+      data-sin-guardar={hayError || undefined}
+    >
+      <div class="superficie campos p-5">
+        {bloques.map(({ campo, resto }) =>
+          campo.enFila ? (
+            <div class="fila-campos">
+              {[campo, ...resto].map((otro) => (
+                <CampoFicha campo={otro} {...comunes} />
+              ))}
+            </div>
+          ) : resto.length > 0 ? (
+            <div class="par">
+              <CampoFicha {campo} {...comunes} />
+              <div class="gap-5">
+                {resto.map((otro) => (
+                  <CampoFicha
+                    campo={otro}
+                    crece={otro === resto.findLast((x) => x.tipo === 'parrafo')}
+                    {...comunes}
                   />
-                ) : tipo === 'pilar' || tipo === 'opciones' ? (
-                  <select class="campo" name={nombre}>
-                    {tipo === 'pilar' && <option value="">Ninguno</option>}
-                    {tipo === 'pilar'
-                      ? pilares.map((p) => (
-                          <option value={p.slug} selected={p.slug === valores[nombre]}>
-                            {p.nombre}
-                          </option>
-                        ))
-                      : opcionesDe(c, nombre).map((o) => (
-                          <option value={o} selected={o === valores[nombre]}>
-                            {o}
-                          </option>
-                        ))}
-                  </select>
-                ) : (
-                  <input
-                    class="campo"
-                    type={tipo === 'texto' ? 'text' : tipos[tipo]}
-                    name={nombre}
-                    value={texto(nombre)}
-                    maxlength={largoMaximo(c, nombre)}
-                  />
-                )}
-              </label>
-            )}
-            {ayuda && <p class="mt-1 text-sm text-white/60">{ayuda}</p>}
-            {errores[nombre] && <p class="mt-1 text-sm text-lead">{errores[nombre]}</p>}
-          </div>
-        ),
-      )}
-    </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <CampoFicha {campo} {...comunes} />
+          ),
+        )}
+      </div>
 
-    <div class="barra-guardar">
-      <fieldset class="segmentado">
-        <legend class="sr-only">Estado</legend>
-        <label>
-          <input
-            type="radio"
-            name="estado"
-            value="borrador"
-            checked={valores.estado !== 'publicado'}
-          />
-          Borrador
-        </label>
-        <label>
-          <input
-            type="radio"
-            name="estado"
-            value="publicado"
-            checked={valores.estado === 'publicado'}
-          />
-          Publicado
-        </label>
-      </fieldset>
-      {!nuevo && miembro?.rol === 'admin' && (
-        <button form="borrar" class="enlace-suave hover:text-lead mr-auto max-sm:hidden">
+      <div class="barra-guardar">
+        <fieldset class="segmentado">
+          <legend class="sr-only">Estado</legend>
+          <label>
+            <input
+              type="radio"
+              name="estado"
+              value="borrador"
+              checked={valores.estado !== 'publicado'}
+            />
+            Borrador
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="estado"
+              value="publicado"
+              checked={valores.estado === 'publicado'}
+            />
+            Publicado
+          </label>
+        </fieldset>
+        {!nuevo && miembro?.rol === 'admin' && (
+          <button form="borrar" class="enlace-suave hover:text-lead mr-auto max-sm:hidden">
+            <Trash class="size-4" aria-hidden="true" />
+            Borrar {c.singular}
+          </button>
+        )}
+        <button class="boton ml-auto min-h-12 px-6 sm:px-10">Guardar</button>
+      </div>
+    </form>
+
+    {!nuevo && miembro?.rol === 'admin' && (
+      <form id="borrar" method="post" class="mt-4 sm:mt-0" data-borrar>
+        <input type="hidden" name="accion" value="borrar" />
+        <button class="enlace-suave hover:text-lead sm:hidden">
           <Trash class="size-4" aria-hidden="true" />
           Borrar {c.singular}
         </button>
-      )}
-      <button class="boton ml-auto min-h-12 px-6 sm:px-10">Guardar</button>
-    </div>
-  </form>
-
-  {!nuevo && miembro?.rol === 'admin' && (
-    <form id="borrar" method="post" class="mt-4" data-borrar>
-      <input type="hidden" name="accion" value="borrar" />
-      <button class="enlace-suave hover:text-lead sm:hidden">
-        <Trash class="size-4" aria-hidden="true" />
-        Borrar {c.singular}
-      </button>
-    </form>
-  )}
+      </form>
+    )}
+  </div>
 </Panel>
-
-<script>
-  import '../../../cms/panel-cliente';
-</script>

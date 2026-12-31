@@ -1,0 +1,143 @@
+---
+/**
+ * Apartado de Únete para organizaciones: qué es un aliado, beneficios y contacto.
+ * Los textos salen de "Página de aliados" (CMS). Sin beneficios reales, en desarrollo se
+ * ven unos de ejemplo; en producción esa parte se oculta.
+ * Todo el texto va a la izquierda; la foto llena el lado derecho y se desvanece hacia él.
+ */
+import { Image } from 'astro:assets';
+import foto from '../assets/fotos/aliados.jpg';
+import { documento } from '../cms/fuente';
+import { textoPublicable } from '../cms/contenido';
+import Button from './ui/Button.astro';
+import Revelar from './ui/Revelar.astro';
+
+const { pagina_aliados: pagina } = await documento(Astro.locals, 'configuracion');
+const texto =
+  textoPublicable(pagina?.texto) ??
+  'Un aliado es una empresa u organización que se suma a LEAD UNI como patrocinadora o colaboradora.';
+
+const reales = (pagina?.beneficios ?? []).filter(({ titulo }) => textoPublicable(titulo));
+const deEjemplo = reales.length === 0 && import.meta.env.DEV;
+const beneficios = deEjemplo
+  ? [
+      {
+        titulo: 'Cercanía con estudiantes',
+        descripcion: 'Conoce a estudiantes de ingeniería de la UNI.',
+      },
+      {
+        titulo: 'Presencia en actividades',
+        descripcion: 'Participa con charlas, retos o mentorías.',
+      },
+      {
+        titulo: 'Visibilidad de marca',
+        descripcion: 'Aparece en la comunicación de las actividades que apoyes.',
+      },
+    ]
+  : reales;
+// Miniatura de la foto (40 px): se ve borrosa al instante mientras llega la buena.
+const previa =
+  'data:image/webp;base64,UklGRhwBAABXRUJQVlA4IBABAACwBwCdASooACAAPtFSo02oJCKiMBVaqQAaCUAWI/ZmytbNaA1UJ3Kzocng10y2ZuV2uB2o9cGoHBv1btjCawJiwGbv3PYAAP70NFJsRHCymUFKSP3Xory/K+Hgc+fzqjd52u1SU3K8vVUd+h2cTAOCZA50OAy2eUzlBM2QgA40IZUHPKGyyZoFVkAyaFsUPoC67TArEA+nj8qg88YXPGjHzslOdgY9lNF7iUpIaLRk6x93ZXpul7DVHaqVRnEAFRNgJWfdMQScDGi28c3zBQuvB6joY8Aq0kWwpWw4L9Pce4gB+b3bC6TXVA3fOr1j8QPHoSB4Lq2NwUV0jZAr19asmy/pERVOY2kQnULxaAYAAA==';
+---
+
+<section id="aliados" aria-labelledby="aliados-titulo" class="apartado relative isolate">
+  <div class="foto">
+    <Revelar class="size-full" previa={previa} posicion="50% 30%">
+      <Image
+        src={foto}
+        alt="Participantes de Proyecto Mundo Real abrazados en una ronda"
+        widths={[640, 1000, 1400, 2000]}
+        sizes="(min-width: 1024px) max(66vw, 70rem), 125vw"
+        quality={70}
+        class="size-full object-cover object-[50%_30%]"
+      />
+    </Revelar>
+  </div>
+  <div class="contenido flex flex-col justify-center px-6 lg:pr-10">
+    <div class="min-w-0 lg:max-w-[clamp(28rem,31vw,38rem)]">
+      <h2
+        id="aliados-titulo"
+        class="text-[clamp(3rem,7.6vw,7rem)] leading-[0.88] font-extrabold tracking-[-0.035em] uppercase"
+      >
+        Aliados
+      </h2>
+      <p class="mt-6 max-w-lg text-destacado text-pretty wrap-anywhere text-white/90 md:mt-8">
+        {texto}
+      </p>
+      {beneficios.length > 0 && (
+        <>
+          <h3 class="mt-12 text-subtitulo font-semibold">Beneficios</h3>
+          <ul class="mt-4 border-b border-white/20">
+            {beneficios.map(({ titulo, descripcion }) => (
+              <li class="border-t border-white/20 py-5 wrap-anywhere">
+                <h4 class="font-display text-destacado leading-tight font-semibold">{titulo}</h4>
+                {textoPublicable(descripcion) && (
+                  <p class="mt-1.5 text-pretty text-white/85">{descripcion}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <div class="mt-10 flex flex-wrap gap-4">
+        <Button href="/contacto">Conversemos</Button>
+        {pagina?.dossier_url && (
+          <Button href={pagina.dossier_url} variante="secundario" externo>
+            Descargar dossier (PDF)
+          </Button>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .apartado {
+    /* Nace y termina en el fondo de la página, sin corte con las secciones vecinas. Las paradas
+       intermedias suavizan la curva para que no se note dónde empieza el morado. */
+    --medio: color-mix(in oklab, var(--color-morado), var(--color-noche));
+    background: linear-gradient(
+      in oklab,
+      var(--color-noche),
+      var(--medio) 22%,
+      var(--color-morado) 45%,
+      var(--medio) 72%,
+      var(--color-noche)
+    );
+  }
+  /* En celular la foto va arriba y el título monta sobre su desvanecido. */
+  .foto {
+    height: 24rem;
+    mask-image: linear-gradient(transparent, #000 25%, #000 50%, transparent);
+  }
+  .contenido {
+    position: relative;
+    margin-top: -5rem;
+    padding-bottom: var(--spacing-seccion);
+  }
+  @media (width >= 64rem) {
+    .foto {
+      position: absolute;
+      inset: 0 0 0 var(--inicio, 44%);
+      z-index: -1;
+      height: auto;
+      mask-image:
+        linear-gradient(to right, transparent, #000 45%),
+        linear-gradient(transparent, #000 18%, #000 78%, transparent);
+      mask-composite: intersect;
+    }
+    .contenido {
+      min-height: 46rem;
+      margin-top: 0;
+      padding-block: 5rem var(--spacing-seccion);
+      /* Como la foto llega al borde derecho, el texto se acerca al izquierdo: en pantallas
+         anchas usa solo un tercio del margen que tiene el resto de la página. */
+      padding-left: calc(2.5rem + max(0px, 100vw - 80rem) / 6);
+    }
+  }
+  @media (width >= 80rem) {
+    .foto {
+      --inicio: 34%;
+    }
+  }
+</style>

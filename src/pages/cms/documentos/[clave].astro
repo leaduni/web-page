@@ -2,9 +2,10 @@
 import Check from '@lucide/astro/icons/check';
 import Panel from '../../../layouts/Panel.astro';
 import Campo from '../../../components/cms/Campo.astro';
-import { documentos, type ClaveDocumento } from '../../../cms/esquemas';
+import { documentos } from '../../../cms/esquemas';
 import { nombresDocumento } from '../../../cms/etiquetas';
 import {
+  describirImagenes,
   leer,
   revisarImagenes,
   subirImagenes,
@@ -14,8 +15,8 @@ import {
 
 export const prerender = false;
 
-const clave = Astro.params.clave as ClaveDocumento;
-if (!Object.hasOwn(documentos, clave)) return new Response('No encontrado', { status: 404 });
+const clave = Astro.params.clave as keyof typeof nombresDocumento;
+if (!Object.hasOwn(nombresDocumento, clave)) return new Response('No encontrado', { status: 404 });
 
 const esquema = documentos[clave];
 const { supabase } = Astro.locals;
@@ -34,6 +35,7 @@ let fallo = '';
 if (Astro.request.method === 'POST') {
   const datos = await Astro.request.formData();
   valores = leer(esquema, datos, '');
+  describirImagenes(valores, 'LEAD UNI');
   const leido = validar(esquema, valores);
   errores = leido.errores;
   revisarImagenes(datos, errores);
@@ -70,7 +72,12 @@ const titulo = nombresDocumento[clave];
       {fallo || 'Revisa los campos marcados. Si elegiste una foto, vuelve a elegirla.'}
     </p>
   )}
-  <form method="post" enctype="multipart/form-data" class="editor">
+  <form
+    method="post"
+    enctype="multipart/form-data"
+    class="editor"
+    data-sin-guardar={Object.keys(errores).length > 0 || Boolean(fallo) || undefined}
+  >
     <div class="superficie p-5">
       <Campo esquema={esquema} ruta="" etiqueta="" valor={valores} errores={errores} />
     </div>

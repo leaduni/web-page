@@ -1,0 +1,339 @@
+---
+/**
+ * Convocatoria de un pilar: su foto y su símbolo a un lado; al otro, la información y, al pulsar
+ * "Postular", el formulario. El cambio es solo CSS (:target), así funciona sin JavaScript.
+ */
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { getCollection } from 'astro:content';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import { coleccion } from '../../cms/fuente';
+import { textoPublicable } from '../../cms/contenido';
+import { ciclos } from '../../cms/esquemas';
+import Button from '../../components/ui/Button.astro';
+import IconoPilar from '../../components/ui/IconoPilar.astro';
+import ImagenCms from '../../components/ui/ImagenCms.astro';
+import Revelar from '../../components/ui/Revelar.astro';
+import { fotosPilar } from '../../data/pilares';
+import Layout from '../../layouts/Layout.astro';
+import { convocatoriaAbierta, formatearFechaLarga } from '../../utils/fechas';
+
+export const getStaticPaths = (async () => {
+  const pilares = (await getCollection('pilares')).map(({ data }) => data);
+  return pilares.map((pilar) => ({ params: { slug: pilar.slug }, props: { pilar } }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { pilar } = Astro.props;
+const abierta = convocatoriaAbierta(pilar);
+const cierre = pilar.convocatoria_cierre;
+const detalle = textoPublicable(pilar.convocatoria_texto) ?? pilar.descripcion_larga;
+
+const elegida = fotosPilar[pilar.slug];
+const foto =
+  pilar.imagen ??
+  elegida ??
+  (await coleccion(Astro.locals, 'eventos'))
+    .filter((e) => e.pilar === pilar.slug && e.imagen)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha))[0]?.imagen;
+
+// En la vista previa del panel el formulario se ve, pero no se envía.
+const vistaPrevia = Boolean(Astro.locals.supabase);
+
+const claseCampo =
+  'mt-1.5 block w-full rounded-xl border border-white/35 bg-noche px-4 py-2.5 text-base text-white caret-lead transition-colors hover:border-white/70 focus:border-lead';
+const claseTitulo =
+  'text-[clamp(2.25rem,1.4rem+3vw,4.25rem)] leading-[0.98] font-extrabold tracking-[-0.035em] text-balance wrap-anywhere uppercase';
+const campos = [
+  { id: 'nombre', rotulo: 'Nombre y apellido', tipo: 'text', max: 100, auto: 'name' },
+  { id: 'correo', rotulo: 'Correo', tipo: 'email', max: 200, auto: 'email' },
+  { id: 'whatsapp', rotulo: 'WhatsApp', tipo: 'tel', max: 20, auto: 'tel' },
+  { id: 'codigo', rotulo: 'Código UNI', tipo: 'text', max: 14, auto: 'off' },
+  { id: 'carrera', rotulo: 'Carrera', tipo: 'text', max: 80, auto: 'off' },
+] as const;
+---
+
+<Layout
+  title={`Convocatoria de ${pilar.nombre}`}
+  description={pilar.descripcion}
+  imagen={pilar.imagen}
+  noindex={!abierta}
+>
+  <div class="convocatoria" style={`--pilar:${pilar.color}`} data-cierre={cierre}>
+    <div class="lado" aria-hidden="true">
+      {foto && (
+        <Revelar class="size-full">
+          <ImagenCms
+            imagen={{ url: foto.url, alt: '' }}
+            widths={[640, 1000, 1400]}
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            loading="eager"
+            class="size-full object-cover"
+          />
+        </Revelar>
+      )}
+      <IconoPilar icono={pilar.icono} class="simbolo" />
+    </div>
+
+    <div class="contenido min-w-0">
+      <section class="informacion" aria-labelledby="titulo">
+        <h1 id="titulo" class={claseTitulo}>
+          {pilar.nombre}
+        </h1>
+        <p class="mt-6 max-w-xl text-destacado text-pretty wrap-anywhere">{pilar.descripcion}</p>
+        {detalle && (
+          <p
+            class="mt-4 max-w-xl wrap-anywhere whitespace-pre-line text-white/80"
+            set:text={detalle}
+          />
+        )}
+        {abierta && (
+          <div class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3" data-abierta>
+            <Button href="#postular">Postular</Button>
+            {cierre && <p class="text-white/85">Hasta el {formatearFechaLarga(cierre)}</p>}
+          </div>
+        )}
+        <div class="mt-9" data-cerrada hidden={abierta}>
+          <p class="text-destacado font-semibold">La convocatoria está cerrada por ahora.</p>
+          <Button href={`/pilares/${pilar.slug}`} variante="secundario" class="mt-5">
+            Conocer el pilar
+          </Button>
+        </div>
+      </section>
+
+      {abierta && (
+        <section id="postular" class="formulario" aria-labelledby="postular-titulo" tabindex="-1">
+          <a
+            href="#titulo"
+            class="inline-flex items-center gap-2 py-2 text-white/85 underline decoration-white/40 underline-offset-6 hover:text-white hover:decoration-white"
+          >
+            <ArrowLeft class="size-4" aria-hidden="true" />
+            Volver a la información
+          </a>
+          <h2
+            id="postular-titulo"
+            class="mt-2 text-[clamp(1.75rem,1.2rem+1.6vw,2.6rem)] leading-tight font-semibold tracking-[-0.02em] text-balance wrap-anywhere"
+          >
+            Postula a {pilar.nombre}
+          </h2>
+          <form method="post" action="/api/postular" data-postular>
+            <input type="hidden" name="pilar" value={pilar.slug} />
+            <p hidden>
+              <label>
+                No llenes este campo: <input name="sitio" tabindex="-1" autocomplete="off" />
+              </label>
+            </p>
+            <p class="mt-2 text-sm text-white/75">Todos los campos son obligatorios.</p>
+            <div class="mt-5 grid gap-x-5 gap-y-4 sm:grid-cols-2">
+              {campos.map((c) => (
+                <div>
+                  <label for={c.id} class="font-medium">
+                    {c.rotulo}
+                  </label>
+                  <input
+                    id={c.id}
+                    name={c.id}
+                    type={c.tipo}
+                    maxlength={c.max}
+                    autocomplete={c.auto}
+                    required
+                    class={claseCampo}
+                  />
+                </div>
+              ))}
+              <div>
+                <label for="ciclo" class="font-medium">
+                  Ciclo
+                </label>
+                <select id="ciclo" name="ciclo" required class={claseCampo}>
+                  <option value="">Elige tu ciclo</option>
+                  {ciclos.map((c) => (
+                    <option value={c}>{/^\d+$/.test(c) ? `Ciclo ${c}` : c}</option>
+                  ))}
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label for="motivo" class="font-medium">
+                  ¿Por qué quieres unirte?
+                </label>
+                <textarea
+                  id="motivo"
+                  name="motivo"
+                  rows="3"
+                  maxlength="1000"
+                  required
+                  class:list={[claseCampo, 'resize-y']}
+                />
+              </div>
+            </div>
+            <label class="mt-5 flex items-start gap-3 text-sm text-white/85">
+              <input
+                type="checkbox"
+                name="acepta"
+                required
+                class="mt-0.5 size-5 shrink-0 accent-lead-boton"
+              />
+              Acepto que LEAD UNI use estos datos para evaluar mi postulación y contactarme.
+            </label>
+            <!-- Button.astro es siempre un enlace; aquí hace falta un <button> de envío. -->
+            <button
+              data-enviar
+              disabled={vistaPrevia}
+              class="mt-6 inline-flex w-full cursor-pointer items-center justify-center rounded-full bg-lead-boton px-7 py-4 font-display text-sm font-semibold tracking-[0.1em] text-white uppercase shadow-[0_10px_24px_-10px_rgb(0_0_0/0.6)] transition duration-300 ease-out-expo hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 sm:w-auto"
+            >
+              {vistaPrevia ? 'No se envía en la vista previa' : 'Enviar postulación'}
+            </button>
+            <p
+              role="alert"
+              data-error
+              class="mt-5 rounded-2xl border border-lead px-5 py-4 empty:hidden"
+            />
+          </form>
+          <p
+            data-exito
+            tabindex="-1"
+            hidden
+            class="mt-6 text-destacado font-medium outline-none"
+          ></p>
+        </section>
+      )}
+    </div>
+  </div>
+</Layout>
+
+<script>
+  import { hoyEnLima } from '../../utils/fechas';
+
+  const pagina = document.querySelector<HTMLElement>('.convocatoria')!;
+  const formulario = pagina.querySelector<HTMLFormElement>('[data-postular]');
+
+  // La página se construyó con la convocatoria abierta, pero su último día pudo pasar ya.
+  const { cierre } = pagina.dataset;
+  if (formulario && cierre && cierre < hoyEnLima()) {
+    pagina.querySelector('[data-abierta]')!.remove();
+    pagina.querySelector('#postular')!.remove();
+    pagina.querySelector<HTMLElement>('[data-cerrada]')!.hidden = false;
+  } else if (formulario) {
+    const boton = formulario.querySelector<HTMLButtonElement>('[data-enviar]')!;
+    const error = formulario.querySelector<HTMLElement>('[data-error]')!;
+    const exito = pagina.querySelector<HTMLElement>('[data-exito]')!;
+    const textoBoton = boton.textContent;
+    let enviando = false;
+
+    formulario.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (enviando) return;
+      enviando = true;
+      // aria-disabled y no disabled, para no perder el foco del teclado.
+      boton.setAttribute('aria-disabled', 'true');
+      boton.textContent = 'Enviando…';
+      error.textContent = '';
+      try {
+        const respuesta = await fetch(formulario.action, {
+          method: 'POST',
+          body: new FormData(formulario),
+        });
+        const esperada = respuesta.headers.get('Content-Type')?.startsWith('text/plain');
+        const mensaje = esperada ? await respuesta.text() : '';
+        if (respuesta.ok && mensaje) {
+          formulario.remove();
+          exito.textContent = mensaje;
+          exito.hidden = false;
+          exito.focus();
+          return;
+        }
+        error.textContent =
+          mensaje || 'No pudimos enviar tu postulación. Inténtalo de nuevo en un momento.';
+      } catch {
+        error.textContent = 'No hay conexión. Lo que escribiste sigue aquí: inténtalo de nuevo.';
+      }
+      enviando = false;
+      boton.removeAttribute('aria-disabled');
+      boton.textContent = textoBoton;
+    });
+  }
+</script>
+
+<style>
+  .convocatoria {
+    display: grid;
+    min-height: calc(100svh - 4.5rem);
+    grid-template-rows: auto 1fr;
+  }
+  .lado {
+    position: relative;
+    isolation: isolate;
+    height: 38svh;
+    overflow: hidden;
+    background: linear-gradient(
+      200deg,
+      color-mix(in oklab, var(--pilar) 80%, var(--color-morado)),
+      #3a0f55
+    );
+  }
+  .lado::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, color-mix(in oklab, var(--pilar) 85%, black), transparent 75%),
+      color-mix(in oklab, var(--pilar) 25%, transparent);
+  }
+  .lado :global(.simbolo) {
+    position: absolute;
+    z-index: 1;
+    bottom: 1.25rem;
+    left: 1.5rem;
+    width: 5.5rem;
+    height: auto;
+    color: #fff;
+    stroke-width: 1.5;
+  }
+  .contenido {
+    padding: 2.5rem 1.5rem 4rem;
+  }
+  .formulario {
+    display: none;
+    max-width: 40rem;
+    scroll-margin-top: 1rem;
+    outline: none;
+  }
+  .formulario:target {
+    display: block;
+  }
+  .contenido:has(.formulario:target) .informacion {
+    display: none;
+  }
+
+  @media (width >= 64rem) {
+    .convocatoria {
+      grid-template: none / 1fr 1fr;
+    }
+    /* La foto acompaña mientras se llena el formulario. */
+    .lado {
+      position: sticky;
+      top: 4.5rem;
+      height: calc(100svh - 4.5rem);
+    }
+    .lado :global(.simbolo) {
+      bottom: 3rem;
+      left: 3rem;
+      width: clamp(9rem, 14vw, 15rem);
+    }
+    .contenido {
+      display: grid;
+      align-content: center;
+      padding: 3rem clamp(3rem, 5vw, 6rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .formulario:target {
+      animation: entrar 0.5s var(--ease-out-expo);
+    }
+    @keyframes entrar {
+      from {
+        translate: 0 1.25rem;
+      }
+    }
+  }
+</style>

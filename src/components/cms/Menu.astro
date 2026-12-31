@@ -22,6 +22,13 @@ const grupos = [
     })),
   },
   {
+    titulo: 'Convocatoria',
+    enlaces: [
+      { clave: 'convocatorias', nombre: 'Convocatorias', href: '/cms/convocatorias' },
+      { clave: 'postulaciones', nombre: 'Postulaciones', href: '/cms/postulaciones' },
+    ],
+  },
+  {
     titulo: 'Páginas y ajustes',
     enlaces: Object.entries(nombresDocumento).map(([clave, nombre]) => ({
       clave,

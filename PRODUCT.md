@@ -15,11 +15,11 @@ Two audiences with equal weight:
 
 ## Product Purpose
 
-The website of LEAD UNI, a student organization at UNI that develops leaders through eight pillars (Liderazgo, Excelencia Académica, Desarrollo Profesional, Impacto Social, Impulso Femenino, Marketing, LEAD Academia, Desarrollo del Capítulo). It is part of the LEAD network (LEAD Perú). Success means students join and register for events, and allies reach out.
+The website of LEAD UNI, a student organization at UNI that develops leaders through seven pillars (Liderazgo, Excelencia Académica, Desarrollo Profesional, Impacto Comunitario, Impulso Femenino, LEAD Academia, Desarrollo del Capítulo). It is part of the LEAD network (LEAD Perú). Success means students join and register for events, and allies reach out.
 
 ## Positioning
 
-The UNI chapter of the LEAD network: a student-run organization at Peru's main engineering university that combines leadership, academic excellence, professional development and social impact through its eight pillars.
+The UNI chapter of the LEAD network: a student-run organization at Peru's main engineering university that combines leadership, academic excellence, professional development and social impact through its seven pillars.
 
 ## Capabilities and Constraints
 

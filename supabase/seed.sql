@@ -35,5 +35,4 @@ insert into public.documentos (clave, contenido, estado) values
   ('cifras', '{"items":[]}'::jsonb, 'publicado'),
   ('nosotros', '{"historia":"Pendiente: historia de LEAD UNI.","mision":"Pendiente: misión de LEAD UNI.","valores":[]}'::jsonb, 'publicado'),
   ('unete', '{"titulo":"Únete a LEAD UNI","texto":"Pendiente: texto de la página Únete.","comunidad":{"texto":"Pendiente: cómo unirse a la comunidad abierta."}}'::jsonb, 'publicado'),
-  ('convocatoria','{"abierta":false,"requisitos":[]}'::jsonb, 'publicado'),
   ('seo', '{"paginas":{}}'::jsonb, 'publicado');

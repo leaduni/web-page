@@ -1,0 +1,84 @@
+---
+/** Un campo de la ficha de una sección, según su tipo. */
+import CampoEsquema from './Campo.astro';
+import { nombresIcono } from '../../cms/etiquetas';
+import { largoMaximo, opcionesDe, type Campo, type Coleccion, type Fila } from '../../cms/panel';
+
+interface Props {
+  campo: Campo;
+  /** Se estira para llenar la altura que sobre. */
+  crece?: boolean;
+  coleccion: Coleccion;
+  valores: Fila;
+  errores: Record<string, string>;
+  pilares: { slug: string; nombre: string }[];
+}
+
+const { campo, crece, coleccion, valores, errores, pilares } = Astro.props;
+const { nombre, etiqueta, tipo = 'texto', ayuda } = campo;
+const forma: Record<string, unknown> = coleccion.esquema.shape;
+const tipos = {
+  numero: 'number',
+  fecha: 'date',
+  url: 'url',
+  color: 'color',
+} as const;
+const texto = (n: string) => (valores[n] == null ? '' : String(valores[n]));
+---
+
+{tipo === 'imagen' || tipo === 'lista' ? (
+  <CampoEsquema
+    esquema={forma[nombre]}
+    ruta={nombre}
+    etiqueta={etiqueta}
+    valor={valores[nombre]}
+    errores={errores}
+  />
+) : (
+  <div class:list={[crece && 'crece']}>
+    {tipo === 'casilla' ? (
+      <label class="flex items-center gap-3">
+        <input type="checkbox" name={nombre} checked={valores[nombre] === true} />
+        {etiqueta}
+      </label>
+    ) : (
+      <label class="block">
+        {etiqueta}
+        {tipo === 'parrafo' ? (
+          <textarea
+            class="campo"
+            name={nombre}
+            rows="4"
+            maxlength={largoMaximo(coleccion, nombre)}
+            set:text={texto(nombre)}
+          />
+        ) : tipo === 'pilar' || tipo === 'opciones' ? (
+          <select class="campo" name={nombre}>
+            {tipo === 'pilar' && <option value="">Ninguno</option>}
+            {tipo === 'pilar'
+              ? pilares.map((p) => (
+                  <option value={p.slug} selected={p.slug === valores[nombre]}>
+                    {p.nombre}
+                  </option>
+                ))
+              : opcionesDe(coleccion, nombre).map((o) => (
+                  <option value={o} selected={o === valores[nombre]}>
+                    {(nombre === 'icono' && nombresIcono[o]) || o}
+                  </option>
+                ))}
+          </select>
+        ) : (
+          <input
+            class="campo"
+            type={tipo === 'texto' ? 'text' : tipos[tipo]}
+            name={nombre}
+            value={texto(nombre)}
+            maxlength={largoMaximo(coleccion, nombre)}
+          />
+        )}
+      </label>
+    )}
+    {ayuda && <p class="mt-1 text-sm text-white/60">{ayuda}</p>}
+    {errores[nombre] && <p class="mt-1 text-sm text-lead">{errores[nombre]}</p>}
+  </div>
+)}
