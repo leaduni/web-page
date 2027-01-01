@@ -81,6 +81,7 @@ export const colecciones = {
       { nombre: 'imagen', etiqueta: 'Foto de portada', tipo: 'imagen' },
       { nombre: 'descripcion', etiqueta: 'Descripción corta', tipo: 'parrafo' },
       { nombre: 'descripcion_larga', etiqueta: 'Descripción larga', tipo: 'parrafo' },
+      { nombre: 'actividades', etiqueta: 'Qué hacemos', tipo: 'lista' },
       { nombre: 'icono', etiqueta: 'Ícono', tipo: 'opciones', enFila: true },
       { nombre: 'lider_nombre', etiqueta: 'Nombre de quien lidera' },
       { nombre: 'color', etiqueta: 'Color', tipo: 'color' },

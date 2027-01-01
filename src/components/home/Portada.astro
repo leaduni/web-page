@@ -1,4 +1,5 @@
 ---
+import { estaOculta } from '../../cms/ocultas';
 import Hero from '../Hero.astro';
 import QuienesSomos from './QuienesSomos.astro';
 import Pilares from './Pilares.astro';
@@ -12,6 +13,6 @@ import Cierre from './Cierre.astro';
 <QuienesSomos />
 <Pilares />
 <EventosRealizados />
-<Aliados />
+{!estaOculta('aliados') && <Aliados />}
 <Testimonios />
 <Cierre />

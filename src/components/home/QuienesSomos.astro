@@ -1,9 +1,8 @@
 ---
 import { documento } from '../../cms/fuente';
-import { Image } from 'astro:assets';
 import Trophy from '@lucide/astro/icons/trophy';
 import Button from '../ui/Button.astro';
-import fotoLocal from '../../assets/fotos/portada-quienes-somos.jpg';
+import { esAutomatica, valorO } from '../../cms/automaticos';
 import ImagenCms from '../ui/ImagenCms.astro';
 
 const { quienes_somos: s } = await documento(Astro.locals, 'inicio');
@@ -12,6 +11,7 @@ const [primera, ...resto] = s.titulo.split(' ');
 const oraciones = s.texto.match(/^(.*?[.!?])\s+(.*)$/s);
 const destacado = oraciones?.[1] ?? s.texto;
 const detalle = oraciones?.[2];
+const foto = valorO(s.foto, 'inicio.quienes_somos.foto');
 const claseFoto =
   'foto-equipo aspect-[4/5] w-full object-cover sm:aspect-[16/10] lg:aspect-[21/10]';
 const anchos = [640, 1000, 1400, 1800, 2700];
@@ -28,17 +28,12 @@ const tamanos = '(min-width: 1408px) 1328px, (min-width: 640px) 96vw, 190vw';
   <div class="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-10">
     <div class="relative">
       <figure class="ventana relative isolate overflow-clip rounded-[1.75rem]">
-        {s.foto ? (
-          <ImagenCms imagen={s.foto} widths={anchos} sizes={tamanos} class={claseFoto} />
-        ) : (
-          <Image
-            src={fotoLocal}
-            alt="Equipo de LEAD UNI con la copa de los LEAD Games 2026"
-            widths={anchos}
-            sizes={tamanos}
-            class:list={[claseFoto, 'object-[50%_45%]']}
-          />
-        )}
+        <ImagenCms
+          imagen={foto}
+          widths={anchos}
+          sizes={tamanos}
+          class={`${claseFoto} ${esAutomatica(foto, 'inicio.quienes_somos.foto') ? 'object-[50%_45%]' : ''}`}
+        />
         <span
           class="absolute inset-0 bg-[linear-gradient(to_top,var(--color-noche)_0%,rgb(10_9_43/0.55)_35%,transparent_65%),linear-gradient(to_right,rgb(10_9_43/0.3),transparent_55%)]"
           aria-hidden="true"

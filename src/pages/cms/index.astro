@@ -1,11 +1,20 @@
 ---
+/** Inicio del panel: lo que el equipo tiene por hacer y cómo va cada pilar. */
+/* global __CONSTRUIDA__ */
 import { getSecret } from 'astro:env/server';
+import ChevronDown from '@lucide/astro/icons/chevron-down';
 import Plus from '@lucide/astro/icons/plus';
 import Send from '@lucide/astro/icons/send';
 import Panel from '../../layouts/Panel.astro';
 import Icono from '../../components/cms/Icono.astro';
-import { colecciones, type Fila, type Tabla } from '../../cms/panel';
+import IconoPilar from '../../components/ui/IconoPilar.astro';
+import { textoPublicable } from '../../cms/contenido';
+import type { Evento, Pilar } from '../../cms/esquemas';
 import { nombresDocumento } from '../../cms/etiquetas';
+import { estaOculta } from '../../cms/ocultas';
+import { colecciones, type Fila, type Tabla } from '../../cms/panel';
+import { valorEn } from '../../cms/secciones';
+import { convocatoriaAbierta, hoyEnLima, yaPaso } from '../../utils/fechas';
 
 export const prerender = false;
 
@@ -21,27 +30,63 @@ if (Astro.request.method === 'POST') {
 }
 
 const { supabase } = Astro.locals;
-const secciones = await Promise.all(
-  (Object.keys(colecciones) as Tabla[]).map(async (tabla) => {
-    const c = colecciones[tabla];
-    const { data, error } = await supabase.from(tabla).select('*');
-    const filas = ((data ?? []) as Fila[]).map((f) => ({
-      nombre: String(f[c.titulo]),
-      seccion: tabla as string,
-      tipo: c.nombre,
-      href: `/cms/${tabla}/${f.id}`,
-      borrador: f.estado !== 'publicado',
-      editado: String(f.actualizado_en ?? ''),
-    }));
-    return { tabla, nombre: c.nombre, singular: c.singular, filas, error: Boolean(error) };
-  }),
-);
-const { data: documentos } = await supabase.from('documentos').select('clave, actualizado_en');
+const tablas = (Object.keys(colecciones) as Tabla[]).filter((t) => !estaOculta(t));
+const [secciones, { data: documentos }, nuevas] = await Promise.all([
+  Promise.all(
+    tablas.map(async (tabla) => {
+      const { data, error } = await supabase.from(tabla).select('*');
+      return { tabla, filas: (data ?? []) as Fila[], error: Boolean(error) };
+    }),
+  ),
+  supabase.from('documentos').select('clave, contenido, actualizado_en'),
+  supabase.from('postulaciones').select('pilar', { count: 'exact' }).eq('revisada', false),
+]);
+const filasDe = (tabla: Tabla) => secciones.find((s) => s.tabla === tabla)?.filas ?? [];
+const incompleto = secciones.some((s) => s.error) || !documentos || Boolean(nuevas.error);
 
-const filas = secciones.flatMap((s) => s.filas);
-const borradores = filas.filter((f) => f.borrador);
-const recientes = [
-  ...filas,
+const hoy = hoyEnLima();
+const publicada = (f: Fila) => f.estado === 'publicado';
+const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
+
+// Convocatorias: las abiertas y las cerradas que aún tienen postulaciones por revisar.
+const pilares = (filasDe('pilares') as unknown as Pilar[])
+  .filter((p) => p.estado === 'publicado')
+  .sort((a, b) => a.orden - b.orden);
+const sinRevisar = nuevas.count ?? nuevas.data?.length ?? 0;
+const abiertas = pilares.filter((p) => convocatoriaAbierta(p, hoy));
+const diasHasta = (fecha: string) => Math.round((Date.parse(fecha) - Date.parse(hoy)) / 864e5);
+const cierre = (p: Pilar) => {
+  if (!convocatoriaAbierta(p, hoy)) return 'Cerrada';
+  if (!p.convocatoria_cierre) return 'Abierta, sin fecha de cierre';
+  const dias = diasHasta(p.convocatoria_cierre);
+  return dias === 0 ? 'Cierra hoy' : dias === 1 ? 'Cierra mañana' : `Cierra en ${dias} días`;
+};
+const convocatorias = await Promise.all(
+  pilares
+    .map((p) => ({ p, porRevisar: nuevas.data?.filter((n) => n.pilar === p.slug).length ?? 0 }))
+    .filter(({ p, porRevisar }) => porRevisar > 0 || abiertas.includes(p))
+    .map(async ({ p, porRevisar }) => {
+      const { count } = await supabase
+        .from('postulaciones')
+        .select('id', { count: 'exact', head: true })
+        .eq('pilar', p.slug);
+      return { p, porRevisar, total: count ?? 0 };
+    }),
+);
+
+// Lo editado después de construir la web aún no se ve en ella. En desarrollo no hay con qué comparar.
+const construida = import.meta.env.DEV ? null : Date.parse(__CONSTRUIDA__);
+const cambios = [
+  ...secciones.flatMap(({ tabla, filas }) =>
+    filas.map((f) => ({
+      nombre: String(f[colecciones[tabla].titulo]),
+      seccion: tabla as string,
+      tipo: colecciones[tabla].nombre,
+      href: `/cms/${tabla}/${f.id}`,
+      borrador: !publicada(f),
+      editado: String(f.actualizado_en ?? ''),
+    })),
+  ),
   // La base puede guardar documentos que el panel ya no usa.
   ...(documentos ?? [])
     .filter((d) => Object.hasOwn(nombresDocumento, d.clave))
@@ -54,22 +99,129 @@ const recientes = [
       editado: d.actualizado_en,
     })),
 ]
-  .sort((a, b) => b.editado.localeCompare(a.editado))
-  .slice(0, 8);
+  .map((c) => ({
+    ...c,
+    pendiente: construida !== null && !c.borrador && Date.parse(c.editado) > construida,
+  }))
+  .sort((a, b) => b.editado.localeCompare(a.editado));
+const sinPublicar = cambios.filter((c) => c.pendiente).length;
 
-const formato = new Intl.DateTimeFormat('es-PE', {
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'America/Lima',
-});
-const fecha = (iso: string) => (iso ? formato.format(new Date(iso)) : '');
+// Actividad: eventos ya realizados en los últimos 12 meses.
+const haceUnAnio = `${Number(hoy.slice(0, 4)) - 1}${hoy.slice(4)}`;
+const eventos = (filasDe('eventos') as unknown as Evento[]).filter(
+  (e) => e.estado === 'publicado' && yaPaso(e),
+);
+const delAnio = eventos.filter((e) => e.fecha > haceUnAnio);
+const actividad = [
+  ...pilares.map((p) => ({ slug: p.slug as string | null, nombre: p.nombre, color: p.color })),
+  { slug: null, nombre: 'Sin pilar', color: '#ffffff80' },
+]
+  .map((p) => {
+    const deEste = (e: Evento) => (e.pilar ?? null) === p.slug;
+    return {
+      ...p,
+      cuantos: delAnio.filter(deEste).length,
+      ultimo: eventos
+        .filter(deEste)
+        .map((e) => e.fecha)
+        .sort()
+        .at(-1),
+    };
+  })
+  .filter((p) => p.slug || p.cuantos > 0)
+  .sort((a, b) => Number(!a.slug) - Number(!b.slug) || b.cuantos - a.cuantos);
+const maximo = Math.max(1, ...actividad.map((p) => p.cuantos));
+
+// Lo que falta: el enlace de la comunidad y, agrupados, borradores y eventos a medias.
+const unete = documentos?.find((d) => d.clave === 'unete');
+const sinEnlace = unete && !valorEn(unete.contenido, 'comunidad.url');
+const enlaceEvento = (f: Fila) => ({ nombre: String(f.titulo), href: `/cms/eventos/${f.id}` });
+const eventosPublicados = filasDe('eventos').filter(publicada);
+const grupos = [
+  { nombre: 'Borradores', seccion: 'borradores', filas: cambios.filter((c) => c.borrador) },
+  {
+    nombre: 'Eventos sin fotos',
+    seccion: 'eventos',
+    filas: eventosPublicados
+      .filter((f) => !f.imagen && !(f.galeria as unknown[] | null)?.length)
+      .map(enlaceEvento),
+  },
+  {
+    nombre: 'Eventos sin descripción',
+    seccion: 'eventos',
+    filas: eventosPublicados
+      .filter((f) => !textoPublicable(f.descripcion as string | null))
+      .map(enlaceEvento),
+  },
+].filter((g) => g.filas.length > 0);
+
+const tarjetas = [
+  {
+    nombre: 'Postulaciones sin revisar',
+    seccion: 'postulaciones',
+    href: '/cms/postulaciones',
+    valor: nuevas.error ? '–' : sinRevisar,
+    detalle: sinRevisar > 0 ? 'Esperan respuesta' : 'Todo al día',
+    atencion: sinRevisar > 0,
+  },
+  {
+    nombre: 'Convocatorias abiertas',
+    seccion: 'convocatorias',
+    href: '/cms/convocatorias',
+    valor: abiertas.length,
+    detalle: `de ${plural(pilares.length, 'pilar', 'pilares')}`,
+  },
+  {
+    nombre: 'Cambios sin publicar',
+    seccion: 'publicar',
+    href: '#recientes',
+    valor: construida === null ? '–' : sinPublicar,
+    detalle:
+      construida === null
+        ? 'Se calcula en la web publicada'
+        : sinPublicar > 0
+          ? 'Aún no salen en la web'
+          : 'La web está al día',
+    atencion: sinPublicar > 0,
+  },
+  {
+    nombre: 'Eventos en 12 meses',
+    seccion: 'eventos',
+    href: '/cms/eventos',
+    valor: delAnio.length,
+    detalle: `${eventos.length} en total`,
+  },
+];
+
+const formatos = {
+  dia: new Intl.DateTimeFormat('es-PE', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'America/Lima',
+  }),
+  mes: new Intl.DateTimeFormat('es-PE', { month: 'short', year: 'numeric', timeZone: 'UTC' }),
+};
+const fecha = (iso: string, formato: keyof typeof formatos) =>
+  iso ? formatos[formato].format(new Date(iso)) : '';
+const crear = tablas.filter((t) => t !== 'pilares');
 ---
 
 <Panel title="Inicio">
-  <div class="flex flex-wrap items-center justify-between gap-4">
-    <h1 class="text-titulo font-semibold tracking-[-0.02em]">Contenido</h1>
-    <form method="post">
-      <button class="boton min-h-12 px-8" disabled={!gancho}>
+  <div class="flex flex-wrap items-center gap-x-2 gap-y-3">
+    <h1 class="mr-auto text-subtitulo leading-tight font-semibold">Inicio</h1>
+    {crear.map((t) => (
+      <a href={`/cms/${t}/nuevo`} class="boton-suave max-sm:order-1 max-sm:px-3">
+        <Plus class="size-4" aria-hidden="true" />
+        <span class="sr-only">Crear</span>
+        <span class="first-letter:uppercase">{colecciones[t].singular}</span>
+      </a>
+    ))}
+    <form method="post" class="sm:ml-2">
+      <button
+        class="boton min-h-12 px-8"
+        disabled={!gancho}
+        title={gancho ? undefined : 'Falta configurar NETLIFY_BUILD_HOOK'}
+      >
         <Send class="size-4" aria-hidden="true" />
         Publicar
       </button>
@@ -80,85 +232,153 @@ const fecha = (iso: string) => (iso ? formato.format(new Date(iso)) : '');
       Publicación iniciada. La web se actualiza en unos 2 minutos.
     </p>
   )}
-  {fallo && (
+  {(fallo || incompleto) && (
     <p role="alert" class="aviso aviso-error">
-      No se pudo publicar. Intenta de nuevo.
+      {fallo
+        ? 'No se pudo publicar. Intenta de nuevo.'
+        : 'Algunos datos no se pudieron cargar. Recarga la página.'}
     </p>
   )}
 
-  <ul class="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 2xl:grid-cols-6">
-    {secciones.map((s) => {
-      const pendientes = s.filas.filter((f) => f.borrador).length;
-      return (
-        <li>
-          <a href={`/cms/${s.tabla}`} class="superficie tarjeta">
-            <span class="flex items-center justify-between gap-2 text-white/70">
-              <span class="truncate text-sm">{s.nombre}</span>
-              <Icono seccion={s.tabla} class="size-5 shrink-0" />
-            </span>
-            <span class="mt-2 block text-3xl font-semibold tabular-nums">
-              {s.error ? '–' : s.filas.length}
-            </span>
-            <span class:list={['block text-xs', pendientes ? 'text-amber-200' : 'text-white/50']}>
-              {pendientes === 1 ? '1 borrador' : `${pendientes} borradores`}
-            </span>
-          </a>
-        </li>
-      );
-    })}
+  <ul class="mt-6 grid grid-cols-2 gap-4 @4xl:grid-cols-4">
+    {tarjetas.map((t) => (
+      <li>
+        <a href={t.href} class="superficie tarjeta">
+          <span class="flex items-start justify-between gap-2 text-white/70">
+            <span class="text-sm text-balance">{t.nombre}</span>
+            <Icono seccion={t.seccion} class="size-5 shrink-0" />
+          </span>
+          <span class="mt-2 block text-3xl font-semibold tabular-nums">{t.valor}</span>
+          <span class:list={['block text-xs', t.atencion ? 'text-amber-200' : 'text-white/60']}>
+            {t.detalle}
+          </span>
+        </a>
+      </li>
+    ))}
   </ul>
 
-  <div class="mt-6 grid items-start gap-6 xl:grid-cols-[3fr_2fr]">
-    <section class="superficie" aria-labelledby="recientes">
-      <h2 id="recientes" class="bloque-titulo">
-        Últimos cambios
-      </h2>
-      {recientes.length === 0 && <p class="p-5 text-sm text-white/60">Todavía no hay nada.</p>}
-      <ul class="filas">
-        {recientes.map((f) => (
-          <li>
-            <a href={f.href} class="fila">
-              <span class="fila-marca">
-                <Icono seccion={f.seccion} class="size-5" />
-              </span>
-              <span class="min-w-0 flex-1">
-                <span class="block truncate font-medium">{f.nombre}</span>
-                <span class="block text-sm text-white/60">{f.tipo}</span>
-              </span>
-              <span class="shrink-0 text-sm text-white/60">{fecha(f.editado)}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <div class="space-y-6">
-      <section class="superficie" aria-labelledby="crear">
-        <h2 id="crear" class="bloque-titulo">
-          Crear
+  <div class="mt-6 grid grid-cols-1 items-start gap-6 @4xl:grid-cols-2">
+    <div class="grid min-w-0 grid-cols-1 gap-6">
+      <section class="superficie" aria-labelledby="convocatorias">
+        <h2 id="convocatorias" class="bloque-titulo">
+          Convocatorias
         </h2>
-        <div class="flex flex-wrap gap-2 p-5">
-          {secciones.map((s) => (
-            <a href={`/cms/${s.tabla}/nuevo`} class="boton-suave">
-              <Plus class="size-4" aria-hidden="true" />
-              <span class="first-letter:uppercase">{s.singular}</span>
+        {convocatorias.length === 0 && (
+          <p class="p-5 text-sm text-white/70">
+            No hay ninguna abierta.{' '}
+            <a href="/cms/convocatorias" class="text-white underline underline-offset-4">
+              Abrir una
             </a>
+          </p>
+        )}
+        <ul class="filas">
+          {convocatorias.map(({ p, porRevisar, total }) => (
+            <li>
+              <a href={`/cms/postulaciones?pilar=${p.slug}`} class="fila">
+                <span class="fila-marca" style={`background:${p.color}`}>
+                  <IconoPilar icono={p.icono} class="size-6 text-white" />
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate font-medium">{p.nombre}</span>
+                  <span class="block text-sm text-white/65">
+                    {cierre(p)} · {plural(total, 'postulación', 'postulaciones')}
+                  </span>
+                </span>
+                {porRevisar > 0 && (
+                  <span class="shrink-0 text-sm text-amber-200">{porRevisar} sin revisar</span>
+                )}
+              </a>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
-      <section class="superficie" aria-labelledby="borradores">
-        <h2 id="borradores" class="bloque-titulo">
-          Borradores pendientes
+      <section class="superficie" aria-labelledby="faltan">
+        <h2 id="faltan" class="bloque-titulo">
+          Falta completar
         </h2>
-        {borradores.length === 0 && <p class="p-5 text-sm text-white/60">No hay borradores.</p>}
+        {!sinEnlace && grupos.length === 0 && (
+          <p class="p-5 text-sm text-white/70">No falta nada.</p>
+        )}
         <ul class="filas">
-          {borradores.slice(0, 6).map((f) => (
+          {sinEnlace && (
             <li>
-              <a href={f.href} class="fila min-h-14">
-                <Icono seccion={f.seccion} class="size-5 shrink-0 text-white/60" />
-                <span class="min-w-0 flex-1 truncate">{f.nombre}</span>
-                <span class="shrink-0 text-sm text-white/60">{f.tipo}</span>
+              <a href="/cms/documentos/unete#campo-comunidad.url" class="fila min-h-14">
+                <Icono seccion="unete" class="size-5 shrink-0 text-white/60" />
+                <span class="min-w-0 flex-1">Enlace para unirse a la comunidad</span>
+                <span class="shrink-0 text-sm text-white/65">{nombresDocumento.unete}</span>
+              </a>
+            </li>
+          )}
+          {grupos.map((g) => (
+            <li>
+              <details class="grupo-pendiente">
+                <summary class="fila min-h-14">
+                  <Icono seccion={g.seccion} class="size-5 shrink-0 text-white/60" />
+                  <span class="min-w-0 flex-1 truncate">{g.nombre}</span>
+                  <span class="text-sm text-white/65 tabular-nums">{g.filas.length}</span>
+                  <ChevronDown class="flecha" aria-hidden="true" />
+                </summary>
+                <ul>
+                  {g.filas.map((f) => (
+                    <li>
+                      <a href={f.href}>{f.nombre}</a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+
+    <div class="grid min-w-0 grid-cols-1 gap-6">
+      <section class="superficie" aria-labelledby="actividad">
+        <h2 id="actividad" class="bloque-titulo">
+          Eventos por pilar, últimos 12 meses
+        </h2>
+        <ul class="space-y-4 p-5">
+          {actividad.map((p) => (
+            <li>
+              <p class="flex items-baseline justify-between gap-4">
+                <span class="min-w-0 truncate">{p.nombre}</span>
+                <span class="shrink-0 text-sm text-white/65">
+                  {p.ultimo ? `Último: ${fecha(p.ultimo, 'mes')}` : 'Sin eventos'}
+                </span>
+              </p>
+              <p class="mt-1.5 flex items-center gap-3">
+                <span class="h-2 flex-1 rounded-full bg-white/8" aria-hidden="true">
+                  <span
+                    class="block h-full rounded-full"
+                    style={`width:${(p.cuantos / maximo) * 100}%;background:${p.color}`}
+                  />
+                </span>
+                <span class="w-6 text-right font-semibold tabular-nums">{p.cuantos}</span>
+                <span class="sr-only">{p.cuantos === 1 ? 'evento' : 'eventos'}</span>
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="superficie scroll-mt-6" aria-labelledby="recientes">
+        <h2 id="recientes" class="bloque-titulo scroll-mt-6">
+          Últimos cambios
+        </h2>
+        {cambios.length === 0 && <p class="p-5 text-sm text-white/70">Todavía no hay nada.</p>}
+        <ul class="filas">
+          {cambios.slice(0, 5).map((c) => (
+            <li>
+              <a href={c.href} class="fila min-h-14">
+                <Icono seccion={c.seccion} class="size-5 shrink-0 text-white/60" />
+                <span class="min-w-0 flex-1 truncate">{c.nombre}</span>
+                {(c.pendiente || c.borrador) && (
+                  <span class="shrink-0 text-sm text-amber-200">
+                    {c.borrador ? 'Borrador' : 'Sin publicar'}
+                  </span>
+                )}
+                <span class="shrink-0 text-sm text-white/65">{fecha(c.editado, 'dia')}</span>
               </a>
             </li>
           ))}

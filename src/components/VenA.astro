@@ -1,16 +1,12 @@
 ---
 /**
  * "Ven a competir, programar...": lo que se hace en LEAD UNI, con "Ven a" en gigante y
- * los verbos en filas compactas que se pintan al aparecer. Cada línea resume actividades ya realizadas (ver los eventos del CMS).
+ * los verbos en filas compactas que se pintan al aparecer. Salen del CMS (Únete).
  */
-const verbos = [
-  { verbo: 'Competir', detalle: 'En torneos abiertos a estudiantes de todas las universidades.' },
-  { verbo: 'Programar', detalle: 'En hackatones y concursos, con retos por resolver en equipo.' },
-  { verbo: 'Debatir', detalle: 'En un Modelo de Naciones Unidas hecho en la UNI.' },
-  { verbo: 'Enseñar', detalle: 'Ciencia a escolares, con juegos, charlas y experimentos.' },
-  { verbo: 'Ayudar', detalle: 'En jornadas de voluntariado.' },
-  { verbo: 'Aprender', detalle: 'De gente que ya trabaja en tecnología, datos e IA.' },
-];
+interface Props {
+  verbos: { verbo: string; detalle: string }[];
+}
+const { verbos } = Astro.props;
 ---
 
 <section aria-labelledby="ven-titulo" class="mx-auto max-w-7xl px-6 py-seccion lg:px-10">
@@ -20,7 +16,7 @@ const verbos = [
     </h2>
     <ul>
       {verbos.map(({ verbo, detalle }, i) => (
-        <li class="fila" style={`--mezcla:${(i / (verbos.length - 1)) * 100}%`}>
+        <li class="fila" style={`--mezcla:${(i / Math.max(verbos.length - 1, 1)) * 100}%`}>
           <p class="gigante verbo" data-texto={verbo}>
             {verbo}
           </p>

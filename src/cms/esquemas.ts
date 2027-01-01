@@ -44,6 +44,10 @@ export const pilar = z.object({
   icono: z.enum(iconosPilar),
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Color en formato #RRGGBB'),
   imagen: imagen.nullish(),
+  actividades: z
+    .array(z.object({ nombre: texto(60), texto: texto(200) }))
+    .max(8)
+    .nullish(),
   lider_nombre: textoOpcional(80),
   lider_foto: imagen.nullish(),
   convocatoria_abierta: z.boolean().default(false),
@@ -145,10 +149,16 @@ export const configuracion = z.object({
       texto: textoOpcional(600),
       beneficios: z
         .array(z.object({ titulo: texto(60), descripcion: textoOpcional(200) }))
-        .default([]),
-      dossier_url: enlace.nullish(),
+        .nullish(),
+      foto: imagen.nullish(),
+      cierre_titulo: textoOpcional(60),
+      cierre_texto: textoOpcional(200),
     })
     .nullish(),
+  pagina_pilares: z
+    .object({ titulo: textoOpcional(60), texto: textoOpcional(200), foto: imagen.nullish() })
+    .nullish(),
+  pagina_eventos: z.object({ texto: textoOpcional(200) }).nullish(),
 });
 export type Configuracion = z.infer<typeof configuracion>;
 
@@ -174,7 +184,6 @@ export const inicio = z.object({
     texto: texto(200),
     boton_principal: boton,
     boton_secundario: boton.nullish(),
-    nota: textoOpcional(120),
   }),
 });
 export type Inicio = z.infer<typeof inicio>;
@@ -188,11 +197,18 @@ export const cifras = z.object({
 export type Cifras = z.infer<typeof cifras>;
 
 export const nosotros = z.object({
-  historia: texto(3000),
-  mision: texto(400),
-  vision: textoOpcional(400),
-  valores: z.array(z.object({ nombre: texto(40), descripcion: textoOpcional(200) })).default([]),
+  foto: imagen.nullish(),
+  red_titulo: textoOpcional(60),
   red_lead: textoOpcional(1500),
+  red_paises: z.array(texto(20)).max(4).nullish(),
+  cierre: z
+    .object({
+      titulo: textoOpcional(60),
+      texto: textoOpcional(200),
+      boton: boton.nullish(),
+      foto: imagen.nullish(),
+    })
+    .nullish(),
 });
 export type Nosotros = z.infer<typeof nosotros>;
 
@@ -200,6 +216,11 @@ export const unete = z.object({
   titulo: texto(80),
   texto: texto(600),
   comunidad: z.object({ texto: texto(400), url: enlace.nullish() }),
+  equipo: z.object({ texto: textoOpcional(200) }).nullish(),
+  ven: z
+    .array(z.object({ verbo: texto(12), detalle: texto(150) }))
+    .max(8)
+    .nullish(),
 });
 export type Unete = z.infer<typeof unete>;
 

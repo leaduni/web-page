@@ -10,13 +10,12 @@ const etiquetas: Record<string, string> = {
   contacto: 'Contacto',
   correo: 'Correo',
   descripcion: 'Descripción',
-  dossier_url: 'Enlace del dossier',
+  detalle: 'Detalle',
   etiqueta: 'Etiqueta',
   eventos: 'Eventos',
   formulario_url: 'Enlace del formulario',
   foto: 'Foto',
   frase: 'Frase',
-  historia: 'Historia',
   href: 'Enlace',
   icono: 'Ícono',
   imagen: 'Imagen',
@@ -27,10 +26,8 @@ const etiquetas: Record<string, string> = {
   lead_peru_url: 'Sitio de LEAD Perú',
   logo: 'Logo',
   menu: 'Menú',
-  mision: 'Misión',
   nombre: 'Nombre',
   nosotros: 'Nosotros',
-  nota: 'Nota',
   pagina_404: 'Página de error 404',
   pagina_aliados: 'Página de aliados',
   paginas: 'Páginas',
@@ -38,7 +35,8 @@ const etiquetas: Record<string, string> = {
   pilares: 'Pilares',
   portada: 'Portada',
   quienes_somos: 'Quiénes somos',
-  red_lead: 'Red LEAD',
+  red_lead: 'Texto',
+  red_titulo: 'Título',
   redes: 'Redes sociales',
   sello: 'Sello',
   testimonios: 'Testimonios',
@@ -47,8 +45,7 @@ const etiquetas: Record<string, string> = {
   unete: 'Únete',
   url: 'Enlace',
   valor: 'Valor',
-  valores: 'Valores',
-  vision: 'Visión',
+  verbo: 'Verbo',
 };
 
 export function etiquetaDe(clave: string, tipo: string) {
@@ -66,8 +63,14 @@ export const nombresDocumento = {
   seo: 'Buscadores (SEO)',
 } as const;
 
-/** Íconos de los pilares, como se leen en el panel. */
+/** Opciones de los desplegables, como se leen en el panel. */
 export const nombresIcono: Record<string, string> = {
+  instagram: 'Instagram',
+  linkedin: 'LinkedIn',
+  tiktok: 'TikTok',
+  facebook: 'Facebook',
+  youtube: 'YouTube',
+  x: 'X',
   compass: 'Brújula',
   laptop: 'Laptop',
   briefcase: 'Maletín',

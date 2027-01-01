@@ -1,16 +1,14 @@
 ---
 import { coleccion, documento } from '../cms/fuente';
-import { Image } from 'astro:assets';
 import Trophy from '@lucide/astro/icons/trophy';
-import foto from '../assets/fotos/portada-nosotros.jpg';
 import Layout from '../layouts/Layout.astro';
-import Bloque from '../components/Bloque.astro';
 import Recorrido from '../components/Recorrido.astro';
 import RedLead from '../components/RedLead.astro';
 import Cifras from '../components/Cifras.astro';
 import CierreNosotros from '../components/CierreNosotros.astro';
 import ImagenCms from '../components/ui/ImagenCms.astro';
 import Revelar from '../components/ui/Revelar.astro';
+import { esAutomatica, valorO } from '../cms/automaticos';
 import { textoPublicable } from '../cms/contenido';
 
 const [configuracion, inicio, nosotros] = await Promise.all([
@@ -20,12 +18,9 @@ const [configuracion, inicio, nosotros] = await Promise.all([
 ]);
 const logros = (await coleccion(Astro.locals, 'logros')).sort((a, b) => a.orden - b.orden);
 
-const bloques = [
-  { id: 'historia', titulo: 'Historia', texto: textoPublicable(nosotros.historia) },
-  { id: 'mision', titulo: 'Misión', texto: textoPublicable(nosotros.mision) },
-  { id: 'vision', titulo: 'Visión', texto: textoPublicable(nosotros.vision) },
-].filter(({ texto }) => texto);
-const redLead = textoPublicable(nosotros.red_lead) ?? 'LEAD UNI es parte de la red LEAD.';
+const foto = valorO(nosotros.foto, 'nosotros.foto');
+const propia = esAutomatica(foto, 'nosotros.foto');
+const redLead = valorO(nosotros.red_lead, 'nosotros.red_lead');
 // Miniatura de la foto (40 px): se ve borrosa al instante mientras llega la buena.
 const previa =
   'data:image/webp;base64,UklGRuYAAABXRUJQVlA4INoAAACQBgCdASooABUAPr1GnkunI6KhurmYAOAXiUAU6PAQZ0oxhV5m3hlOVoQQnbHDrUu8JFX6RQ7ZE8ej+V8sAP70Uu6tUdKug960FNh/Q9uZzAcoQkl0gYjBL+5WeoxTAAqcRAbIRAOqIDQDaY/83fuuN0cWTORE7ZYy40S/hBIxrOKkAPVP5P1qqN8s1dPqyNz3dcnQWLJiRx3C98thduG2Q+qOI44pwvjRxaFJIF3+B0L081pvEtVd7MgUBAeguD4D2v6iEUIDgibNO/2L2nzdVH+gmA1hpAAAAA==';
@@ -34,15 +29,14 @@ const previa =
 <Layout title="Nosotros" pagina="nosotros">
   <header class="portada relative isolate flex items-center">
     <div class="absolute inset-0 -z-10 overflow-hidden">
-      <Revelar class="size-full" previa={previa} posicion="50% 35%">
-        <Image
-          src={foto}
-          alt="Grupo de Proyecto Mundo Real, evento de LEAD UNI, sonriendo en el escenario"
+      <Revelar class="size-full" previa={propia ? previa : undefined} posicion="50% 35%">
+        <ImagenCms
+          imagen={foto}
           widths={[640, 1000, 1400, 1920, 2880]}
           sizes="max(100vw, 90rem)"
           quality={60}
-          priority
-          class="size-full object-cover object-[50%_35%]"
+          prioridad
+          class={`size-full object-cover ${propia ? 'object-[50%_35%]' : ''}`}
         />
       </Revelar>
       <span class="velo absolute inset-0" aria-hidden="true"></span>
@@ -58,25 +52,6 @@ const previa =
       )}
     </div>
   </header>
-
-  {bloques.map(({ id, titulo, texto }) => (
-    <Bloque id={id} titulo={titulo}>
-      <p class="whitespace-pre-line" set:text={texto} />
-    </Bloque>
-  ))}
-
-  {nosotros.valores.length > 0 && (
-    <Bloque id="valores" titulo="Valores">
-      <ul class="space-y-8">
-        {nosotros.valores.map(({ nombre, descripcion }) => (
-          <li>
-            <h3 class="text-subtitulo font-semibold text-white">{nombre}</h3>
-            {textoPublicable(descripcion) && <p class="mt-2">{descripcion}</p>}
-          </li>
-        ))}
-      </ul>
-    </Bloque>
-  )}
 
   <Cifras />
 
@@ -114,9 +89,14 @@ const previa =
 
   <Recorrido />
 
-  <RedLead texto={redLead} url={configuracion.lead_peru_url} />
+  <RedLead
+    titulo={valorO(nosotros.red_titulo, 'nosotros.red_titulo')}
+    texto={redLead}
+    paises={valorO(nosotros.red_paises, 'nosotros.red_paises')}
+    url={configuracion.lead_peru_url}
+  />
 
-  <CierreNosotros />
+  <CierreNosotros cierre={nosotros.cierre} />
 </Layout>
 
 <style>

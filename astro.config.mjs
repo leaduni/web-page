@@ -24,6 +24,8 @@ export default defineConfig({
 
   vite: {
     plugins: [tailwindcss()],
+    // Cuándo se construyó la web: el panel lo usa para saber qué cambios faltan publicar.
+    define: { __CONSTRUIDA__: JSON.stringify(new Date().toISOString()) },
   },
 
   integrations: [react()],

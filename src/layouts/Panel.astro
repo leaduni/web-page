@@ -11,9 +11,11 @@ interface Props {
   title: string;
   /** Lista y ficha lado a lado, de borde a borde (en celular, una a la vez). */
   columnas?: boolean;
+  /** Para formularios: líneas más cortas, más fáciles de leer. */
+  estrecho?: boolean;
 }
 
-const { title, columnas = false } = Astro.props;
+const { title, columnas = false, estrecho = false } = Astro.props;
 const { miembro } = Astro.locals;
 ---
 
@@ -24,7 +26,9 @@ const { miembro } = Astro.locals;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#0A092B" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" href="/icono-192.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>{title} · Panel LEAD UNI</title>
   </head>
   <body class:list={['min-h-dvh', miembro && 'lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]']}>
@@ -57,7 +61,7 @@ const { miembro } = Astro.locals;
       </>
     )}
     <main class="min-w-0">
-      <div class={columnas ? 'columnas' : 'contenedor'}>
+      <div class:list={[columnas ? 'columnas' : 'contenedor', estrecho && 'max-w-6xl!']}>
         <slot />
       </div>
     </main>

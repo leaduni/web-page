@@ -1,40 +1,23 @@
 ---
 /**
  * Apartado de Únete para organizaciones: qué es un aliado, beneficios y contacto.
- * Los textos salen de "Página de aliados" (CMS). Sin beneficios reales, en desarrollo se
- * ven unos de ejemplo; en producción esa parte se oculta.
+ * Los textos salen de "Página de aliados" (CMS). Sin beneficios, esa parte se oculta.
  * Todo el texto va a la izquierda; la foto llena el lado derecho y se desvanece hacia él.
  */
-import { Image } from 'astro:assets';
-import foto from '../assets/fotos/aliados.jpg';
+import { esAutomatica, valorO } from '../cms/automaticos';
 import { documento } from '../cms/fuente';
 import { textoPublicable } from '../cms/contenido';
 import Button from './ui/Button.astro';
+import ImagenCms from './ui/ImagenCms.astro';
 import Revelar from './ui/Revelar.astro';
 
 const { pagina_aliados: pagina } = await documento(Astro.locals, 'configuracion');
-const texto =
-  textoPublicable(pagina?.texto) ??
-  'Un aliado es una empresa u organización que se suma a LEAD UNI como patrocinadora o colaboradora.';
-
-const reales = (pagina?.beneficios ?? []).filter(({ titulo }) => textoPublicable(titulo));
-const deEjemplo = reales.length === 0 && import.meta.env.DEV;
-const beneficios = deEjemplo
-  ? [
-      {
-        titulo: 'Cercanía con estudiantes',
-        descripcion: 'Conoce a estudiantes de ingeniería de la UNI.',
-      },
-      {
-        titulo: 'Presencia en actividades',
-        descripcion: 'Participa con charlas, retos o mentorías.',
-      },
-      {
-        titulo: 'Visibilidad de marca',
-        descripcion: 'Aparece en la comunicación de las actividades que apoyes.',
-      },
-    ]
-  : reales;
+const texto = valorO(pagina?.texto, 'configuracion.pagina_aliados.texto');
+const beneficios = valorO(pagina?.beneficios, 'configuracion.pagina_aliados.beneficios').filter(
+  ({ titulo }) => textoPublicable(titulo),
+);
+const foto = valorO(pagina?.foto, 'configuracion.pagina_aliados.foto');
+const propia = esAutomatica(foto, 'configuracion.pagina_aliados.foto');
 // Miniatura de la foto (40 px): se ve borrosa al instante mientras llega la buena.
 const previa =
   'data:image/webp;base64,UklGRhwBAABXRUJQVlA4IBABAACwBwCdASooACAAPtFSo02oJCKiMBVaqQAaCUAWI/ZmytbNaA1UJ3Kzocng10y2ZuV2uB2o9cGoHBv1btjCawJiwGbv3PYAAP70NFJsRHCymUFKSP3Xory/K+Hgc+fzqjd52u1SU3K8vVUd+h2cTAOCZA50OAy2eUzlBM2QgA40IZUHPKGyyZoFVkAyaFsUPoC67TArEA+nj8qg88YXPGjHzslOdgY9lNF7iUpIaLRk6x93ZXpul7DVHaqVRnEAFRNgJWfdMQScDGi28c3zBQuvB6joY8Aq0kWwpWw4L9Pce4gB+b3bC6TXVA3fOr1j8QPHoSB4Lq2NwUV0jZAr19asmy/pERVOY2kQnULxaAYAAA==';
@@ -42,14 +25,13 @@ const previa =
 
 <section id="aliados" aria-labelledby="aliados-titulo" class="apartado relative isolate">
   <div class="foto">
-    <Revelar class="size-full" previa={previa} posicion="50% 30%">
-      <Image
-        src={foto}
-        alt="Participantes de Proyecto Mundo Real abrazados en una ronda"
+    <Revelar class="size-full" previa={propia ? previa : undefined} posicion="50% 30%">
+      <ImagenCms
+        imagen={foto}
         widths={[640, 1000, 1400, 2000]}
         sizes="(min-width: 1024px) max(66vw, 70rem), 125vw"
         quality={70}
-        class="size-full object-cover object-[50%_30%]"
+        class={`size-full object-cover ${propia ? 'object-[50%_30%]' : ''}`}
       />
     </Revelar>
   </div>
@@ -81,11 +63,6 @@ const previa =
       )}
       <div class="mt-10 flex flex-wrap gap-4">
         <Button href="/contacto">Conversemos</Button>
-        {pagina?.dossier_url && (
-          <Button href={pagina.dossier_url} variante="secundario" externo>
-            Descargar dossier (PDF)
-          </Button>
-        )}
       </div>
     </div>
   </div>

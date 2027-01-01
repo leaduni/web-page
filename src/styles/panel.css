@@ -55,6 +55,9 @@
   .campo {
     @apply bg-noche focus:border-lead-boton mt-2 block min-h-12 w-full rounded-xl border border-white/15 px-4 py-3 text-white transition-colors duration-200 hover:border-white/30;
   }
+  .campo::placeholder {
+    @apply text-white/50;
+  }
   textarea.campo {
     @apply field-sizing-content min-h-28;
   }
@@ -187,7 +190,7 @@
 
   /* Formularios: campos en una tarjeta y barra de guardado abajo. */
   .editor {
-    @apply mt-6 grid gap-6;
+    @apply mt-6 grid grid-cols-1 gap-6;
   }
   .campos {
     @apply grid content-start items-start gap-5 @2xl:grid-cols-2;
@@ -205,6 +208,104 @@
   }
   .campos > div > label:has(> input[type='checkbox']) {
     @apply min-h-12;
+  }
+
+  /* Páginas y ajustes: secciones plegables. Cerradas muestran un resumen de su contenido. */
+  .seccion > summary {
+    @apply flex min-h-14 cursor-pointer list-none items-center gap-4 px-5 py-3 transition-colors duration-200 hover:bg-white/4 focus-visible:-outline-offset-2;
+  }
+  .seccion .resumen {
+    @apply min-w-0 flex-1 truncate text-right text-sm text-white/60;
+  }
+  .seccion[open] .resumen {
+    @apply invisible;
+  }
+  :is(.seccion, .grupo-pendiente) .flecha {
+    @apply size-5 shrink-0 text-white/60 transition-transform duration-200 motion-reduce:transition-none;
+  }
+  .seccion[open] .flecha,
+  .grupo-pendiente[open] .flecha {
+    @apply rotate-180;
+  }
+  /* Inicio: grupos de pendientes que se abren para ver cada uno. */
+  .grupo-pendiente > summary {
+    @apply cursor-pointer list-none;
+  }
+  .grupo-pendiente > ul {
+    @apply max-h-72 overflow-y-auto border-t border-white/8 py-2;
+  }
+  .grupo-pendiente > ul a {
+    @apply flex min-h-10 items-center py-1.5 pr-4 pl-13 wrap-anywhere text-white/80 transition-colors duration-200 hover:bg-white/6 hover:text-white focus-visible:-outline-offset-2;
+  }
+  .seccion-campos {
+    @apply grid grid-cols-1 items-start gap-5 border-t border-white/8 p-5 @2xl:grid-cols-2;
+  }
+  .seccion-campos > .ancho {
+    @apply @2xl:col-span-2;
+  }
+  .seccion-campos > .alto {
+    @apply @2xl:row-span-2;
+  }
+  /* Un campo solo no repite el título de su sección. */
+  .seccion-campos > .solo .rotulo {
+    @apply sr-only;
+  }
+  .seccion-campos > .solo label > .campo {
+    @apply mt-0;
+  }
+  .seccion .grupo {
+    @apply bg-transparent p-0;
+  }
+  .seccion .grupo > legend {
+    @apply mb-3 font-normal;
+  }
+  .seccion textarea.campo {
+    @apply min-h-24;
+  }
+  /* La foto va en miniatura, con su botón al costado. */
+  .seccion .campo-imagen {
+    @apply bg-transparent p-0;
+  }
+  .seccion .campo-imagen > legend {
+    @apply mb-2 font-normal;
+  }
+  .seccion .campo-imagen > div {
+    @apply flex flex-wrap items-center gap-x-4 gap-y-2;
+  }
+  .seccion .campo-imagen .previa {
+    @apply w-44 shrink-0;
+  }
+  .seccion .campo-imagen .previa + div {
+    @apply mt-0;
+  }
+
+  /* Cada elemento de una lista en una línea. Solo el primero muestra los rótulos. */
+  .fila-compacta {
+    @apply flex items-end gap-3;
+  }
+  .fila-compacta > .campos {
+    @apply flex min-w-0 flex-1 flex-col items-stretch gap-3 @md:flex-row;
+  }
+  .fila-compacta > .campos > * {
+    @apply min-w-0 flex-1;
+  }
+  .fila-compacta > .campos > :has([name$='.url'], textarea) {
+    @apply @md:flex-2;
+  }
+  .editor .fila-compacta textarea.campo {
+    @apply field-sizing-content min-h-12;
+  }
+  .fila-compacta:not(:first-child) .rotulo {
+    @apply @md:sr-only;
+  }
+  .fila-compacta:not(:first-child) .campo {
+    @apply @md:mt-0;
+  }
+  .fila-compacta:not(:last-child) {
+    @apply @max-md:border-b @max-md:border-white/10 @max-md:pb-4;
+  }
+  .quitar-fila {
+    @apply hover:text-lead grid size-12 shrink-0 cursor-pointer place-items-center rounded-xl text-white/60 transition-colors duration-200 hover:bg-white/6;
   }
 
   /* Convocatorias: al abrir una, aparecen su texto y su fecha. */

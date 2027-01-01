@@ -9,7 +9,7 @@ import PreguntasFrecuentes from '../components/PreguntasFrecuentes.astro';
 import VenA from '../components/VenA.astro';
 import Button from '../components/ui/Button.astro';
 import IconoPilar from '../components/ui/IconoPilar.astro';
-import { textoPublicable } from '../cms/contenido';
+import { valorO } from '../cms/automaticos';
 import { convocatoriaAbierta, formatearFechaLarga } from '../utils/fechas';
 
 const [configuracion, unete] = await Promise.all([
@@ -18,7 +18,9 @@ const [configuracion, unete] = await Promise.all([
 ]);
 const { comunidad } = unete;
 const { redes } = configuracion;
-const textoComunidad = textoPublicable(comunidad.texto);
+const textoComunidad = valorO(comunidad.texto, 'unete.comunidad.texto');
+
+const ven = valorO(unete.ven, 'unete.ven');
 
 const convocatorias = (await coleccion(Astro.locals, 'pilares'))
   .filter((p) => convocatoriaAbierta(p))
@@ -28,8 +30,9 @@ const convocatorias = (await coleccion(Astro.locals, 'pilares'))
 <Layout title="Únete" pagina="unete">
   <Pase
     titulo={unete.titulo}
-    texto={textoPublicable(unete.texto) ?? 'Hay dos formas de ser parte.'}
+    texto={valorO(unete.texto, 'unete.texto')}
     comunidad={{ url: comunidad.url, texto: textoComunidad }}
+    equipo={valorO(unete.equipo?.texto, 'unete.equipo.texto')}
     redes={redes}
     convocatoria={convocatorias.length > 0 ? '#convocatoria' : undefined}
   >
@@ -87,7 +90,7 @@ const convocatorias = (await coleccion(Astro.locals, 'pilares'))
     </section>
   )}
 
-  <VenA />
+  {ven.length > 0 && <VenA verbos={ven} />}
 
   <ApartadoAliados />
 
