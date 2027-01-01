@@ -1,8 +1,23 @@
 ---
 /** Cierre de Nosotros: el equipo a todo el ancho, con un mensaje para quien lee. */
-import { Image } from 'astro:assets';
-import foto from '../assets/fotos/cierre-nosotros.jpg';
+import { esAutomatica, valorO } from '../cms/automaticos';
+import type { Nosotros } from '../cms/esquemas';
+import ImagenCms from './ui/ImagenCms.astro';
 import Revelar from './ui/Revelar.astro';
+
+interface Props {
+  cierre: Nosotros['cierre'];
+}
+const { cierre } = Astro.props;
+const titulo = valorO(cierre?.titulo, 'nosotros.cierre.titulo');
+const texto = valorO(cierre?.texto, 'nosotros.cierre.texto');
+const boton = valorO(cierre?.boton, 'nosotros.cierre.boton');
+const foto = valorO(cierre?.foto, 'nosotros.cierre.foto');
+const propia = esAutomatica(foto, 'nosotros.cierre.foto');
+// El enlace va sobre su palabra dentro del texto o, si no aparece, al final.
+const corte = texto.indexOf(boton.texto);
+const antes = corte < 0 ? `${texto} ` : texto.slice(0, corte);
+const despues = corte < 0 ? '' : texto.slice(corte + boton.texto.length);
 // Miniatura de la foto (40 px): se ve borrosa al instante mientras llega la buena.
 const previa =
   'data:image/webp;base64,UklGRiQBAABXRUJQVlA4IBgBAADQBgCdASooABYAPtFQo0uoJCMhsBVdUQAaCWQAsRvU2ewCj7Bg3fGkRlDLZkHFFbGA4qOWkXIY+oM9HzqquAAA/RlQh86HYLV1KU+Uv00J609lxGcqlOJzNNBiR00O6XO6/Npm4TR6IjadN+bO1ZJCkrwZ6kv7CSIZjGwc5YbhppdLwoIaB5xydfEIB0dFkYT5H62z7IuPNIeM7eBTyfn7tCZGnya1NeiyeIG8qmfZhVmuIvzRsbBzu8ngaSR+ko2v4UcCBW5DEtWbPuNuQhfjs3OpfgEJyw3hwfEdCtA9GPUT/EZBAX1qHO1TWRSRcSyDH8yFA1EzeCS3L0sQAzc+YUkKKeN9Spp+9HP8qq4tDDssOfxualgA';
@@ -10,14 +25,13 @@ const previa =
 
 <section aria-labelledby="cierre-titulo" class="cierre relative isolate flex items-end">
   <div class="absolute inset-0 -z-10 overflow-hidden">
-    <Revelar class="size-full" previa={previa} posicion="50% 20%">
-      <Image
-        src={foto}
-        alt="Integrantes de LEAD UNI con polos de la organización hacen la L con la mano"
+    <Revelar class="size-full" previa={propia ? previa : undefined} posicion="50% 20%">
+      <ImagenCms
+        imagen={foto}
         widths={[640, 1000, 1400, 1920, 2700]}
         sizes="max(100vw, 90rem)"
         quality={60}
-        class="size-full object-cover object-[50%_20%]"
+        class={`size-full object-cover ${propia ? 'object-[50%_20%]' : ''}`}
       />
     </Revelar>
     <span class="velo absolute inset-0" aria-hidden="true"></span>
@@ -25,19 +39,19 @@ const previa =
   <div class="mx-auto flex w-full max-w-7xl flex-col gap-5 px-6 pb-12 md:pb-16 lg:flex-row lg:items-end lg:justify-between lg:gap-16 lg:px-10">
     <h2
       id="cierre-titulo"
-      class="max-w-[14ch] text-seccion font-semibold tracking-[-0.02em] text-balance uppercase"
+      class="max-w-[14ch] wrap-anywhere text-seccion font-semibold tracking-[-0.02em] text-balance uppercase"
     >
-      LEAD UNI la hacemos entre todos
+      {titulo}
     </h2>
     <p class="max-w-sm text-destacado text-pretty text-white/90 lg:pb-1">
-      Somos estudiantes como tú.{' '}
+      {antes}
       <a
-        href="/unete"
+        href={boton.url}
         class="font-semibold text-white underline decoration-white/60 underline-offset-6 hover:decoration-white"
       >
-        Súmate
-      </a>{' '}
-      y sé parte de lo que viene.
+        {boton.texto}
+      </a>
+      {despues}
     </p>
   </div>
 </section>

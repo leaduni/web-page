@@ -12,11 +12,15 @@ Un registro en estado **Borrador** no sale en la web. Las páginas y ajustes (te
 
 ![Inicio del panel](guia/inicio.png)
 
+En **Inicio** ves qué hay por hacer: postulaciones sin revisar, convocatorias abiertas, cambios que aún no salen en la web y lo que falta completar. También cuántos eventos hizo cada pilar en los últimos 12 meses.
+
 ## Moverse por el panel
 
 En **Eventos**, **Pilares** y las demás secciones de contenido, la lista queda junto al menú y lo que elijas se abre a su lado. Así puedes pasar de uno a otro sin volver atrás. En celular se ve primero la lista y luego la ficha.
 
 Los borradores salen siempre arriba de la lista, para revisarlos o borrarlos.
+
+En **Páginas y ajustes**, cada pantalla se divide en secciones que se abren al pulsarlas. Cerradas muestran un resumen de lo que tienen.
 
 Si cambias de ficha sin guardar, el panel te avisa antes de perder los cambios.
 
@@ -60,6 +64,8 @@ En **Postulaciones** están las respuestas del formulario, con las nuevas arriba
 
 Son datos personales: no los compartas fuera del equipo y borra los que ya no se necesiten.
 
+> **Por ahora, los logos de aliados y las Preguntas frecuentes están ocultos** en la web y en el panel. La página de aliados y sus beneficios se siguen viendo. Las instrucciones de las dos secciones siguientes valdrán cuando se vuelvan a mostrar.
+
 ## Cambiar los aliados
 
 1. Entra en **Aliados** y pulsa **Crear aliado**, o elige uno para editarlo.
@@ -77,10 +83,12 @@ No publiques aliados, logos ni testimonios sin la aprobación de la directiva.
 
 En **Preguntas frecuentes**, el campo **Sección** decide dónde sale cada una: `aliados` en la página **Aliados**; `unete` y `general` en **Únete**.
 
-## Cambiar los textos de la página de aliados y del error 404
+## Cambiar los textos y fotos de cada página
+
+Lo que ves escrito en **Páginas y ajustes** es lo que sale en la web. Puedes editarlo, o quitar elementos de una lista con el tacho; si quitas todos, esa parte se oculta. Un texto o una foto que dejes vacíos vuelven a los originales.
 
 1. Entra en **Configuración del sitio**.
-2. En **Página de aliados** puedes escribir el texto de presentación, los beneficios y el enlace del dossier, que debe empezar con `https://`. En **Página de error 404**, el título y el texto que ve quien abre una dirección que no existe.
+2. En **Página de aliados** puedes escribir el texto de presentación, la foto, los beneficios y el cierre. En **Página de error 404**, el título y el texto que ve quien abre una dirección que no existe.
 3. Guarda y publica.
 
-Todos son opcionales. Si los dejas vacíos, la web usa un texto por defecto y oculta los beneficios y el botón del dossier.
+Los textos de portada y cierre de **Pilares** y **Eventos** están en la misma pantalla. En **Nosotros** están las fotos, la red LEAD y el cierre; en **Únete**, los verbos de "Ven a…". Lo que hace cada pilar se edita en su ficha, en **Qué hacemos**.

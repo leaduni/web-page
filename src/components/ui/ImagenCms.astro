@@ -11,6 +11,9 @@ interface Props {
   widths?: number[];
   sizes?: string;
   loading?: 'lazy' | 'eager';
+  quality?: number;
+  /** La foto principal de la página: se pide antes que el resto. */
+  prioridad?: boolean;
   class?: string;
 }
 
@@ -19,18 +22,33 @@ const {
   alt = imagen.alt,
   widths = [400, 800, 1200],
   sizes = '100vw',
-  loading = 'lazy',
+  quality,
+  prioridad = false,
+  loading = prioridad ? 'eager' : 'lazy',
   class: clase,
 } = Astro.props;
+const extra = prioridad ? ({ fetchpriority: 'high', decoding: 'sync' } as const) : {};
 const fuente = resolverImagen(imagen);
 // La vista previa de /cms se pinta en el servidor: ahí las remotas van sin optimizar.
 const optimizar = fuente.tipo === 'remota' && !Astro.locals.supabase;
 ---
 
 {fuente.tipo === 'local' && (
-  <Image src={fuente.src} {alt} {widths} {sizes} {loading} class={clase} />
+  <Image src={fuente.src} {alt} {widths} {sizes} {loading} {quality} {...extra} class={clase} />
 )}
 {fuente.tipo === 'remota' && optimizar && (
-  <Image src={fuente.src} inferSize {alt} {widths} {sizes} {loading} class={clase} />
+  <Image
+    src={fuente.src}
+    inferSize
+    {alt}
+    {widths}
+    {sizes}
+    {loading}
+    {quality}
+    {...extra}
+    class={clase}
+  />
 )}
-{fuente.tipo !== 'local' && !optimizar && <img src={fuente.src} {alt} {loading} class={clase} />}
+{fuente.tipo !== 'local' && !optimizar && (
+  <img src={fuente.src} {alt} {loading} {...extra} class={clase} />
+)}

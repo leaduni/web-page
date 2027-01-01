@@ -13,20 +13,22 @@ import Button from './ui/Button.astro';
 interface Props {
   titulo: string;
   texto: string;
-  comunidad: { url?: string | null; texto?: string | null };
+  comunidad: { url?: string | null; texto: string };
+  /** Qué hace el equipo. */
+  equipo: string;
   redes: { nombre: string; url: string; icono?: string | null }[];
   /** Dónde ver las convocatorias abiertas. Sin él, no hay ninguna. */
   convocatoria?: string;
 }
 
-const { titulo, texto, comunidad, redes, convocatoria } = Astro.props;
+const { titulo, texto, comunidad, equipo, redes, convocatoria } = Astro.props;
 // Un título breve ("Únete a LEAD UNI") va gigante en escritorio; uno largo no cabría.
 const breve = titulo.length <= 20 && titulo.split(/\s+/).every((p) => p.length <= 6);
 const pases = [
   {
     id: 'comunidad',
     nombre: 'Comunidad',
-    texto: comunidad.texto ?? 'Súmate sin esperar a la convocatoria.',
+    texto: comunidad.texto,
     estado: comunidad.url
       ? undefined
       : `El enlace llegará pronto.${redes.length > 0 ? ' Mientras tanto, síguenos:' : ''}`,
@@ -38,7 +40,7 @@ const pases = [
   {
     id: 'equipo',
     nombre: 'Equipo',
-    texto: 'Organiza los proyectos de LEAD UNI.',
+    texto: equipo,
     estado: convocatoria ? 'Convocatoria abierta.' : 'Convocatoria cerrada por ahora.',
     acciones: convocatoria ? [{ texto: 'Postular', url: convocatoria }] : [],
     Dibujo: Rocket,

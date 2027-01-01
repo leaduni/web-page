@@ -66,8 +66,8 @@ if (Astro.request.method === 'POST' && !sinPreparar && !falloCarga) {
 const hayError = Boolean(fallo) || Object.keys(errores).length > 0;
 ---
 
-<Panel title="Convocatorias">
-  <h1 class="text-titulo font-semibold tracking-[-0.02em]">Convocatorias</h1>
+<Panel title="Convocatorias" estrecho>
+  <h1 class="text-subtitulo leading-tight font-semibold">Convocatorias</h1>
   {Astro.url.searchParams.has('ok') && !hayError && (
     <p role="status" class="aviso aviso-ok">
       <Check class="size-5 shrink-0" aria-hidden="true" />

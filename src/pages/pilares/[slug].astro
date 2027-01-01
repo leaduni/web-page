@@ -24,7 +24,8 @@ const eventos = (await coleccion(Astro.locals, 'eventos'))
   .sort((a, b) => b.fecha.localeCompare(a.fecha));
 // La del panel; si no tiene, la elegida en el código o la de su evento más reciente.
 const elegida = fotosPilar[pilar.slug];
-const actividades = actividadesPilar[pilar.slug] ?? [];
+// Las del código, solo mientras la base no tenga la columna.
+const actividades = pilar.actividades ?? actividadesPilar[pilar.slug] ?? [];
 const foto = pilar.imagen ?? elegida ?? eventos.find((e) => e.imagen)?.imagen;
 ---
 

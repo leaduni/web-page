@@ -4,6 +4,7 @@ import Eye from '@lucide/astro/icons/eye';
 import LayoutDashboard from '@lucide/astro/icons/layout-dashboard';
 import LogOut from '@lucide/astro/icons/log-out';
 import Icono from './Icono.astro';
+import { estaOculta } from '../../cms/ocultas';
 import { colecciones } from '../../cms/panel';
 import { nombresDocumento } from '../../cms/etiquetas';
 
@@ -15,11 +16,13 @@ const actual = (href: string) =>
 const grupos = [
   {
     titulo: 'Contenido',
-    enlaces: Object.entries(colecciones).map(([clave, c]) => ({
-      clave,
-      nombre: c.nombre,
-      href: `/cms/${clave}`,
-    })),
+    enlaces: Object.entries(colecciones)
+      .filter(([clave]) => !estaOculta(clave))
+      .map(([clave, c]) => ({
+        clave,
+        nombre: c.nombre,
+        href: `/cms/${clave}`,
+      })),
   },
   {
     titulo: 'Convocatoria',

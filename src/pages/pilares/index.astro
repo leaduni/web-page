@@ -1,11 +1,18 @@
 ---
 import { coleccion, documento } from '../../cms/fuente';
-import { Image } from 'astro:assets';
-import foto from '../../assets/fotos/lead-games-2026-1.jpg';
+import { esAutomatica, valorO } from '../../cms/automaticos';
 import MosaicoPilares from '../../components/MosaicoPilares.astro';
+import ImagenCms from '../../components/ui/ImagenCms.astro';
 import Layout from '../../layouts/Layout.astro';
 
 const { pilares: textos } = await documento(Astro.locals, 'inicio');
+const { pagina_pilares: pagina } = await documento(Astro.locals, 'configuracion');
+// Tras la primera coma empieza otra línea.
+const [linea, ...lineas] = valorO(pagina?.titulo, 'configuracion.pagina_pilares.titulo').split(
+  /(?<=^[^,]*,)\s+/,
+);
+const foto = valorO(pagina?.foto, 'configuracion.pagina_pilares.foto');
+const encuadre = esAutomatica(foto, 'configuracion.pagina_pilares.foto') && 'object-[50%_56%]';
 const eventos = (await coleccion(Astro.locals, 'eventos')).sort((a, b) =>
   b.fecha.localeCompare(a.fecha),
 );
@@ -22,13 +29,12 @@ const piezas = (await coleccion(Astro.locals, 'pilares'))
     class="mx-auto max-w-[104rem] px-4 pt-4 pb-16 sm:px-6 lg:pt-5"
   >
     <div class="equipo relative isolate flex flex-col justify-end gap-5 overflow-hidden rounded-[1.75rem] p-7 sm:p-10 xl:flex-row xl:items-end xl:justify-between xl:gap-10 xl:p-14">
-      <Image
-        src={foto}
-        alt="Equipo de LEAD UNI con la copa de los LEAD Games 2026"
+      <ImagenCms
+        imagen={foto}
         widths={[640, 1000, 1400, 1920]}
         sizes="(min-width: 1664px) 1616px, max(100vw, 62rem)"
         quality={70}
-        class="absolute inset-0 -z-20 size-full object-cover object-[50%_56%]"
+        class={`absolute inset-0 -z-20 size-full object-cover ${encuadre || ''}`}
       />
       <span
         class="absolute inset-0 -z-10 bg-linear-to-t from-noche/90 via-noche/65 via-40% to-transparent"
@@ -38,12 +44,12 @@ const piezas = (await coleccion(Astro.locals, 'pilares'))
         id="equipo-titulo"
         class="text-seccion font-semibold tracking-[-0.02em] text-balance uppercase"
       >
-        Todos los pilares,
-        <br />
-        un solo equipo
+        {linea}
+        {lineas.length > 0 && <br />}
+        {lineas.join(' ')}
       </h2>
       <p class="max-w-md text-destacado text-pretty text-white/90 xl:max-w-sm xl:pb-1">
-        Cada pilar tiene su enfoque, y todos trabajamos por lo mismo: formar líderes en la UNI.
+        {valorO(pagina?.texto, 'configuracion.pagina_pilares.texto')}
       </p>
     </div>
   </section>

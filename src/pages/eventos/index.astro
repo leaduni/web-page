@@ -1,5 +1,6 @@
 ---
-import { coleccion } from '../../cms/fuente';
+import { valorO } from '../../cms/automaticos';
+import { coleccion, documento } from '../../cms/fuente';
 import CalendarDays from '@lucide/astro/icons/calendar-days';
 import Cartelera from '../../components/eventos/Cartelera.astro';
 import IconoPilar from '../../components/ui/IconoPilar.astro';
@@ -21,6 +22,8 @@ const filtros = [
     cantidad: eventos.filter((e) => e.pilar === slug).length,
   })),
 ];
+const { pagina_eventos: pagina } = await documento(Astro.locals, 'configuracion');
+const texto = valorO(pagina?.texto, 'configuracion.pagina_eventos.texto');
 const total = eventos.length === 1 ? '1 evento' : `${eventos.length} eventos`;
 ---
 
@@ -29,7 +32,7 @@ const total = eventos.length === 1 ? '1 evento' : `${eventos.length} eventos`;
   description="Los eventos de LEAD UNI, del más reciente al primero, con filtro por pilar."
   pagina="eventos"
 >
-  <Portada titulo="Eventos" texto="Todo lo que hacemos, en un solo lugar." cinta="lazo" compacta />
+  <Portada titulo="Eventos" texto={texto} cinta="lazo" compacta />
 
   <div class="filtro sticky top-18 z-30 border-y border-white/12 bg-noche">
     <fieldset class="mx-auto max-w-7xl min-w-0 min-[72rem]:px-10">

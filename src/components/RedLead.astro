@@ -3,20 +3,23 @@
 import Button from './ui/Button.astro';
 
 interface Props {
+  titulo: string;
   texto: string;
+  paises: string[];
   url?: string | null;
 }
 
-const { texto, url } = Astro.props;
-// Países según la propuesta del inicio (WEB-4). El CMS aún no tiene un campo para esta lista.
-const paises = ['EE. UU.', 'Colombia', 'Perú'];
+const { titulo, texto, paises, url } = Astro.props;
 
-// Onda regular: cruza el centro justo en cada país, a 200, 600 y 1000 de un ancho de 1200.
+// Onda regular: cruza el centro justo en cada país, repartidos en un ancho de 1200.
 const MEDIO = 100;
-const trazo = Array.from({ length: 6 }, (_, i) => {
-  const x = -600 + i * 400;
+const PASO = 1200 / Math.max(paises.length, 1);
+const centros = paises.map((_, i) => PASO * (i + 0.5));
+const ultimo = centros.at(-1);
+const trazo = Array.from({ length: paises.length + 3 }, (_, i) => {
+  const x = (i - 1.5) * PASO;
   const y = MEDIO + (i % 2 === 0 ? -64 : 64);
-  return `C ${x + 135} ${y} ${x + 265} ${y} ${x + 400} ${MEDIO}`;
+  return `C ${Math.round(x + PASO * 0.3375)} ${y} ${Math.round(x + PASO * 0.6625)} ${y} ${x + PASO} ${MEDIO}`;
 }).join(' ');
 ---
 
@@ -27,7 +30,7 @@ const trazo = Array.from({ length: 6 }, (_, i) => {
         id="red-lead-titulo"
         class="text-seccion font-semibold tracking-[-0.02em] text-balance uppercase"
       >
-        Somos parte de una red
+        {titulo}
       </h2>
       <p
         class="mt-6 max-w-2xl text-destacado text-pretty wrap-anywhere whitespace-pre-line text-white/80 lg:mx-auto"
@@ -35,43 +38,46 @@ const trazo = Array.from({ length: 6 }, (_, i) => {
       />
     </div>
 
-    <div class="mapa">
-      <svg class="ancha" viewBox="0 0 1200 200" fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient
-            id="red-ancha"
-            x1="-300"
-            x2="1500"
-            y1="0"
-            y2="0"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop offset="0" stop-color="#F72F48"></stop>
-            <stop offset="0.5" stop-color="#E02C78"></stop>
-            <stop offset="1" stop-color="#C020A0"></stop>
-          </linearGradient>
-        </defs>
-        <path
-          class="hilo"
-          pathLength="1"
-          stroke="url(#red-ancha)"
-          stroke-width="34"
-          d={`M -600 ${MEDIO} ${trazo}`}
-        ></path>
-        <circle cx="200" cy={MEDIO} r="10" fill="#fff"></circle>
-        <circle cx="600" cy={MEDIO} r="10" fill="#fff"></circle>
-        <circle cx="1000" cy={MEDIO} r="27" fill="#fff"></circle>
-        <circle cx="1000" cy={MEDIO} r="13" fill="#C020A0"></circle>
-      </svg>
-      <ol>
-        {paises.map((pais, i) => (
-          <li>
-            <span class="nombre">{pais}</span>
-            {i === paises.length - 1 && <span class="aqui">Aquí está LEAD UNI</span>}
-          </li>
-        ))}
-      </ol>
-    </div>
+    {paises.length > 0 && (
+      <div class="mapa" style={`--paises:${paises.length}`}>
+        <svg class="ancha" viewBox="0 0 1200 200" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient
+              id="red-ancha"
+              x1="-300"
+              x2="1500"
+              y1="0"
+              y2="0"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0" stop-color="#F72F48"></stop>
+              <stop offset="0.5" stop-color="#E02C78"></stop>
+              <stop offset="1" stop-color="#C020A0"></stop>
+            </linearGradient>
+          </defs>
+          <path
+            class="hilo"
+            pathLength="1"
+            stroke="url(#red-ancha)"
+            stroke-width="34"
+            d={`M ${-1.5 * PASO} ${MEDIO} ${trazo}`}
+          ></path>
+          {centros.slice(0, -1).map((x) => (
+            <circle cx={x} cy={MEDIO} r="10" fill="#fff" />
+          ))}
+          <circle cx={ultimo} cy={MEDIO} r="27" fill="#fff"></circle>
+          <circle cx={ultimo} cy={MEDIO} r="13" fill="#C020A0"></circle>
+        </svg>
+        <ol>
+          {paises.map((pais, i) => (
+            <li>
+              <span class="nombre">{pais}</span>
+              {i === paises.length - 1 && <span class="aqui">Aquí está LEAD UNI</span>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    )}
 
     {url && (
       <div class="mt-12 lg:mt-14 lg:text-center">
@@ -150,7 +156,7 @@ const trazo = Array.from({ length: 6 }, (_, i) => {
     }
     ol {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(var(--paises), 1fr);
       margin-top: 1.5rem;
       text-align: center;
     }

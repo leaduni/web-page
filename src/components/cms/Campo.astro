@@ -1,9 +1,10 @@
 ---
 import ImageIcon from '@lucide/astro/icons/image';
 import Plus from '@lucide/astro/icons/plus';
+import Trash from '@lucide/astro/icons/trash';
 import Upload from '@lucide/astro/icons/upload';
 import { desenvolver, esImagen, type Errores } from '../../cms/formulario';
-import { etiquetaDe } from '../../cms/etiquetas';
+import { etiquetaDe, nombresIcono } from '../../cms/etiquetas';
 import { miniatura } from '../../cms/imagenes';
 
 interface Props {
@@ -11,10 +12,12 @@ interface Props {
   ruta: string;
   etiqueta: string;
   valor?: unknown;
+  /** Lo que usa la web si el campo queda vacío. */
+  ejemplo?: string;
   errores: Errores;
 }
 
-const { esquema, ruta, etiqueta, valor, errores } = Astro.props;
+const { esquema, ruta, etiqueta, valor, ejemplo, errores } = Astro.props;
 const { nodo } = desenvolver(esquema);
 const tipo = nodo.def.type;
 const clave = ruta.split('.').at(-1)!;
@@ -29,7 +32,11 @@ const foto = esImagen(nodo) ? await miniatura(imagen, 480) : null;
 const enFila = /\.(\d+|__i__)$/.test(ruta);
 // Las filas de texto suelto no llevan marco.
 const claseFila =
-  tipo === 'array' && desenvolver(nodo.def.element).nodo.shape ? 'elemento' : 'fila-simple';
+  tipo === 'array' && esImagen(desenvolver(nodo.def.element).nodo)
+    ? 'elemento'
+    : tipo === 'array' && desenvolver(nodo.def.element).nodo.shape
+      ? 'fila-compacta'
+      : 'fila-simple';
 // En una lista de fotos, el botón Quitar va junto al de cambiar la foto.
 const filasImagen = tipo === 'array' && esImagen(desenvolver(nodo.def.element).nodo);
 const hijos =
@@ -95,6 +102,18 @@ const error = errores[ruta] ?? errores[sub('alt')] ?? errores[sub('url')];
       {error && <p class="mt-2 text-sm text-lead">{error}</p>}
     </div>
   </fieldset>
+) : /^boton/.test(clave) && nodo.shape ? (
+  <>
+    {hijos.map(([k, v]) => (
+      <Astro.self
+        esquema={v}
+        ruta={sub(k)}
+        etiqueta={`${etiqueta}: ${k === 'url' ? 'enlace' : 'texto'}`}
+        valor={objeto[k]}
+        errores={errores}
+      />
+    ))}
+  </>
 ) : nodo.shape || tipo === 'record' ? (
   <fieldset class:list={['campos', !enFila && ruta && 'grupo']}>
     {etiqueta && <legend>{etiqueta}</legend>}
@@ -110,10 +129,10 @@ const error = errores[ruta] ?? errores[sub('alt')] ?? errores[sub('url')];
     {errores[ruta] && <p class="text-sm text-lead">{errores[ruta]}</p>}
   </fieldset>
 ) : tipo === 'array' ? (
-  <fieldset class="grupo @container space-y-4" data-lista>
-    <legend>{etiqueta}</legend>
+  <fieldset class:list={['@container space-y-4', etiqueta && 'grupo']} data-lista>
+    {etiqueta && <legend>{etiqueta}</legend>}
     <div class={filasImagen ? 'galeria' : 'space-y-4'}>
-      <div class={filasImagen ? 'contents' : 'space-y-4'} data-filas>
+      <div class={filasImagen ? 'contents' : 'space-y-3'} data-filas>
         {lista.map((v, i) => (
           <div data-fila class={claseFila}>
             <Astro.self
@@ -124,8 +143,9 @@ const error = errores[ruta] ?? errores[sub('alt')] ?? errores[sub('url')];
               errores={errores}
             />
             {!filasImagen && (
-              <button type="button" class="enlace-suave mt-2 hover:text-lead" data-quitar>
-                Quitar
+              <button type="button" class="quitar-fila" title="Quitar" data-quitar>
+                <Trash class="size-4" aria-hidden="true" />
+                <span class="sr-only">Quitar</span>
               </button>
             )}
           </div>
@@ -142,14 +162,16 @@ const error = errores[ruta] ?? errores[sub('alt')] ?? errores[sub('url')];
       <div data-fila class={claseFila}>
         <Astro.self esquema={nodo.def.element} ruta={sub('__i__')} etiqueta="" errores={{}} />
         {!filasImagen && (
-          <button type="button" class="enlace-suave mt-2 hover:text-lead" data-quitar>
-            Quitar
+          <button type="button" class="quitar-fila" title="Quitar" data-quitar>
+            <Trash class="size-4" aria-hidden="true" />
+            <span class="sr-only">Quitar</span>
           </button>
         )}
       </div>
     </template>
     {!filasImagen && (
       <button type="button" class="boton-suave" data-anadir>
+        <Plus class="size-4" aria-hidden="true" />
         Añadir
       </button>
     )}
@@ -163,12 +185,12 @@ const error = errores[ruta] ?? errores[sub('alt')] ?? errores[sub('url')];
 ) : (
   <div>
     <label class="block">
-      {etiqueta}
+      <span class="rotulo">{etiqueta}</span>
       {tipo === 'enum' ? (
         <select class="campo" name={ruta}>
           {nodo.options!.map((o) => (
             <option value={o} selected={o === valor}>
-              {o}
+              {nombresIcono[o] ?? o}
             </option>
           ))}
         </select>
@@ -178,6 +200,7 @@ const error = errores[ruta] ?? errores[sub('alt')] ?? errores[sub('url')];
           name={ruta}
           rows="4"
           maxlength={largo}
+          placeholder={ejemplo}
           aria-label={etiqueta}
           set:text={texto}
         />
@@ -188,6 +211,7 @@ const error = errores[ruta] ?? errores[sub('alt')] ?? errores[sub('url')];
           name={ruta}
           value={texto}
           maxlength={largo}
+          placeholder={ejemplo}
           aria-label={etiqueta || 'Texto'}
         />
       )}

@@ -1,11 +1,15 @@
 ---
 import Check from '@lucide/astro/icons/check';
+import ChevronDown from '@lucide/astro/icons/chevron-down';
 import Panel from '../../../layouts/Panel.astro';
 import Campo from '../../../components/cms/Campo.astro';
+import { automaticos, valorO, type ClaveAutomatica } from '../../../cms/automaticos';
 import { documentos } from '../../../cms/esquemas';
-import { nombresDocumento } from '../../../cms/etiquetas';
+import { etiquetaDe, nombresDocumento } from '../../../cms/etiquetas';
+import { esquemaEn, resumir, secciones, valorEn } from '../../../cms/secciones';
 import {
   describirImagenes,
+  desenvolver,
   leer,
   revisarImagenes,
   subirImagenes,
@@ -28,13 +32,21 @@ const { data: fila, error: falloCarga } = await supabase
 // Sin el contenido actual no se muestra el formulario: guardarlo vacío lo borraría.
 if (falloCarga) return new Response('No se pudo cargar. Recarga la página.', { status: 502 });
 
+// Lo guardado que no se edita aquí se conserva tal cual.
+const enPanel = new Set(secciones[clave].flatMap((s) => s.campos.map((c) => c.ruta.split('.')[0])));
+const ajenos = Object.fromEntries(
+  Object.entries((fila?.contenido ?? {}) as Record<string, unknown>).filter(
+    ([campo]) => !enPanel.has(campo),
+  ),
+);
+
 let valores: unknown = fila?.contenido ?? {};
 let errores: Errores = {};
 let fallo = '';
 
 if (Astro.request.method === 'POST') {
   const datos = await Astro.request.formData();
-  valores = leer(esquema, datos, '');
+  valores = { ...(leer(esquema, datos, '') as object), ...ajenos };
   describirImagenes(valores, 'LEAD UNI');
   const leido = validar(esquema, valores);
   errores = leido.errores;
@@ -42,7 +54,10 @@ if (Astro.request.method === 'POST') {
 
   if (Object.keys(errores).length === 0) {
     try {
-      const contenido = await subirImagenes(supabase, clave, datos, leido.datos);
+      const contenido = {
+        ...ajenos,
+        ...((await subirImagenes(supabase, clave, datos, leido.datos)) as object),
+      };
       // Siempre publicado: en borrador, la web no podría construirse.
       const { data } = await supabase
         .from('documentos')
@@ -57,10 +72,47 @@ if (Astro.request.method === 'POST') {
 }
 
 const titulo = nombresDocumento[clave];
+// Si la web está usando contenido automático, se muestra ese mismo, para editarlo desde ahí.
+const conAutomatico = (ruta: string) => {
+  const valor = valorEn(valores, ruta);
+  const propio = `${clave}.${ruta}` as ClaveAutomatica;
+  return Object.hasOwn(automaticos, propio) ? valorO(valor as never, propio) : valor;
+};
+const partes = secciones[clave].map((seccion, i, todas) => {
+  const campos = seccion.campos.map((campo) => {
+    const nodo = esquemaEn(esquema, campo.ruta);
+    const { def, maxLength } = desenvolver(nodo).nodo;
+    const nombre = campo.ruta.split('.').at(-1)!;
+    // Una lista sola en su sección no repite el título.
+    const etiqueta =
+      def.type === 'array' && seccion.campos.length === 1
+        ? ''
+        : (campo.etiqueta ?? etiquetaDe(nombre, def.type));
+    return {
+      ...campo,
+      nodo,
+      etiqueta,
+      suelto: nombre.startsWith('boton'),
+      solo: seccion.campos.length === 1 && def.type === 'string',
+      ancho: campo.ancho ?? (def.type === 'array' || (maxLength ?? 0) > 120),
+      valor: conAutomatico(campo.ruta),
+    };
+  });
+  const conError = Object.keys(errores).some((e) =>
+    campos.some((c) => e === c.ruta || e.startsWith(`${c.ruta}.`)),
+  );
+  return {
+    ...seccion,
+    campos,
+    resumen: resumir(campos.map((c) => c.valor)),
+    // Con pocas secciones se ven todas; con muchas, solo la primera y las que tengan errores.
+    abierta: todas.length <= 4 || i === 0 || conError,
+  };
+});
 ---
 
-<Panel title={titulo}>
-  <h1 class="text-titulo font-semibold tracking-[-0.02em]">{titulo}</h1>
+<Panel title={titulo} estrecho>
+  <h1 class="text-subtitulo leading-tight font-semibold">{titulo}</h1>
   {Astro.url.searchParams.has('ok') && (
     <p role="status" class="aviso aviso-ok">
       <Check class="size-5 shrink-0" aria-hidden="true" />
@@ -78,8 +130,42 @@ const titulo = nombresDocumento[clave];
     class="editor"
     data-sin-guardar={Object.keys(errores).length > 0 || Boolean(fallo) || undefined}
   >
-    <div class="superficie p-5">
-      <Campo esquema={esquema} ruta="" etiqueta="" valor={valores} errores={errores} />
+    <div class="space-y-4">
+      {partes.map((p) => (
+        <details class="seccion superficie" open={p.abierta}>
+          <summary>
+            <h2 class="shrink-0 font-semibold max-sm:shrink">{p.titulo}</h2>
+            <span class="resumen">
+              {p.resumen ||
+                (p.automatica || p.campos.some((c) => c.ejemplo) ? 'Automático' : 'Sin completar')}
+            </span>
+            <ChevronDown class="flecha" aria-hidden="true" />
+          </summary>
+          <div class="seccion-campos">
+            {p.ayuda && <p class="col-span-full text-sm text-white/65">{p.ayuda}</p>}
+            {p.campos.map((c) => (
+              <div
+                id={`campo-${c.ruta}`}
+                class:list={[
+                  'scroll-mt-6',
+                  c.suelto ? 'contents' : c.ancho && 'ancho',
+                  c.alto && 'alto',
+                  c.solo && 'solo',
+                ]}
+              >
+                <Campo
+                  esquema={c.nodo}
+                  ruta={c.ruta}
+                  etiqueta={c.etiqueta}
+                  valor={c.valor}
+                  ejemplo={c.ejemplo}
+                  errores={errores}
+                />
+              </div>
+            ))}
+          </div>
+        </details>
+      ))}
     </div>
     <div class="barra-guardar justify-end">
       <button class="boton min-h-12 px-6 sm:px-10">Guardar</button>

@@ -10,11 +10,15 @@ import IconoPilar from '../components/ui/IconoPilar.astro';
 import ImagenCms from '../components/ui/ImagenCms.astro';
 import Portada from '../components/ui/Portada.astro';
 import Section from '../components/ui/Section.astro';
+import { valorO } from '../cms/automaticos';
 import { textoPublicable } from '../cms/contenido';
+import { estaOculta } from '../cms/ocultas';
 import { yaPaso } from '../utils/fechas';
 
-const { descripcion, pagina_aliados: pagina } = await documento(Astro.locals, 'configuracion');
-const beneficios = (pagina?.beneficios ?? []).filter(({ titulo }) => textoPublicable(titulo));
+const { pagina_aliados: pagina } = await documento(Astro.locals, 'configuracion');
+const beneficios = valorO(pagina?.beneficios, 'configuracion.pagina_aliados.beneficios').filter(
+  ({ titulo }) => textoPublicable(titulo),
+);
 
 const pilares = (await coleccion(Astro.locals, 'pilares')).sort((a, b) => a.orden - b.orden);
 const recientes = (await coleccion(Astro.locals, 'eventos'))
@@ -25,14 +29,13 @@ const aliados = (await coleccion(Astro.locals, 'aliados')).sort((a, b) => a.orde
 ---
 
 <Layout title="Aliados" pagina="aliados">
-  <Portada titulo="Aliados" texto={textoPublicable(pagina?.texto) ?? descripcion} cinta="cruce">
+  <Portada
+    titulo="Aliados"
+    texto={valorO(pagina?.texto, 'configuracion.pagina_aliados.texto')}
+    cinta="cruce"
+  >
     <div class="mt-8 flex flex-wrap gap-4">
       <Button href="/contacto">Conversemos</Button>
-      {pagina?.dossier_url && (
-        <Button href={pagina.dossier_url} variante="secundario" externo>
-          Descargar dossier (PDF)
-        </Button>
-      )}
     </div>
   </Portada>
 
@@ -83,7 +86,7 @@ const aliados = (await coleccion(Astro.locals, 'aliados')).sort((a, b) => a.orde
     </Section>
   )}
 
-  {aliados.length > 0 && (
+  {!estaOculta('aliados') && aliados.length > 0 && (
     <Section id="nuestros-aliados" titulo="Nuestros aliados">
       <ul class="flex flex-wrap items-center gap-x-14 gap-y-10">
         {aliados.map(({ nombre, logo, url }) => (
@@ -122,10 +125,12 @@ const aliados = (await coleccion(Astro.locals, 'aliados')).sort((a, b) => a.orde
         id="conversemos-titulo"
         class="text-[clamp(2.9rem,1rem+8vw,8rem)] leading-[0.88] font-extrabold tracking-[-0.04em] uppercase"
       >
-        ¿Quieres ser aliado?
+        {valorO(pagina?.cierre_titulo, 'configuracion.pagina_aliados.cierre_titulo')}
       </h2>
       <div>
-        <p class="text-destacado">Escríbenos y cuéntanos qué tiene en mente tu organización.</p>
+        <p class="text-destacado">
+          {valorO(pagina?.cierre_texto, 'configuracion.pagina_aliados.cierre_texto')}
+        </p>
         <div class="mt-8">
           <Button
             href="/contacto"

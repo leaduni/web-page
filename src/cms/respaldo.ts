@@ -1,6 +1,6 @@
 // Contenido para construir sin Supabase. Debe coincidir con supabase/seed.sql.
 import { eventos as eventosLocales } from '../data/eventos';
-import { fotosPilar, pilares as pilaresLocales } from '../data/pilares';
+import { actividadesPilar, fotosPilar, pilares as pilaresLocales } from '../data/pilares';
 import { aliados as aliadosLocales, testimonios as testimoniosLocales } from '../data/comunidad';
 import { sitio } from '../data/sitio';
 import type { ClaveDocumento } from './esquemas';
@@ -20,6 +20,7 @@ export const respaldo: Record<string, Fila[]> = {
     descripcion_larga: p.descripcionLarga ?? null,
     icono: p.icono,
     color: p.color,
+    actividades: actividadesPilar[p.slug] ?? [],
     imagen: fotosPilar[p.slug] ? { url: fotosPilar[p.slug].url, alt: `Foto de ${p.nombre}` } : null,
   })),
 
@@ -122,15 +123,10 @@ export const documentosRespaldo: Record<ClaveDocumento, Record<string, unknown>>
       texto: 'Súmate a la comunidad de LEAD UNI o trae a tu organización como aliada.',
       boton_principal: { texto: 'Únete', url: '/unete' },
       boton_secundario: { texto: 'Sé aliado', url: '/aliados' },
-      nota: '¿Quieres organizar proyectos? Postula al equipo',
     },
   },
   cifras: { items: [] },
-  nosotros: {
-    historia: 'Pendiente: historia de LEAD UNI.',
-    mision: 'Pendiente: misión de LEAD UNI.',
-    valores: [],
-  },
+  nosotros: {},
   unete: {
     titulo: 'Únete a LEAD UNI',
     texto: 'Pendiente: texto de la página Únete.',

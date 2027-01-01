@@ -62,8 +62,8 @@ const enWhatsapp = (n: string) =>
   `https://wa.me/${/^9\d{8}$/.test(n) ? `51${n}` : n.replace('+', '')}`;
 ---
 
-<Panel title="Postulaciones">
-  <h1 class="text-titulo font-semibold tracking-[-0.02em]">Postulaciones</h1>
+<Panel title="Postulaciones" estrecho>
+  <h1 class="text-subtitulo leading-tight font-semibold">Postulaciones</h1>
   {Astro.url.searchParams.get('ok') === 'borrada' && !fallo && (
     <p role="status" class="aviso aviso-ok">
       <Check class="size-5 shrink-0" aria-hidden="true" />

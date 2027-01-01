@@ -1,3 +1,6 @@
+/** Fecha ISO en que se construyó la web (astro.config.mjs). */
+declare const __CONSTRUIDA__: string;
+
 interface ImportMetaEnv {
   /** URL del proyecto de Supabase del CMS. */
   readonly PUBLIC_SUPABASE_URL?: string;

@@ -1,17 +1,16 @@
 ---
 /**
  * Página de error 404. Astro genera dist/404.html y Netlify la sirve en rutas inexistentes.
- * Los textos se editan en `configuracion.pagina_404` del CMS; sin ellos se usan los de aquí.
+ * Los textos se editan en `configuracion.pagina_404` del CMS; sin ellos se usan los de src/cms/automaticos.ts.
  */
 import Layout from '../layouts/Layout.astro';
 import Button from '../components/ui/Button.astro';
-import { obtenerDocumento, textoPublicable } from '../cms/contenido';
+import { valorO } from '../cms/automaticos';
+import { obtenerDocumento } from '../cms/contenido';
 
 const { pagina_404: textos } = await obtenerDocumento('configuracion');
-const titulo = textoPublicable(textos?.titulo) ?? 'No encontramos esta página';
-const texto =
-  textoPublicable(textos?.texto) ??
-  'Puede que el enlace haya cambiado o que la dirección tenga un error. Vuelve al inicio para seguir explorando LEAD UNI.';
+const titulo = valorO(textos?.titulo, 'configuracion.pagina_404.titulo');
+const texto = valorO(textos?.texto, 'configuracion.pagina_404.texto');
 ---
 
 <Layout
