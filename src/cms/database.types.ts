@@ -185,6 +185,37 @@ export type Database = {
         };
         Relationships: [];
       };
+      mensajes: {
+        Row: {
+          asunto: string;
+          correo: string;
+          creado_en: string;
+          id: string;
+          mensaje: string;
+          nombre: string;
+          revisado: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          asunto: string;
+          correo: string;
+          creado_en?: string;
+          id?: string;
+          mensaje: string;
+          nombre: string;
+          revisado?: boolean;
+        };
+        Update: {
+          asunto?: string;
+          correo?: string;
+          creado_en?: string;
+          id?: string;
+          mensaje?: string;
+          nombre?: string;
+          revisado?: boolean;
+        };
+        Relationships: [];
+      };
       perfiles: {
         Row: {
           correo: string;

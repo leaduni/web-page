@@ -1,6 +1,6 @@
 dist/
 .astro/
-.netlify/
+.wrangler/
 node_modules/
 package-lock.json
 .claude/

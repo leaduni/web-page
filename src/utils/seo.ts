@@ -2,15 +2,12 @@
 const entorno =
   (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
 
-const sinWww = (host: string) => host.replace(/^www\./, '');
-
 /**
- * Solo se indexa el despliegue de producción de Netlify en el dominio oficial (`site`).
- * Local, vistas previas y beta llevan "noindex".
+ * Solo se indexa el build de producción de Cloudflare (rama main) cuando el dominio oficial se
+ * declara en PUBLIC_SITE_URL. Local, vistas previas y beta llevan "noindex".
  */
 export function esIndexable(site: URL | undefined): boolean {
-  const { CONTEXT, URL: urlNetlify } = entorno;
-  if (!site || CONTEXT !== 'production' || !urlNetlify || !URL.canParse(urlNetlify)) return false;
-  const host = sinWww(site.hostname);
-  return sinWww(new URL(urlNetlify).hostname) === host && !host.startsWith('beta.');
+  const { WORKERS_CI_BRANCH, PUBLIC_SITE_URL } = entorno;
+  if (!site || WORKERS_CI_BRANCH !== 'main' || !PUBLIC_SITE_URL) return false;
+  return !site.hostname.startsWith('beta.');
 }

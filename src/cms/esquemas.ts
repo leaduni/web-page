@@ -251,6 +251,13 @@ export const postulacion = z.object({
   acepta: z.literal('on', 'Falta aceptar el uso de tus datos.'),
 });
 
+export const mensajeContacto = z.object({
+  nombre: respuesta(100, 'Escribe tu nombre.'),
+  correo: respuesta(200, 'Escribe tu correo.').pipe(z.email('Revisa tu correo.')),
+  asunto: respuesta(150, 'Escribe el asunto.'),
+  mensaje: respuesta(5000, 'Escribe tu mensaje.'),
+});
+
 const seoPagina = z.object({
   titulo: textoOpcional(60),
   descripcion: textoOpcional(160),

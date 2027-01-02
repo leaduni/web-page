@@ -19,7 +19,7 @@ import { convocatoriaAbierta, hoyEnLima, yaPaso } from '../../utils/fechas';
 export const prerender = false;
 
 // El build hook es secreto: quien lo tenga puede reconstruir la web.
-const gancho = getSecret('NETLIFY_BUILD_HOOK');
+const gancho = getSecret('DEPLOY_HOOK');
 let fallo = false;
 if (Astro.request.method === 'POST') {
   const respuesta = gancho
@@ -220,7 +220,7 @@ const crear = tablas.filter((t) => t !== 'pilares');
       <button
         class="boton min-h-12 px-8"
         disabled={!gancho}
-        title={gancho ? undefined : 'Falta configurar NETLIFY_BUILD_HOOK'}
+        title={gancho ? undefined : 'Falta configurar DEPLOY_HOOK'}
       >
         <Send class="size-4" aria-hidden="true" />
         Publicar

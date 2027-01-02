@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 
 import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
-import netlify from '@astrojs/netlify';
+import cloudflare from '@astrojs/cloudflare';
 
 // `process` sin tipos: el proyecto no incluye los de Node.
 const entorno = /** @type {any} */ (globalThis).process?.env ?? {};
@@ -14,8 +14,11 @@ export default defineConfig({
   site: entorno.PUBLIC_SITE_URL || 'https://leaduni.page',
 
   // Las páginas son estáticas; solo /cms se renderiza en el servidor.
-  // Sin Image CDN: las imágenes públicas se siguen optimizando en el build.
-  adapter: netlify({ imageCDN: false, devFeatures: false }),
+  // Imágenes optimizadas en el build, sin el servicio de pago de Cloudflare. El prerenderizado
+  // usa Node para leer las variables del build y procesar fotos con sharp.
+  adapter: cloudflare({ imageService: 'compile', prerenderEnvironment: 'node' }),
+  // La sesión del panel va en cookies de Supabase: no hace falta KV.
+  session: false,
 
   // Las imágenes del CMS vienen de Supabase Storage; Astro las optimiza al construir (WEB-6).
   image: {
