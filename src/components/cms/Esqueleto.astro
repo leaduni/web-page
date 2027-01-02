@@ -90,7 +90,7 @@ const vistas = ['inicio', 'columnas', 'documento'] as const;
 
     // En celular, una ficha ocupa toda la pantalla, igual que un documento.
     const suelta =
-      ['documentos', 'convocatorias', 'postulaciones'].includes(partes[1]) ||
+      ['documentos', 'convocatorias', 'postulaciones', 'mensajes'].includes(partes[1]) ||
       (partes.length === 3 && !window.matchMedia('(width >= 64rem)').matches);
     const vista = partes.length === 1 ? 'inicio' : suelta ? 'documento' : 'columnas';
     const molde = document.querySelector<HTMLTemplateElement>(`[data-esqueleto="${vista}"]`)!;

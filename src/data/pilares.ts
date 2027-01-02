@@ -19,63 +19,63 @@ export const pilares: Pilar[] = [
   {
     slug: 'liderazgo',
     nombre: 'Liderazgo',
-    descripcion: 'Impulsamos el crecimiento de los estudiantes como líderes.',
+    descripcion: 'Impulsar el crecimiento de estudiantes como líderes.',
     descripcionLarga:
-      'Lo hacemos con actividades que fortalecen la toma de decisiones, el pensamiento crítico y el trabajo en equipo.',
+      'A través de actividades que fortalezcan su capacidad de toma de decisiones, pensamiento crítico y trabajo en equipo.',
     icono: 'compass',
     color: '#E0307A',
   },
   {
     slug: 'excelencia-academica',
     nombre: 'Excelencia Académica',
-    descripcion: 'Fortalecemos el desempeño académico y fomentamos la pasión por el aprendizaje.',
+    descripcion: 'Apoyar el fortalecimiento académico de los estudiantes.',
     descripcionLarga:
-      'Apoyamos a los estudiantes con programas de mentoría, recursos educativos, espacios de estudio y bootcamps.',
+      'Mediante programas de mentoría, recursos educativos, espacios de estudio y bootcamps para mejorar el desempeño y fomentar la pasión por el aprendizaje.',
     icono: 'laptop',
     color: '#DB2D80',
   },
   {
     slug: 'desarrollo-profesional',
     nombre: 'Desarrollo Profesional',
-    descripcion: 'Preparamos a los estudiantes para el mundo laboral.',
+    descripcion: 'Preparar a los estudiantes para el mundo laboral.',
     descripcionLarga:
-      'Lo hacemos con ferias de empleo, sesiones de marca personal, entrevistas simuladas y talleres de elevator pitch.',
+      'Mediante ferias de empleo, sesiones de marca personal, entrevistas simuladas y talleres de elevator pitch.',
     icono: 'briefcase',
     color: '#D62C86',
   },
   {
     slug: 'impacto-social',
     nombre: 'Impacto Comunitario',
-    descripcion: 'Fomentamos el compromiso social, la empatía y el liderazgo con propósito.',
+    descripcion: 'Fomentar el compromiso social.',
     descripcionLarga:
-      'Realizamos actividades de voluntariado y asistimos a comunidades vulnerables.',
+      'A través de actividades de voluntariado, asistencia a comunidades vulnerables y promoción de la empatía y el liderazgo con propósito.',
     icono: 'handshake',
     color: '#D12A8C',
   },
   {
     slug: 'impulso-femenino',
     nombre: 'Impulso Femenino',
-    descripcion: 'Promovemos el empoderamiento de mujeres en STEM.',
+    descripcion: 'Promover el empoderamiento de mujeres en STEM.',
     descripcionLarga:
-      'Generamos espacios de inspiración y mentoría, y fortalecemos las redes de apoyo.',
+      'Generando espacios de inspiración, mentoría y fortalecimiento de redes de apoyo.',
     icono: 'star',
     color: '#CC2892',
   },
   {
     slug: 'lead-academia',
     nombre: 'LEAD Academia',
-    descripcion: 'Acercamos la educación STEM a las nuevas generaciones desde temprana edad.',
+    descripcion: 'Preparar a las nuevas generaciones de estudiantes desde temprana edad.',
     descripcionLarga:
-      'Despertamos su curiosidad y su interés con visitas universitarias, talleres y programas.',
+      'A través de visitas universitarias, talleres y programas que incentiven la curiosidad y el interés por la educación STEM.',
     icono: 'rocket',
     color: '#C82697',
   },
   {
     slug: 'desarrollo-del-capitulo',
     nombre: 'Desarrollo del Capítulo',
-    descripcion: 'Fomentamos la conexión entre los miembros del capítulo.',
+    descripcion: 'Fomentar la conexión entre los miembros.',
     descripcionLarga:
-      'Creamos un ambiente inclusivo y colaborativo que promueve la participación, el apoyo mutuo y el trabajo en equipo.',
+      'Creando un ambiente inclusivo y colaborativo que promueva la participación, el apoyo mutuo y el trabajo en equipo.',
     icono: 'puzzle',
     color: '#C4239C',
   },

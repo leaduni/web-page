@@ -22,10 +22,10 @@ Repositorio de la nueva web de LEAD UNI. El sitio se está reconstruyendo desde 
 | Framework          | Astro, con React solo en las partes interactivas                        |
 | Estilos            | Tailwind CSS                                                            |
 | Contenido          | CMS propio en `/cms` (base de datos por confirmar; propuesta: Supabase) |
-| Hosting            | Netlify, con vista previa por cada cambio                               |
+| Hosting            | Cloudflare Workers, con vista previa por cada cambio                    |
 | Registro a eventos | Luma                                                                    |
 
-Cuando alguien publica desde el CMS o se aprueba un cambio en GitHub, Netlify vuelve a generar la web y queda en línea en uno o dos minutos.
+Cuando alguien publica desde el CMS o se aprueba un cambio en GitHub, Cloudflare vuelve a generar la web y queda en línea en uno o dos minutos.
 
 ## Diseño
 
@@ -165,3 +165,13 @@ import Layout from '../layouts/Layout.astro';
 Mientras no exista el CMS, el contenido vive en `src/data/`. Los eventos marcados con `ejemplo: true` son de demostración y se muestran con la etiqueta "Evento de ejemplo". Aliados y testimonios están vacíos a propósito: sus secciones se adaptan o se ocultan hasta tener contenido aprobado por la directiva.
 
 React se usa solo para partes interactivas, con archivos `.tsx` y una directiva `client:*` al usarlos.
+
+## Publicar en Cloudflare
+
+En el proyecto **web-page** de Cloudflare Workers, conectado a este repositorio:
+
+1. **Settings > Builds:** rama de producción `main`, build `npm run build`, deploy `npx wrangler deploy`.
+2. **Variables del build:** `PUBLIC_SUPABASE_URL` y `PUBLIC_SUPABASE_KEY` (Publishable key). Al pasar al dominio oficial, también `PUBLIC_SITE_URL`: mientras falte, la web no se indexa en buscadores.
+3. **Settings > Builds > Deploy Hooks:** crea uno para `main` y copia la URL.
+4. **Settings > Variables and Secrets:** añade el secreto `DEPLOY_HOOK` con esa URL. Activa el botón **Publicar** del panel.
+5. **Supabase > Authentication > URL Configuration:** añade `<web>/cms/login` en Redirect URLs.

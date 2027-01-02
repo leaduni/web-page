@@ -1,0 +1,9 @@
+{
+  // Cloudflare Workers. El adaptador de Astro añade la entrada y los archivos estáticos.
+  // "name" debe coincidir con el del proyecto en el panel de Cloudflare.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "web-page",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+}

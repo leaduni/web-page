@@ -1,7 +1,7 @@
 ---
 /**
- * Contacto: formulario gestionado por Netlify Forms, que lo detecta en el HTML construido.
- * Sin JavaScript se envía igual y Netlify muestra su propia página de confirmación.
+ * Contacto: el formulario se guarda en Supabase (/api/contacto) y se lee en /cms/mensajes.
+ * Sin JavaScript se envía igual y se ve la respuesta en texto.
  */
 import { documento } from '../cms/fuente';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
@@ -49,18 +49,15 @@ const canales = [
         </h1>
 
         <form
-          name="contacto"
           method="POST"
-          data-netlify="true"
-          netlify-honeypot="bot-field"
+          action="/api/contacto"
           aria-labelledby="formulario-titulo"
           class="mt-1"
           data-formulario
         >
-          <input type="hidden" name="form-name" value="contacto" />
           <p hidden>
             <label>
-              No llenes este campo: <input name="bot-field" tabindex="-1" autocomplete="off" />
+              No llenes este campo: <input name="sitio" tabindex="-1" autocomplete="off" />
             </label>
           </p>
 
@@ -217,7 +214,7 @@ const canales = [
       error.hidden = true;
 
       try {
-        const respuesta = await fetch('/', { method: 'POST', body: datos });
+        const respuesta = await fetch('/api/contacto', { method: 'POST', body: datos });
         if (!respuesta.ok) throw new Error(`Respuesta ${respuesta.status}`);
         formulario.reset();
         exito.textContent = 'Recibimos tu mensaje. Gracias por escribirnos.';

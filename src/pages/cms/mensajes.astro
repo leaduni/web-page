@@ -1,0 +1,134 @@
+---
+/** Lo que llega desde el formulario de /contacto. */
+import Check from '@lucide/astro/icons/check';
+import ChevronDown from '@lucide/astro/icons/chevron-down';
+import Trash from '@lucide/astro/icons/trash';
+import Panel from '../../layouts/Panel.astro';
+
+export const prerender = false;
+
+const { supabase, miembro } = Astro.locals;
+let fallo = '';
+
+if (Astro.request.method === 'POST') {
+  const datos = await Astro.request.formData();
+  const id = String(datos.get('id') ?? '');
+  const borrar = datos.get('accion') === 'borrar';
+  const { data } = borrar
+    ? await supabase.from('mensajes').delete().eq('id', id).select('id')
+    : await supabase
+        .from('mensajes')
+        .update({ revisado: datos.get('accion') === 'revisar' })
+        .eq('id', id)
+        .select('id');
+  if (data?.length) return Astro.redirect(`/cms/mensajes${borrar ? '?ok=borrado' : ''}`);
+  fallo = borrar
+    ? 'No se pudo borrar. Solo admin puede borrar.'
+    : 'No se pudo guardar. Intenta de nuevo.';
+}
+
+// Los nuevos van arriba; cada grupo, del más reciente al más antiguo.
+const { data, error } = await supabase
+  .from('mensajes')
+  .select('*')
+  .order('revisado')
+  .order('creado_en', { ascending: false });
+const lista = data ?? [];
+
+const formato = new Intl.DateTimeFormat('es-PE', {
+  day: 'numeric',
+  month: 'short',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZone: 'America/Lima',
+});
+---
+
+<Panel title="Mensajes" estrecho>
+  <h1 class="text-subtitulo leading-tight font-semibold">Mensajes</h1>
+  {Astro.url.searchParams.get('ok') === 'borrado' && !fallo && (
+    <p role="status" class="aviso aviso-ok">
+      <Check class="size-5 shrink-0" aria-hidden="true" />
+      Borrado.
+    </p>
+  )}
+  {(fallo || error) && (
+    <p role="alert" class="aviso aviso-error">
+      {fallo ||
+        'No se pudieron cargar. Si es la primera vez, falta ejecutar la migración mensajes_contacto en Supabase.'}
+    </p>
+  )}
+  {!error && lista.length === 0 && (
+    <p class="mt-6 max-w-prose text-white/75">
+      Todavía no hay mensajes. Llegarán aquí desde la página de Contacto.
+    </p>
+  )}
+  {lista.length > 0 && (
+    <ul class="superficie filas mt-6">
+      {lista.map((m) => (
+        <li>
+          <details class="group">
+            <summary class="fila cursor-pointer list-none">
+              <span class="min-w-0 flex-1">
+                <span class="block font-medium wrap-anywhere">{m.asunto}</span>
+                <span class="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-white/65">
+                  <span class="wrap-anywhere">{m.nombre}</span>
+                  <span>{formato.format(new Date(m.creado_en))}</span>
+                </span>
+              </span>
+              <span
+                class:list={[
+                  'fila-estado shrink-0 text-xs',
+                  m.revisado ? 'text-white/65' : 'text-amber-200',
+                ]}
+              >
+                {m.revisado ? 'Revisado' : 'Nuevo'}
+              </span>
+              <ChevronDown
+                class="size-5 shrink-0 text-white/60 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+                aria-hidden="true"
+              />
+            </summary>
+            <div class="px-4 pt-2 pb-5">
+              <dl class="datos">
+                <div class="col-span-full">
+                  <dt>Correo</dt>
+                  <dd>
+                    <a href={`mailto:${m.correo}`}>{m.correo}</a>
+                  </dd>
+                </div>
+                <div class="col-span-full">
+                  <dt>Mensaje</dt>
+                  <dd class="max-w-prose wrap-anywhere whitespace-pre-line" set:text={m.mensaje} />
+                </div>
+              </dl>
+              <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+                <form method="post">
+                  <input type="hidden" name="id" value={m.id} />
+                  <input type="hidden" name="accion" value={m.revisado ? 'pendiente' : 'revisar'} />
+                  <button class="boton-suave">
+                    {m.revisado ? 'Marcar como nuevo' : 'Marcar como revisado'}
+                  </button>
+                </form>
+                {miembro?.rol === 'admin' && (
+                  <form method="post" data-borrar>
+                    <input type="hidden" name="id" value={m.id} />
+                    <input type="hidden" name="accion" value="borrar" />
+                    <button class="enlace-suave hover:text-lead">
+                      <Trash class="size-4" aria-hidden="true" />
+                      Borrar
+                    </button>
+                  </form>
+                )}
+              </div>
+            </div>
+          </details>
+        </li>
+      ))}
+    </ul>
+  )}
+</Panel>
+
+<script>
+  import '../../cms/panel-cliente';
+</script>

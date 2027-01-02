@@ -115,7 +115,7 @@ const extensiones: Record<string, string> = {
   'image/webp': 'webp',
   'image/avif': 'avif',
 };
-/** Netlify limita el tamaño de la petición a unos 6 MB. */
+/** Límite por envío, para no agotar la memoria del servidor. */
 const pesoMaximo = 4 * 1024 * 1024;
 
 export function revisarImagenes(datos: FormData, errores: Errores) {

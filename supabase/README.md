@@ -36,7 +36,7 @@ insert into public.correos_autorizados (correo, rol) values ('persona@gmail.com'
 delete from public.correos_autorizados where correo = 'persona@gmail.com'; -- quita el acceso
 ```
 
-4. Pon `PUBLIC_SUPABASE_URL` y `PUBLIC_SUPABASE_KEY` (Publishable key) en tu `.env` o en Netlify. Sin ellas, la publicación en Netlify falla.
+4. Pon `PUBLIC_SUPABASE_URL` y `PUBLIC_SUPABASE_KEY` (Publishable key) en tu `.env` y en las variables del build de Cloudflare. Sin ellas, la publicación falla.
 
 Para cambiar el esquema, agrega una migración nueva (no edites una ya aplicada) y ejecútala.
 

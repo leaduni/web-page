@@ -32,8 +32,8 @@ function cargador(
   return {
     name: `cms-${tabla}`,
     load: async ({ store, parseData, logger }) => {
-      if (!hayConexion && entorno.NETLIFY === 'true' && entorno.CONTEXT === 'production') {
-        throw new Error('Faltan PUBLIC_SUPABASE_URL y PUBLIC_SUPABASE_KEY en Netlify.');
+      if (!hayConexion && entorno.WORKERS_CI === '1' && entorno.WORKERS_CI_BRANCH === 'main') {
+        throw new Error('Faltan PUBLIC_SUPABASE_URL y PUBLIC_SUPABASE_KEY en Cloudflare.');
       }
       const filas = await leer();
       store.clear();

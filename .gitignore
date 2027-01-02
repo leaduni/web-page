@@ -3,8 +3,9 @@ dist/
 # generated types
 .astro/
 
-# Netlify
-.netlify/
+# Cloudflare
+.wrangler/
+.dev.vars
 
 # dependencies
 node_modules/
